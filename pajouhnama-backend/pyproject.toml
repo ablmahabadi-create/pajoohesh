@@ -1,0 +1,22 @@
+[project]
+name = "pajouhnama-backend"
+version = "0.1.0"
+description = "Bilingual research opportunity platform backend"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements/base.txt"]}
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.dev"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+testpaths = ["."]
+
+[tool.ruff]
+line-length = 120
+exclude = [".venv", "migrations"]
+
+[tool.black]
+line-length = 120
+exclude = "migrations"

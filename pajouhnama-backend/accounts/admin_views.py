@@ -1,0 +1,98 @@
+"""Admin user-management endpoints (spec §19)."""
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from drf_spectacular.utils import OpenApiTypes, extend_schema
+from rest_framework import mixins, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.response import Response
+
+from common.permissions import IsAdminRole
+
+from .serializers import AdminUserSerializer
+
+User = get_user_model()
+
+MANAGED_ROLES = {"Super Admin", "Admin", "Editor", "Reviewer", "Source Manager", "Support"}
+PRIVILEGED_ROLES = {"Super Admin", "Admin"}
+
+
+def _audit(actor, action, target_id, metadata=None):
+    from audit.models import AuditLog
+
+    AuditLog.objects.create(
+        actor=actor,
+        action=action,
+        target_type="user",
+        target_id=str(target_id),
+        metadata=metadata or {},
+    )
+
+
+def _is_super_admin(user) -> bool:
+    return bool(user.is_superuser or user.groups.filter(name="Super Admin").exists())
+
+
+class AdminUserViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = User.objects.all().prefetch_related("groups").order_by("id")
+    serializer_class = AdminUserSerializer
+    permission_classes = [IsAdminRole]
+    search_fields = ["username", "email", "first_name", "last_name"]
+    ordering_fields = ["id", "username", "date_joined", "last_login"]
+
+    def _guard_target(self, target):
+        if target.pk == self.request.user.pk:
+            raise PermissionDenied("You cannot modify your own account here.")
+        if not _is_super_admin(self.request.user) and (
+            target.is_superuser or target.groups.filter(name__in=PRIVILEGED_ROLES).exists()
+        ):
+            raise PermissionDenied("Only a Super Admin can modify privileged accounts.")
+
+    def perform_update(self, serializer):
+        self._guard_target(serializer.instance)
+        user = serializer.save()
+        _audit(self.request.user, "admin:user_updated", user.pk, {"fields": list(serializer.validated_data)})
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=AdminUserSerializer, tags=["admin"])
+    @action(detail=True, methods=["post"])
+    def activate(self, request, pk=None):
+        user = self.get_object()
+        self._guard_target(user)
+        user.is_active = True
+        user.save(update_fields=["is_active"])
+        _audit(request.user, "admin:user_activated", user.pk)
+        return Response(AdminUserSerializer(user).data)
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=AdminUserSerializer, tags=["admin"])
+    @action(detail=True, methods=["post"])
+    def deactivate(self, request, pk=None):
+        user = self.get_object()
+        self._guard_target(user)
+        user.is_active = False
+        user.save(update_fields=["is_active"])
+        _audit(request.user, "admin:user_deactivated", user.pk)
+        return Response(AdminUserSerializer(user).data)
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=AdminUserSerializer, tags=["admin"])
+    @action(detail=True, methods=["post"], url_path="roles")
+    def set_roles(self, request, pk=None):
+        user = self.get_object()
+        self._guard_target(user)
+        roles = request.data.get("roles")
+        if not isinstance(roles, list):
+            raise ValidationError({"roles": "A list of role names is required."})
+        unknown = sorted(set(roles) - MANAGED_ROLES)
+        if unknown:
+            raise ValidationError({"roles": f"Unknown roles: {', '.join(unknown)}"})
+        if set(roles) & PRIVILEGED_ROLES and not _is_super_admin(request.user):
+            raise PermissionDenied("Only a Super Admin can grant privileged roles.")
+        groups = [Group.objects.get_or_create(name=name)[0] for name in roles]
+        user.groups.set(groups)
+        _audit(request.user, "admin:user_roles_set", user.pk, {"roles": sorted(roles)})
+        return Response(AdminUserSerializer(user).data)
