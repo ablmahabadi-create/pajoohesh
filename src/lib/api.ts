@@ -1,0 +1,724 @@
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ||
+  "http://localhost:8000/api/v1";
+
+export type ApiErrorBody = {
+  error?: {
+    code?: string;
+    message?: string;
+    details?: unknown;
+    request_id?: string;
+  };
+  detail?: string;
+  [key: string]: unknown;
+};
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  details?: unknown;
+  requestId?: string;
+
+  constructor(
+    message: string,
+    status: number,
+    code = "API_ERROR",
+    details?: unknown,
+    requestId?: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+    this.requestId = requestId;
+  }
+}
+
+export type Paginated<T> = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+  facets?: Record<string, Array<{ value: string; count: number }>>;
+};
+
+export type LocalizedTitles = {
+  fa?: string;
+  en?: string;
+  [key: string]: string | undefined;
+};
+
+export type OpportunityListItem = {
+  id: string;
+  slug: string;
+  internal_id?: string;
+  official_id?: string;
+  record_type?: string;
+  opportunity_type?: string;
+  original_title: string;
+  original_language?: string;
+  localized_titles?: LocalizedTitles;
+  short_title?: string;
+  summary?: string;
+  program_name?: string;
+  acceptance_status?: string;
+  derived_acceptance_status?: string;
+  validity_status?: string;
+  currency?: string;
+  minimum_amount?: string | null;
+  maximum_amount?: string | null;
+  fixed_amount?: string | null;
+  support_types?: string[];
+  publication_date?: string | null;
+  next_deadline?: string | null;
+  discipline_names?: Array<{ code: string; name_fa: string; name_en: string }>;
+  country_names?: Array<{ iso_code: string; name_fa: string; name_en: string }>;
+  organization_names?: string[];
+  version?: number;
+};
+
+export type OpportunityDetail = OpportunityListItem & {
+  main_objective?: string;
+  description?: string;
+  official_url?: string;
+  eligibility_criteria?: Array<{
+    id: number;
+    criterion_type: string;
+    criterion_title: string;
+    value?: string;
+    mandatory?: boolean;
+    original_text?: string;
+  }>;
+  date_events?: Array<{
+    id: number;
+    event_type: string;
+    label: string;
+    normalized_value?: string;
+    status?: string;
+  }>;
+  financial_information?: Record<string, unknown> | null;
+};
+
+export type ResearchNeed = {
+  id: string;
+  slug?: string;
+  title?: string;
+  original_title?: string;
+  localized_titles?: LocalizedTitles;
+  summary?: string;
+  description?: string;
+  status?: string;
+  publication_date?: string | null;
+};
+
+export type Country = {
+  id: number;
+  iso_code: string;
+  iso3_code?: string;
+  name_fa: string;
+  name_en: string;
+  original_name?: string;
+  region?: string;
+  continent?: string;
+  aliases?: string[];
+  is_active?: boolean;
+};
+
+export type Discipline = {
+  id: number;
+  code: string;
+  name_fa: string;
+  name_en: string;
+  description?: string;
+  parent_code?: string | null;
+  parent_name_fa?: string | null;
+  classification_system?: string;
+  is_active?: boolean;
+};
+
+export type Organization = {
+  id: number;
+  name: string;
+  original_name?: string;
+  name_fa?: string;
+  name_en?: string;
+  short_name?: string;
+  organization_type?: string;
+  country?: number | null;
+  country_name_fa?: string;
+  country_name_en?: string;
+  country_iso?: string;
+  city?: string;
+  description?: string;
+  official_website?: string;
+  support_types?: string[];
+  research_fields?: Array<{ code: string; name_fa: string; name_en: string }>;
+};
+
+export type ResearchProgram = {
+  id: number;
+  slug?: string;
+  name: string;
+  original_name?: string;
+  short_name?: string;
+  localized_names?: LocalizedTitles;
+  description?: string;
+  objectives?: string;
+  program_year?: number;
+  total_program_budget?: string | null;
+  currency?: string;
+  general_eligibility?: string;
+  official_program_url?: string;
+  validity_status?: string;
+  sponsors?: Array<{ id: number; name: string; name_fa?: string }>;
+  rounds?: Array<{
+    id: number;
+    round_label?: string;
+    deadline?: string | null;
+    opening_date?: string | null;
+    description?: string;
+  }>;
+};
+
+export type Source = {
+  id: number;
+  name: string;
+  name_fa?: string;
+  base_url?: string;
+  description?: string;
+  status?: string;
+  last_checked_at?: string | null;
+};
+
+export type SearchHit = {
+  record_type: "opportunity" | "need" | string;
+  id: string;
+  matched_field?: string;
+  rank_tier?: number;
+  data: OpportunityListItem | ResearchNeed;
+};
+
+export type SearchResponse = Paginated<SearchHit> & {
+  query?: {
+    raw: string;
+    normalized: string;
+    mode: string;
+    expanded_terms?: string[];
+  };
+  related?: unknown[];
+};
+
+export type AuthUser = {
+  id: number;
+  username: string;
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  date_joined?: string;
+  profile?: Record<string, unknown> & {
+    phone_number?: string;
+    email_verified_at?: string | null;
+    phone_verified_at?: string | null;
+  };
+  preferences?: Record<string, unknown>;
+};
+
+export type AuthTokens = {
+  access: string;
+  refresh: string;
+  user?: AuthUser;
+};
+
+export type WorkspaceRecord = Record<string, unknown> & { id: number | string };
+
+type RequestOptions = {
+  method?: string;
+  body?: unknown;
+  token?: string | null;
+  signal?: AbortSignal;
+  headers?: Record<string, string>;
+};
+
+// Access token is kept in memory only for the lifetime of the page. It is
+// never written to localStorage/sessionStorage, limiting XSS token theft.
+let accessToken: string | null = null;
+let refreshHandler: (() => Promise<string | null>) | null = null;
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+}
+
+export function getAccessToken(): string | null {
+  return accessToken;
+}
+
+/** Registered by the auth provider so expired access tokens can be refreshed. */
+export function setRefreshHandler(handler: (() => Promise<string | null>) | null) {
+  refreshHandler = handler;
+}
+
+// Only relative API paths are accepted so the bearer token can never be sent
+// to an arbitrary host.
+function resolveApiUrl(path: string): string {
+  if (!path.startsWith("/") || path.startsWith("//")) {
+    throw new ApiError("API path must be a relative path.", 0, "INVALID_PATH");
+  }
+  return `${API_BASE_URL}${path}`;
+}
+
+async function sendRequest(
+  path: string,
+  options: RequestOptions,
+  authToken: string | null,
+): Promise<Response> {
+  const { method = "GET", body, signal, headers = {} } = options;
+  const url = resolveApiUrl(path);
+  try {
+    return await fetch(url, {
+      method,
+      signal,
+      headers: {
+        Accept: "application/json",
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(
+      "Network error: the PajouhNama API is unreachable.",
+      0,
+      "NETWORK_ERROR",
+    );
+  }
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const authToken = options.token === undefined ? accessToken : options.token;
+  let response = await sendRequest(path, options, authToken);
+
+  // Expired access token: refresh once and replay the request.
+  if (response.status === 401 && authToken && refreshHandler) {
+    const fresh = await refreshHandler();
+    if (fresh) response = await sendRequest(path, options, fresh);
+  }
+
+  const text = await response.text();
+  let payload: unknown = undefined;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = undefined;
+    }
+  }
+
+  if (!response.ok) {
+    const errorBody = (payload ?? {}) as ApiErrorBody;
+    const envelope = errorBody.error;
+    const fieldMessage = Object.entries(errorBody)
+      .filter(([key]) => !["error", "detail", "code", "retry_after"].includes(key))
+      .map(([key, value]) => {
+        const text = Array.isArray(value) ? value.join(" ") : String(value);
+        return key === "non_field_errors" ? text : `${key}: ${text}`;
+      })
+      .join(" · ");
+    throw new ApiError(
+      envelope?.message ||
+        errorBody.detail ||
+        fieldMessage ||
+        `Request failed with status ${response.status}`,
+      response.status,
+      envelope?.code ||
+        (typeof errorBody.code === "string" ? errorBody.code : "API_ERROR"),
+      envelope?.details ?? errorBody,
+      envelope?.request_id,
+    );
+  }
+
+  return payload as T;
+}
+
+export function buildQuery(
+  params: Record<
+    string,
+    string | number | boolean | string[] | undefined | null
+  >,
+): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === "") continue;
+    if (Array.isArray(value)) {
+      for (const item of value) if (item !== "") search.append(key, item);
+      continue;
+    }
+    search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+type QueryParams = Record<
+  string,
+  string | number | boolean | string[] | undefined | null
+>;
+
+export type WorkspaceResource =
+  | "saved-opportunities"
+  | "folders"
+  | "folder-items"
+  | "notes"
+  | "tasks"
+  | "reminders"
+  | "saved-searches"
+  | "alert-rules"
+  | "watchlists"
+  | "comparisons"
+  | "recommendation-feedback"
+  | "notifications"
+  | "history"
+  | "calendar";
+
+function workspaceResource(name: WorkspaceResource) {
+  return {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<WorkspaceRecord>>(`/me/${name}/${buildQuery(params)}`),
+    get: (id: number | string) =>
+      apiRequest<WorkspaceRecord>(`/me/${name}/${id}/`),
+    create: (body: unknown) =>
+      apiRequest<WorkspaceRecord>(`/me/${name}/`, { method: "POST", body }),
+    update: (id: number | string, body: unknown, method: "PATCH" | "PUT" = "PATCH") =>
+      apiRequest<WorkspaceRecord>(`/me/${name}/${id}/`, { method, body }),
+    remove: (id: number | string) =>
+      apiRequest<void>(`/me/${name}/${id}/`, { method: "DELETE" }),
+  };
+}
+
+export const api = {
+  opportunities: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<OpportunityListItem>>(
+        `/opportunities/${buildQuery(params)}`,
+      ),
+    detail: (id: string) =>
+      apiRequest<OpportunityDetail>(`/opportunities/${id}/`),
+    facets: (params: QueryParams = {}) =>
+      apiRequest<Record<string, unknown>>(
+        `/opportunities-facets/${buildQuery(params)}`,
+      ),
+  },
+  needs: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<ResearchNeed>>(`/needs/${buildQuery(params)}`),
+    detail: (id: string) => apiRequest<ResearchNeed>(`/needs/${id}/`),
+  },
+  programs: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<ResearchProgram>>(`/programs/${buildQuery(params)}`),
+    detail: (id: string) => apiRequest<ResearchProgram>(`/programs/${id}/`),
+  },
+  organizations: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<Organization>>(`/organizations/${buildQuery(params)}`),
+    detail: (id: string) => apiRequest<Organization>(`/organizations/${id}/`),
+  },
+  countries: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<Country>>(`/countries/${buildQuery(params)}`),
+  },
+  disciplines: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<Discipline>>(`/disciplines/${buildQuery(params)}`),
+  },
+  sources: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<Source>>(`/sources/${buildQuery(params)}`),
+  },
+  search: {
+    query: (params: QueryParams) =>
+      apiRequest<SearchResponse>(`/search/${buildQuery(params)}`),
+    suggestions: (params: QueryParams) =>
+      apiRequest<Record<string, unknown>>(
+        `/search/suggestions/${buildQuery(params)}`,
+      ),
+    facets: (params: QueryParams) =>
+      apiRequest<Record<string, unknown>>(`/search/facets/${buildQuery(params)}`),
+  },
+  eligibility: {
+    check: (opportunity_id: string, user_context: Record<string, unknown>) =>
+      apiRequest<Record<string, unknown>>("/eligibility/check/", {
+        method: "POST",
+        body: { opportunity_id, user_context },
+      }),
+  },
+  auth: {
+    register: (body: {
+      username: string;
+      email: string;
+      password: string;
+      first_name?: string;
+      last_name?: string;
+      phone_number?: string;
+    }) =>
+      apiRequest<{ id: number; username: string; message: string }>(
+        "/auth/register/",
+        { method: "POST", body, token: null },
+      ),
+    login: (email: string, password: string) =>
+      apiRequest<AuthTokens>("/auth/login/", {
+        method: "POST",
+        body: { email, password },
+        token: null,
+      }),
+    refresh: (refresh: string) =>
+      apiRequest<{ access: string; refresh?: string }>("/auth/refresh/", {
+        method: "POST",
+        body: { refresh },
+        token: null,
+      }),
+    me: () => apiRequest<AuthUser>("/auth/me/"),
+    logout: (refresh: string) =>
+      apiRequest<unknown>("/auth/logout/", { method: "POST", body: { refresh } }),
+    logoutAll: () =>
+      apiRequest<unknown>("/auth/logout-all/", { method: "POST" }),
+    otpRequest: (body: {
+      channel: "email" | "sms";
+      purpose: "login" | "verify_email" | "verify_phone";
+      identifier?: string;
+    }) =>
+      apiRequest<{ detail?: string; expires_in?: number; retry_after?: number }>(
+        "/auth/otp/request/",
+        { method: "POST", body, token: null },
+      ),
+    otpVerify: (body: {
+      channel: "email" | "sms";
+      purpose: "login" | "verify_email" | "verify_phone";
+      identifier?: string;
+      code: string;
+    }) =>
+      apiRequest<AuthTokens & { detail?: string }>("/auth/otp/verify/", {
+        method: "POST",
+        body,
+        token: null,
+      }),
+    passwordReset: (email: string) =>
+      apiRequest<{ detail: string }>("/auth/password-reset/", {
+        method: "POST",
+        body: { email },
+        token: null,
+      }),
+    passwordResetConfirm: (body: {
+      uid: string;
+      token: string;
+      new_password: string;
+    }) =>
+      apiRequest<{ detail: string }>("/auth/password-reset/confirm/", {
+        method: "POST",
+        body,
+        token: null,
+      }),
+    verifyEmail: (body: { uid: string; token: string }) =>
+      apiRequest<{ detail: string }>("/auth/verify-email/", {
+        method: "POST",
+        body,
+        token: null,
+      }),
+    changePassword: (current_password: string, new_password: string) =>
+      apiRequest<{ detail: string }>("/auth/change-password/", {
+        method: "POST",
+        body: { current_password, new_password },
+      }),
+    sessions: () =>
+      apiRequest<{
+        count: number;
+        results: Array<{
+          id: string;
+          created_at: string;
+          expires_at: string;
+          revoked: boolean;
+          is_current: boolean;
+        }>;
+      }>("/auth/sessions/"),
+    revokeSession: (jti: string) =>
+      apiRequest<{ detail: string }>(`/auth/sessions/${jti}/`, {
+        method: "DELETE",
+      }),
+  },
+  me: {
+    savedOpportunities: workspaceResource("saved-opportunities"),
+    folders: workspaceResource("folders"),
+    folderItems: workspaceResource("folder-items"),
+    notes: workspaceResource("notes"),
+    tasks: workspaceResource("tasks"),
+    reminders: workspaceResource("reminders"),
+    savedSearches: workspaceResource("saved-searches"),
+    alertRules: workspaceResource("alert-rules"),
+    watchlists: workspaceResource("watchlists"),
+    comparisons: workspaceResource("comparisons"),
+    notifications: workspaceResource("notifications"),
+    history: workspaceResource("history"),
+    calendar: workspaceResource("calendar"),
+    profile: () =>
+      apiRequest<Record<string, unknown> & { id?: number }>("/me/profile/"),
+    updateProfile: (body: Record<string, unknown>) =>
+      apiRequest<Record<string, unknown>>("/me/profile/", {
+        method: "PATCH",
+        body,
+      }),
+    preferences: () => apiRequest<Record<string, unknown>>("/me/preferences/"),
+    updatePreferences: (body: Record<string, unknown>) =>
+      apiRequest<Record<string, unknown>>("/me/preferences/", {
+        method: "PATCH",
+        body,
+      }),
+    exportData: (output: "json" | "csv" | "ics" = "json") =>
+      apiRequest<unknown>(`/me/export/${buildQuery({ output })}`),
+    importLegacy: (body: Record<string, unknown>) =>
+      apiRequest<Record<string, unknown>>("/me/import/legacy/", {
+        method: "POST",
+        body,
+      }),
+    dataDeletion: () =>
+      apiRequest<Record<string, unknown>>("/me/data-deletion/", {
+        method: "POST",
+      }),
+  },
+  submissions: {
+    suggest: (body: Record<string, unknown>) =>
+      apiRequest<{ tracking_id: string }>(
+        "/submissions/opportunity-suggestions/",
+        { method: "POST", body, token: null },
+      ),
+    suggestionStatus: (trackingId: string) =>
+      apiRequest<Record<string, unknown>>(
+        `/submissions/${encodeURIComponent(trackingId)}/`,
+        { token: null },
+      ),
+    correction: (body: Record<string, unknown>) =>
+      apiRequest<{ tracking_id: string }>("/corrections/", {
+        method: "POST",
+        body,
+        token: null,
+      }),
+    correctionStatus: (trackingId: string) =>
+      apiRequest<Record<string, unknown>>(
+        `/corrections/${encodeURIComponent(trackingId)}/`,
+        { token: null },
+      ),
+    contact: (body: Record<string, unknown>) =>
+      apiRequest<Record<string, unknown>>("/contact/", {
+        method: "POST",
+        body,
+        token: null,
+      }),
+  },
+  editorial: {
+    opportunities: {
+      list: (params: QueryParams = {}) =>
+        apiRequest<Paginated<OpportunityListItem>>(
+          `/editorial/opportunities/${buildQuery(params)}`,
+        ),
+      get: (id: string) =>
+        apiRequest<OpportunityDetail & { version?: number }>(
+          `/editorial/opportunities/${id}/`,
+        ),
+      create: (body: unknown) =>
+        apiRequest<OpportunityDetail>("/editorial/opportunities/", {
+          method: "POST",
+          body,
+        }),
+      update: (id: string, body: unknown, version?: number) =>
+        apiRequest<OpportunityDetail>(`/editorial/opportunities/${id}/`, {
+          method: "PATCH",
+          body,
+          headers: version !== undefined ? { "If-Match": String(version) } : {},
+        }),
+      action: (id: string, action: string, body: unknown = {}) =>
+        apiRequest<OpportunityDetail>(
+          `/editorial/opportunities/${id}/${action}/`,
+          { method: "POST", body },
+        ),
+      revisions: (id: string) =>
+        apiRequest<Paginated<Record<string, unknown>>>(
+          `/editorial/opportunities/${id}/revisions/`,
+        ),
+      createRevision: (id: string, payload: unknown) =>
+        apiRequest<Record<string, unknown>>(
+          `/editorial/opportunities/${id}/revisions/`,
+          { method: "POST", body: { payload } },
+        ),
+      reviewRevision: (id: string, revisionId: string, review_status: string) =>
+        apiRequest<Record<string, unknown>>(
+          `/editorial/opportunities/${id}/revisions/${revisionId}/review/`,
+          { method: "POST", body: { review_status } },
+        ),
+      publishRevision: (id: string, revisionId: string, base_version?: number) =>
+        apiRequest<Record<string, unknown>>(
+          `/editorial/opportunities/${id}/revisions/${revisionId}/publish/`,
+          { method: "POST", body: { base_version } },
+        ),
+    },
+    importOpportunities: (body: unknown) =>
+      apiRequest<Record<string, unknown>>("/editorial/import/opportunities/", {
+        method: "POST",
+        body,
+      }),
+    importBatches: () =>
+      apiRequest<Paginated<Record<string, unknown>>>("/editorial/import/batches/"),
+    rollbackBatch: (batchId: string) =>
+      apiRequest<Record<string, unknown>>(
+        `/editorial/import/batches/${batchId}/rollback/`,
+        { method: "POST" },
+      ),
+    submissions: () =>
+      apiRequest<Paginated<Record<string, unknown>>>("/editorial/submissions/"),
+    corrections: () =>
+      apiRequest<Paginated<Record<string, unknown>>>("/editorial/corrections/"),
+    auditLogs: () =>
+      apiRequest<Paginated<Record<string, unknown>>>("/editorial/audit-logs/"),
+    adminUsers: () =>
+      apiRequest<Paginated<Record<string, unknown>>>("/admin/users/"),
+  },
+};
+
+/** Some endpoints return a plain array, others a paginated envelope. */
+export function listResults<T>(data: Paginated<T> | T[] | null | undefined): T[] {
+  if (!data) return [];
+  return Array.isArray(data) ? data : data.results ?? [];
+}
+
+export function listCount<T>(data: Paginated<T> | T[] | null | undefined): number {
+  if (!data) return 0;
+  return Array.isArray(data) ? data.length : data.count;
+}
+
+export function localizeTitle(  item: { original_title?: string; localized_titles?: LocalizedTitles },
+  lang: string,
+): string {
+  return (
+    item.localized_titles?.[lang] ||
+    item.localized_titles?.fa ||
+    item.localized_titles?.en ||
+    item.original_title ||
+    "—"
+  );
+}
+
+export function localizedName(
+  item: { name?: string; name_fa?: string; name_en?: string; localized_names?: LocalizedTitles; original_name?: string },
+  lang: string,
+): string {
+  return (
+    item.localized_names?.[lang] ||
+    (lang === "en" ? item.name_en : item.name_fa) ||
+    item.name ||
+    item.original_name ||
+    "—"
+  );
+}
