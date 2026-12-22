@@ -1,0 +1,43 @@
+/* Daybreak — use the same color-scheme as the native form controls. */
+html:root[data-theme],html:root:not([data-theme]) {
+  --bg:light-dark(#fffbf2,#14182b); --surface:light-dark(#fff,#20263d);
+  --ink:light-dark(#202844,#fff8ea); --text:light-dark(#515875,#c4cbe2);
+  --teal:light-dark(#00695f,#8ae5c9); --line:light-dark(#e7e2d9,#393f58);
+  --tint:light-dark(#def6e9,#24434b); --accent:light-dark(#b63724,#ffad83);
+  --sun:light-dark(#ffda79,#ffbd4f); --sky:light-dark(#bfece4,#14465e);
+  --paper:light-dark(#fff9e9,#1c223b); --orbit:light-dark(#147b7966,#ffd99466);
+}
+body {background-image:none}
+body .hero#home {
+  color:var(--ink); --mint:var(--teal);
+  background:radial-gradient(ellipse 39% 65% at var(--center) 47%,var(--sky),transparent),linear-gradient(160deg,var(--paper),var(--bg));
+}
+#home .sky {background:none;mask-image:radial-gradient(ellipse 44% 66% at var(--center) 45%,black,transparent)}
+#home .sky:after {background:radial-gradient(var(--teal) 1px,transparent 1.6px) 0 0/73px 67px,radial-gradient(var(--accent) 1.5px,transparent 2px) 11px 19px/123px 131px;opacity:.38}
+#home .planet:before,#home .planet:after {border-color:var(--orbit);box-shadow:none}
+#home .planet:before {background:radial-gradient(circle at 1% 40%,#ff7654 0 6px,transparent 7px),radial-gradient(circle at 96% 70%,#ffb52a 0 8px,transparent 9px)}
+#home .planet canvas {filter:drop-shadow(0 21px 19px #12376540)}
+#home .planet img {mix-blend-mode:normal;mask-image:radial-gradient(closest-side,#000 74%,transparent 86%)}
+#home .planet strong,#home .planet button {color:var(--ink);background:var(--surface);border-color:var(--line);box-shadow:var(--depth)}
+#home .pitch em {color:var(--accent);text-shadow:none}
+#home .pitch>p {color:var(--text)}
+#home .eyebrow {background:var(--tint);border:0;color:var(--teal)}
+#home .eyebrow i {background:#ff7950;box-shadow:0 0 0 4px #ff885329}
+#home .filters :is(button,.scope) {color:var(--ink);box-shadow:none}
+#home .scope:after {background:var(--line)}
+#home .filters button {color:var(--teal)}
+#home .searchbox {border:1px solid var(--line);box-shadow:0 12px 28px -14px #253d5566}
+#home .searchbox:focus-within {outline:3px solid var(--teal)}
+#home .searchbox .primary {background:var(--sun);color:#25253f;box-shadow:inset 0 -3px #b356152b}
+#home .searchbox .primary:hover {background:#ffbf41}
+.goalgrid .goal {background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 18%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--tone) 29%,var(--surface));box-shadow:0 6px 15px -10px #27335535}
+.goalgrid .goal:nth-child(5n+1){--tone:#29bd98}
+.goalgrid .goal:nth-child(5n+2){--tone:#ff7757}
+.goalgrid .goal:nth-child(5n+3){--tone:#ffbb22}
+.goalgrid .goal:nth-child(5n+4){--tone:#529ceb}
+.goalgrid .goal:nth-child(5n){--tone:#92c754}
+.goalgrid .goal:is(:hover,[aria-pressed=true]){border-color:var(--tone);box-shadow:var(--lift)}
+.page-main .page-head,.page-main .detail-hero {background-image:url('/orbital.svg'),linear-gradient(120deg,var(--sky),var(--paper) 65%);color:var(--ink);border:1px solid var(--line)}
+.page-main :is(.page-head,.detail-hero) :is(p,.meta,.outline){color:var(--text)}
+.page-main .page-head :is(.eyebrow,.page-eyebrow){color:var(--teal)}
+@media(max-width:760px){#home .sky{mask-image:linear-gradient(transparent 42%,#000)}#home .planet {transform:none}}

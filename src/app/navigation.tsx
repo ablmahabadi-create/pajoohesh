@@ -21,15 +21,9 @@ import {
   Sun,
   UserRound,
   X,
-  BriefcaseBusiness,
   Clock3,
   LayoutGrid,
   Layers,
-  FlaskConical,
-  Lightbulb,
-  Trophy,
-  Plane,
-  Microscope,
 } from "lucide-react";
 import {
   goals,
@@ -547,9 +541,7 @@ export function Goals() {
       </div>
       <div className="goalgrid">
         {goals.slice(0, all ? 10 : 5).map((g, i) => {
-          const Icon =
-            [Plane, Microscope, Lightbulb, Trophy, FlaskConical][i - 5] ||
-            BriefcaseBusiness;
+          const art = ["0", "1", "2", "3", "4", "goal-flight", "goal-lab", "goal-idea", "goal-cup", "5"];
           return (
             <button
               className="goal"
@@ -562,17 +554,7 @@ export function Goals() {
               }
             >
               <ArrowUpLeft />
-              {i < 5 || i === 9 ? (
-                <Image
-                  src={`/${i === 9 ? 5 : i}.webp`}
-                  unoptimized
-                  width={100}
-                  height={92}
-                  alt=""
-                />
-              ) : (
-                <Icon />
-              )}
+              <Image src={`/${art[i]}.webp`} unoptimized width={100} height={92} alt="" />
               {t(g)}
             </button>
           );

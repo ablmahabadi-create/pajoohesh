@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { researchRoutes } from "./research-routes";
 import { flags } from "./catalog";
 
 export type Region = {
@@ -26,11 +27,15 @@ export function mountGlobe(
   paint.scale(scale, scale);
   paint.lineWidth = 1.6 / scale;
   paint.lineJoin = "round";
-  paint.strokeStyle = "#78c7dc";
-  paint.fillStyle = "#072852";
+  paint.strokeStyle = "#357a80";
+  const water = paint.createLinearGradient(0, 0, 0, 18000);
+  water.addColorStop(0, "#72dedb");
+  water.addColorStop(.46, "#227ccc");
+  water.addColorStop(1, "#24377d");
+  paint.fillStyle = water;
   paint.fillRect(0, 0, 36000, 18000);
   paths.forEach((path, index) => {
-    paint.fillStyle = flags.includes(regions[index].iso) ? "#20b6ae" : "#247da0";
+    paint.fillStyle = flags.includes(regions[index].iso) ? "#ffbf52" : "#94e3b4";
     paint.fill(path, "evenodd");
     paint.stroke(path);
   });
@@ -74,9 +79,12 @@ export function mountGlobe(
         vec3 direction = normalize(facing);
         float sun = max(0., dot(direction, normalize(vec3(-.5,.65,.8))));
         float edge = 1. - max(0., direction.z);
-        vec3 color = texture2D(surface, coords).rgb * (.28 + 1.12 * sun);
-        color += vec3(.04,.38,.95) * pow(edge, 3.)
-               + vec3(.45,.95,1.) * pow(edge, 12.);
+        vec3 albedo = texture2D(surface, coords).rgb;
+        float ocean = smoothstep(.02, .16, albedo.b - albedo.r);
+        vec3 color = albedo * (.32 + .85 * sun);
+        color += vec3(.05,.31,.41) * pow(edge, 3.)
+               + vec3(.68,.98,1.) * pow(edge, 16.);
+        color += ocean * vec3(.55,.82,1.) * pow(max(0.,dot(direction,normalize(vec3(-.32,.42,1.)))),36.);
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -84,6 +92,7 @@ export function mountGlobe(
   const sphere = new THREE.Mesh(geometry, material);
   sphere.rotation.y = -Math.PI / 2;
   globe.add(sphere);
+  const disposeRoutes = researchRoutes(globe);
   const radians = Math.PI / 180;
   const ray = new THREE.Raycaster();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -118,7 +127,7 @@ export function mountGlobe(
     paint.drawImage(base, 0, 0, 36000, 18000);
     const path = paths[regions.indexOf(region)];
     paint.save();
-    paint.fillStyle = "#69ffcf";
+    paint.fillStyle = "#ff7252";
     paint.strokeStyle = "#ecfff8";
     paint.shadowColor = "#2affd2";
     paint.shadowBlur = 16;
@@ -189,6 +198,7 @@ export function mountGlobe(
       resize.disconnect();
       canvas.removeEventListener("webglcontextrestored", requestDraw);
       cancelAnimationFrame(frame);
+      disposeRoutes();
       geometry.dispose();
       material.dispose();
       texture.dispose();

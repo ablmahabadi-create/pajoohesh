@@ -1,5 +1,6 @@
 import "../globals.css";
 import "../spatial.css";
+import "../daybreak.css";
 import SpatialEffects from "../SpatialEffects";
 import { notFound } from "next/navigation";
 export default async function Layout({
