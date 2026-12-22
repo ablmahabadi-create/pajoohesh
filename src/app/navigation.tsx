@@ -424,7 +424,9 @@ function SearchForm() {
           }}
           aria-label={hint}
           placeholder={hint}
+          aria-keyshortcuts="Control+k Meta+k"
         />
+        {!q && <kbd aria-hidden="true" dir="ltr">Ctrl / ⌘ K</kbd>}
         {q && (
           <button
             type="button"

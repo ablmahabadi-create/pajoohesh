@@ -1,4 +1,6 @@
 import "../globals.css";
+import "../spatial.css";
+import SpatialEffects from "../SpatialEffects";
 import { notFound } from "next/navigation";
 export default async function Layout({
   children,
@@ -18,6 +20,7 @@ export default async function Layout({
             __html: `try{document.documentElement.dataset.theme=localStorage.getItem('atlas-theme')||'system'}catch{}`,
           }}
         />
+        <SpatialEffects />
         {children}
       </body>
     </html>
