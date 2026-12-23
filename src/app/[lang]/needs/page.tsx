@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, Search, SearchX, Telescope } from "lucide-react";
 import { SiteShell, formatDate } from "../../../components/SiteShell";
+import { StateNotice } from "@/components/StateNotice";
 import {
   buildQuery,
   localizeTitle,
@@ -63,17 +64,16 @@ export default async function NeedsPage({
       </form>
 
       {!result.ok ? (
-        <div className="notice" role="alert">
-          <strong>{en ? "API unavailable" : "API در دسترس نیست"}</strong>
+        <StateNotice tone="error" title={en ? "API unavailable" : "API در دسترس نیست"}>
           <p>{result.message}</p>
-        </div>
+        </StateNotice>
       ) : result.data.results.length === 0 ? (
-        <div className="notice" role="status">
-          <strong>
-            <SearchX size={17} /> {en ? "No research needs found" : "نیاز پژوهشی یافت نشد"}
-          </strong>
+        <StateNotice
+          icon={SearchX}
+          title={en ? "No research needs found" : "نیاز پژوهشی یافت نشد"}
+        >
           <p>{en ? "Try another keyword." : "کلیدواژه دیگری را امتحان کنید."}</p>
-        </div>
+        </StateNotice>
       ) : (
         <>
           <div className="result-bar">

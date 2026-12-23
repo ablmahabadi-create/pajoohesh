@@ -46,7 +46,7 @@ export default async function LoginPage({
         <div className="auth-card">
           <section className="page-head narrow">
             <p className="eyebrow">{en ? "Account" : "حساب کاربری"}</p>
-            <h1 style={{ fontSize: "clamp(26px, 3vw, 34px)" }}>{title}</h1>
+            <h1>{title}</h1>
             <p>{desc}</p>
           </section>
           <LoginForm lang={lang} mode={mode} />

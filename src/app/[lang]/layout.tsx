@@ -1,7 +1,5 @@
 import "../globals.css";
 import "../spatial.css";
-import "../daybreak.css";
-import "../mechanical.css";
 import SpatialEffects from "../SpatialEffects";
 import { AuthSession } from "../../components/AuthSession";
 import { notFound } from "next/navigation";

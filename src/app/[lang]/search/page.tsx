@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Search, SearchX, Telescope } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
 import { OpportunityCard } from "@/components/opportunity-card";
+import { StateNotice } from "@/components/StateNotice";
 import { tr } from "../../catalog";
 import {
   buildQuery,
@@ -125,10 +126,7 @@ export default async function SearchPage({
       </form>
 
       {!q ? (
-        <div className="notice" role="status">
-          <strong>
-            <Search size={17} /> {t("عبارت خود را وارد کنید|Enter a query")}
-          </strong>
+        <StateNotice icon={Search} title={t("عبارت خود را وارد کنید|Enter a query")}>
           <p>
             {t(
               "می‌توانید در فرصت‌ها و نیازهای پژوهشی هم‌زمان جست‌وجو کنید. برای فیلترهای دقیق‌تر از جست‌وجوی پیشرفته استفاده کنید.|You can search opportunities and research needs at the same time. Use advanced search for finer filters.",
@@ -142,28 +140,24 @@ export default async function SearchPage({
               {t("نیازهای پژوهشی|Research needs")}
             </Link>
           </div>
-        </div>
+        </StateNotice>
       ) : !result || !result.ok ? (
-        <div className="notice" role="alert">
-          <strong>{t("API در دسترس نیست|API unavailable")}</strong>
+        <StateNotice tone="error" title={t("API در دسترس نیست|API unavailable")}>
           <p>
             {t(
               "دریافت داده واقعی ممکن نشد. اجرا بودن بک‌اند و تنظیم API_BASE_URL را بررسی کنید.|We could not load real data. Check that the backend is running and API_BASE_URL is set.",
             )}
           </p>
           {result && !result.ok && <p className="muted">{result.message}</p>}
-        </div>
+        </StateNotice>
       ) : hits.length === 0 ? (
-        <div className="notice" role="status">
-          <strong>
-            <SearchX size={17} /> {t("نتیجه‌ای یافت نشد|No results")}
-          </strong>
+        <StateNotice icon={SearchX} title={t("نتیجه‌ای یافت نشد|No results")}>
           <p>
             {t(
               "عبارت دیگری را امتحان کنید یا حالت جست‌وجو را تغییر دهید.|Try another query or change the search mode.",
             )}
           </p>
-        </div>
+        </StateNotice>
       ) : (
         <>
           <div className="result-bar">

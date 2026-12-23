@@ -159,12 +159,15 @@ Status: `[ ]` TODO · `[~]` IN PROGRESS · `[x]` VERIFIED · `[!]` BLOCKED. Ever
 
 ## R02 — Modern Design System
 
-- [ ] R02-T01 Audit current tokens and CSS files for conflicts
-  - AC: inventory of `globals.css` / `spatial.css` / `daybreak.css` / `mechanical.css` with conflict list. Evidence: —
-- [ ] R02-T02 Define modern design system with `ui-ux-pro-max`
-  - AC: tokens, typography, spacing documented in `docs/DESIGN-SYSTEM.md`. Evidence: —
-- [ ] R02-T03 Verify light/dark/RTL/LTR and accessibility
-  - AC: visual QA notes and contrast/keyboard check recorded. Evidence: —
+- [x] R02-T01 Audit current tokens and CSS files for conflicts
+  - AC: inventory of `globals.css` / `spatial.css` / `daybreak.css` / `mechanical.css` with conflict list.
+  - Evidence: `docs/ACTUAL-PROJECT-AUDIT.md` §8 (real imports checked: daybreak + mechanical loaded after globals replaced approved palette; `fig.css` had no importer; undefined tokens/classes and inline-style repetition listed). Action: removed daybreak/mechanical imports + deleted 3 CSS files, ported `.atlas-source` to `spatial.css`.
+- [x] R02-T02 Define modern design system with `ui-ux-pro-max`
+  - AC: tokens, typography, spacing documented in `docs/DESIGN-SYSTEM.md`.
+  - Evidence: skill cloned and run (`--design-system`, `--domain style --rtl`, `--domain ux`); output and accepted decisions in `docs/DESIGN-SYSTEM.md` §1–2; full token set (colors, typography, spacing, radius, elevation, border, focus, motion, z-index, container, breakpoints, data-viz) for light/dark in `src/app/globals.css`; primitives in `src/app/spatial.css`; component inventory + `StateNotice`; `docs/DESIGN-REFERENCE.md` updated.
+- [x] R02-T03 Verify light/dark/RTL/LTR and accessibility
+  - AC: visual QA notes and contrast/keyboard check recorded.
+  - Evidence: `docs/QA-REPORT.md` R02 section — typecheck/lint/build exit 0; 29 screenshots in `qa/r02/` at 375/768/1024/1440/1920, fa/en, light/dark; no horizontal overflow; keyboard focus ring 3px on all 8 Tab stops; reduced motion `0s`/`none`; contrast 13.61/16.87 body, 5.99 primary white, 4.90/8.41 focus. `npm run test:browser` still BLOCKED (no Chrome binary).
 
 ## R03 — Homepage & Navigation
 

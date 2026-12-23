@@ -59,3 +59,70 @@ All results below were executed in this session. Statuses: PASS / FAIL / BLOCKED
 - Admin panel basic.
 - Backend URL import mismatch for quick login.
 - Browser test prerequisites missing.
+
+---
+
+# R02 — Modern Design System (frontend only)
+
+Date: 2026-12-23
+
+## Automated checks after R02
+
+| Check | Command | Result |
+|---|---|---|
+| Frontend TypeScript | `npm run typecheck` | PASS (exit 0) |
+| Frontend ESLint | `npx eslint .` | PASS (exit 0) |
+| Frontend production build | `npm run build` | PASS (exit 0, Next.js 16.4.6, 40 pages) |
+| Static CSS served after restart | curl on hashed `/_next/static/chunks/*.css` | PASS — 200, contains `--teal-strong:#007065` |
+| Browser E2E (`npm run test:browser`) | — | BLOCKED — no Chrome binary in VM; visual QA done with the cloud browser instead |
+
+## CSS audit findings (before → action)
+
+| Finding | Action |
+|---|---|
+| `daybreak.css` and `mechanical.css` loaded after `globals.css` replaced all tokens (mechanical last → brown `#813821` brand, beige background) | Removed imports from `[lang]/layout.tsx`; deleted both files; restored approved navy/teal identity |
+| `fig.css` had no importer | Deleted after confirming no `@import` and no layout import |
+| `mechanical.css` held the only `.atlas-source` rule (used by homepage search form) | Rule ported to `spatial.css` with `var(--teal)` |
+| Undefined tokens `--navy-deep`, `--text-muted`, `--amber-soft`, `--amber-primary` in 8 pages | Replaced with `.panel`, `.panel-title`, `.panel-stack`, `.panel-link`/`.primary`, `.muted`, `.badge` |
+| Undefined classes `academic-grid-bg`, `editorial-card` and 60+ repeated inline styles | Removed nested `.wrap`; converted to shared `.panel`, `.detail-layout`, `.kv`, `.check-row` classes |
+| Hardcoded focus `#2189ff` (globals) vs `#189ae8` (spatial) vs `#2189ff` (admin module) | Unified on `--color-focus` token (`#0f6fd8` light / `#7cc4ff` dark) |
+| `!important` used to fight `svg.lucide[width="24"]` specificity | Lowered global rule with `:where(...)`; removed 8 unnecessary `!important` (only reduced-motion + dialog cursor remain) |
+| Filled button white text contrast with `#007e70` was borderline (computed 4.22 by the earlier probe; re-measured correctly: `#007065` gives 5.99:1) | Primary tokens set to `#007065` / hover `#005c53`; `.primary` gradient uses the tokens |
+| Native checkboxes stretched to 44px and used browser blue | Added 18px checkbox/radio sizing with `accent-color: var(--teal)` |
+| Repeated `.notice` markup on 3 list pages | Extracted `StateNotice` component and reused it |
+
+## Visual QA (real screenshots in `qa/r02/`)
+
+Cloud browser (Chromium) against `next start` on port 3000; 29 screenshots kept
+(before + after). Viewports: 375, 768, 1024, 1440, 1920; languages fa/en; themes light/dark.
+
+| Scenario | Result |
+|---|---|
+| Homepage `/fa` 1440 light/dark | PASS — navy hero, teal accents, approved globe/Hero/font preserved |
+| Homepage `/en` 1440 light/dark, 375 light | PASS — LTR mirror, no overflow |
+| Homepage 375 / 768 / 1024 / 1920 (fa) | PASS — `scrollWidth <= innerWidth` at all 5 widths |
+| Opportunities `/fa/opportunities` light/dark, 375, `/en/opportunities` | PASS — navy page-head, filter bar, error notice (`API unavailable` — backend not running) |
+| Search `/fa/search?q=test`, `/en/search?q=test` dark | PASS — page renders, honest API error state |
+| Login `/fa/login`, `/en/login?mode=register` dark | PASS — auth card + navy head, mode links |
+| Needs, Workspace, Workspace settings/profile, Conferences, Atlas, Admin login | PASS — shared panels/cards, no undefined tokens, checkbox 18px teal |
+| Admin login | PASS — card renders; emoji eye toggle remains for R10 |
+| Keyboard focus sequence (8 Tabs on `/fa`) | PASS — skip link → logo → nav; every stop outline `solid 3px rgb(15,111,216)` |
+| Reduced motion emulation | PASS — `.goal` transition `0s`, animation `none` |
+| Horizontal overflow in all checked pages | PASS — none |
+
+## Measured contrast (WCAG 2.x, node calculation)
+
+| Pair | Light | Dark |
+|---|---|---|
+| Body ink on background | 13.61:1 | 16.87:1 |
+| Muted text on surface | 6.20:1 | 8.82:1 |
+| Teal link on surface | 5.61:1 | 10.67:1 |
+| White on primary button (hover) | 5.99:1 (7.91:1) | same token |
+| Focus ring on surface | 4.90:1 | 8.41:1 |
+
+## R02 gaps / not verified
+
+- Backend was not running, so list/detail pages show the honest error/empty state; data rendering is verified in R04 with live API.
+- Homepage still uses mock `catalog(today)` (R03).
+- 375px homepage globe overlaps the "search published listings" link (pre-existing layout; R03).
+- `npm run test:browser` still needs a Chrome binary (`CHROME_PATH`).

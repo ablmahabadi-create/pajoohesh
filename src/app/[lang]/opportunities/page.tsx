@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Filter, Search, SearchX } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
 import { OpportunityCard } from "@/components/opportunity-card";
+import { StateNotice } from "@/components/StateNotice";
 import { tr } from "../../catalog";
 import {
   buildQuery,
@@ -202,20 +203,19 @@ export default async function OpportunitiesPage({
       </form>
 
       {!result.ok ? (
-        <div className="notice" role="alert">
-          <strong>{t("API در دسترس نیست|API unavailable")}</strong>
+        <StateNotice tone="error" title={t("API در دسترس نیست|API unavailable")}>
           <p>
             {t(
               "دریافت داده واقعی ممکن نشد. اجرا بودن بک‌اند و تنظیم API_BASE_URL را بررسی کنید.|We could not load real data. Check that the backend is running and API_BASE_URL is set.",
             )}
           </p>
           <p className="muted">{result.message}</p>
-        </div>
+        </StateNotice>
       ) : result.data.results.length === 0 ? (
-        <div className="notice" role="status">
-          <strong>
-            <SearchX size={17} /> {t("نتیجه‌ای یافت نشد|No results")}
-          </strong>
+        <StateNotice
+          icon={SearchX}
+          title={t("نتیجه‌ای یافت نشد|No results")}
+        >
           <p>
             {t(
               "عبارت دیگری را امتحان کنید یا فیلترها را پاک کنید. اگر فراخوانی می‌شناسید، از دکمه «ثبت فراخوان» معرفی کنید.|Try a different query or clear the filters. If you know a call, suggest it via the “Add a call” button.",
@@ -231,7 +231,7 @@ export default async function OpportunitiesPage({
               {t("ثبت فراخوان|Add a call")}
             </Link>
           </div>
-        </div>
+        </StateNotice>
       ) : (
         <>
           <div className="result-bar">

@@ -1,27 +1,28 @@
 # PajouhNama — Project Status
 
 - **Current Cycle**: Development Cycle 2
-- **Current Phase**: R01 — Frontend Recovery & Verified Project Audit
-- **Current Task**: R01-T07 — Commit & push
-- **Last Verified Phase**: R01 (typecheck, lint, build, HTTP smoke)
+- **Current Phase**: R02 — Modern Research Platform Design System (frontend only) — DONE
+- **Current Task**: R02-T03 — Visual / accessibility verification
+- **Last Verified Phase**: R02 (typecheck, eslint, build, CSS served check, cloud-browser visual QA + contrast/focus/reduced-motion)
 - **Completed Tasks**:
-  - R01-T01 Git/project state review and independent audit
-  - R01-T02 Frontend defects fixed (broken/duplicate files removed, search page completed, LoginForm modes wired, opportunity card type fixed, impure render call fixed)
-  - R01-T04 Development Cycle 2 checklist added
-  - R01-T05 `docs/ACTUAL-PROJECT-AUDIT.md`, `docs/FEATURE-MATRIX.md`, `docs/API-COVERAGE.md` written
-  - R01-T06 Permanent rules appended to `docs/DEVELOPMENT-RULES.md`
+  - R01-T01..T07 (see git history; PR #1 still open to `main`)
+  - R02-T01 CSS/token audit: found `daybreak.css` + `mechanical.css` overriding the approved palette and dead `fig.css`; removed the 3 files and their imports, ported `.atlas-source` to `spatial.css`
+  - R02-T02 Design system: `ui-ux-pro-max` run; full semantic tokens (colors, typography, spacing, radius, elevation, border, focus, motion, z-index, container, breakpoints, data-viz) in light/dark; shared primitives `.panel`, `.detail-layout`, `.kv`, `.check-row`, badge tones; `StateNotice` component; docs rewritten
+  - R02-T03 QA: 29 before/after screenshots in `qa/r02/` at 375/768/1024/1440/1920, fa/en, light/dark; no horizontal overflow; contrast measured; keyboard focus and reduced motion verified
 - **Partially Implemented**:
-  - R01-T03 Baseline: `npm ci`, `npm run typecheck`, `npm run lint`, `npm run build` PASS; `npm run test:browser` BLOCKED (Chrome not installed, `CHROME_PATH` unset)
+  - `npm run test:browser` (Playwright script) still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset. Visual QA was done with the cloud browser instead.
 - **Blockers**:
-  - Browser test needs a Chrome/Chromium binary and a running server.
-  - Backend not executed in this phase (recorded for R06): `config/urls.py` imports `.quick_login` while file is `quick_login_views.py`; duplicate copy exists in `pajouhnama_backend/`.
+  - Browser E2E script needs a Chrome binary and a running backend/API.
+  - Backend not running in R02 (R06 scope): `config/urls.py` imports `.quick_login` while file is `quick_login_views.py`.
 - **Known Issues**:
-  - Homepage (`src/app/[lang]/page.tsx`) still uses local mock data `catalog(today)`; scheduled for R03.
-  - Workspace pages are static shells gated by `WorkspaceGate`; scheduled for R07.
-  - Conferences backend module is missing; pages show honest empty state; scheduled for R08.
-  - Links to `/submit` and public pages (`/about`, `/help`, ...) point to routes that do not exist; scheduled for R09.
-  - Admin panel is basic; scheduled for R10–R13.
-- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6)
-- **Last Verified Tests**: `npm run typecheck` PASS, `npm run lint` PASS, `npm run build` PASS, HTTP 200 smoke for `/fa`, `/en`, `/fa/search`, `/en/search?q=test`, `/fa/login`, `/en/login?mode=register`, `/fa/opportunities`, `/fa/conferences`
-- **Last Verified Commit**: see `git log -1` (R01 commit)
-- **Next Action**: R02 — Modern Design System (wait for explicit instruction; do not start automatically)
+  - Homepage still uses mock `catalog(today)` and 3D globe palette comes from `globe.ts`/`instrument.ts` (R03/R05).
+  - On 375px the homepage globe overlaps the "search published listings" link (pre-existing homepage layout, R03).
+  - Workspace pages are static shells gated by `WorkspaceGate` (R07).
+  - Conferences backend module missing (R08).
+  - Missing links/routes: `/submit`, `/about`, `/help`, `/faq`, `/privacy`, `/terms` (R09).
+  - Admin console still has emoji icon (password eye) and hardcoded colors (R10).
+  - Unreachable TS files `src/app/Universe.tsx`, `discovery.tsx`, `calendar.tsx` remain (dead-code cleanup with their phase).
+- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 40 pages, 2026-12-23)
+- **Last Verified Tests**: `npm run typecheck` exit 0 · `npx eslint .` exit 0 · `npm run build` exit 0 · hashed CSS 200 with `--teal-strong:#007065` · cloud-browser QA pass (no overflow, focus ring 3px, reduced motion off)
+- **Last Verified Commit**: see `git log -1` (R02 commit)
+- **Next Action**: R03 — Homepage & Navigation (wait for explicit instruction; do not start automatically)

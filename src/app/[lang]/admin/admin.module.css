@@ -265,8 +265,8 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #2189ff;
-  outline-offset: 3px;
+  outline: var(--focus-width, 3px) solid var(--focus-ring, #0f6fd8);
+  outline-offset: var(--focus-offset, 3px);
 }
 
 /* RTL Support */

@@ -14,29 +14,25 @@ export default async function HistoryPage({ params }: PageProps) {
 
   return (
     <PageShell lang={lang}>
-      <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
-        <PageHead
-          en={en}
-          eyebrow={t("میز کار پژوهشی|Research Workspace")}
-          title={t("تاریخچه فعالیت‌ها|Activity History")}
-          desc={t(
-            "سوابق فرصت‌های مشاهده‌شده، جستجوهای انجام‌شده و فایل‌های دریافت‌شده|Log of viewed opportunities, executed searches, and exported files."
+      <PageHead
+        en={en}
+        eyebrow={t("میز کار پژوهشی|Research Workspace")}
+        title={t("تاریخچه فعالیت‌ها|Activity History")}
+        desc={t(
+          "سوابق فرصت‌های مشاهده‌شده، جستجوهای انجام‌شده و فایل‌های دریافت‌شده|Log of viewed opportunities, executed searches, and exported files."
+        )}
+      />
+      <WorkspaceGate lang={lang} title={t("تاریخچه فعالیت‌ها|Activity History")}>
+        <EmptyState
+          lang={lang}
+          title={t("هنوز فعالیتی ثبت نشده است|No activity recorded yet")}
+          description={t(
+            "با مرور فرصت‌ها، نیازهای پژوهشی و اطلس، تاریخچه تعاملات شما در این بخش نگهداری می‌شود.|Browsing opportunities, research needs, and atlas entities will record your activity here."
           )}
+          resetUrl={`/${lang}/opportunities`}
+          resetText={t("مرور فرصت‌ها|Browse Opportunities")}
         />
-        <WorkspaceGate lang={lang} title={t("تاریخچه فعالیت‌ها|Activity History")}>
-          <div style={{ marginTop: "24px" }}>
-            <EmptyState
-              lang={lang}
-              title={t("هنوز فعالیتی ثبت نشده است|No activity recorded yet")}
-              description={t(
-                "با مرور فرصت‌ها، نیازهای پژوهشی و اطلس، تاریخچه تعاملات شما در این بخش نگهداری می‌شود.|Browsing opportunities, research needs, and atlas entities will record your activity here."
-              )}
-              resetUrl={`/${lang}/opportunities`}
-              resetText={t("مرور فرصت‌ها|Browse Opportunities")}
-            />
-          </div>
-        </WorkspaceGate>
-      </div>
+      </WorkspaceGate>
     </PageShell>
   );
 }

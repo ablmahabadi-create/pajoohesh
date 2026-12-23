@@ -1,21 +1,40 @@
 # PajouhNama — Design Reference
 
-## Component Summary
+Quick reference for building new screens. Full token tables and decisions: `docs/DESIGN-SYSTEM.md`.
 
-| Component | Key Styles |
-|---|---|
-| `.wrap` | `min(88%, 1280px); margin-inline: auto;` |
-| `.primary` | `#007e70; white; 11px radius; 9px 18px; min-h: 44px;` |
-| `.outline` | `1px var(--line); teal; 11px radius; 9px 18px; min-h: 44px;` |
-| `.hero` | Radial+linear gradient; relative; isolate; |
-| `.goal` | 20px radius; gradient bg; shadow on hover |
-| `.card` | 20px radius; surface; 1px line; padding 23px; hover up |
-| `.goalgrid` | 5-col grid; 18px gap; tone-colored cells |
-| `.footer` | Navy bg; c9dce6 text; 3-group link layout |
-| `.head` | Sticky; 78px; glass background; logo + nav + tools |
-| `.sky` | `/sky.svg; mask: linear-gradient(90deg, #000 35%, #0007 66%, #0009);` |
-| `.curve` | Bottom fill; `clamp(32px, 3vw, 54px); fill: var(--bg);` |
-| `.planet` | Perspective; 3D globe; `translateX(-2%);` |
-| `.searchbox` | White bg; 17px radius; shadow; search form |
-| `.scope` | Filter selector; `padding-inline-end: 20px;` |
-| `.tabs` | `margin-block: 20px 14px; border-bottom: 1px solid var(--line);` |
+## Core building blocks
+
+| Pattern | Class / component | Notes |
+|---|---|---|
+| Container | `.wrap` | `min(88%, 1280px)`; already applied by `PageShell` / `SiteShell` main |
+| Page shell | `PageShell`, `PageHead` | Internal pages: Header/Footer + breadcrumb + navy page-head |
+| Site shell | `SiteShell` | Alternate shell for login and needs (4-link header, theme + language) |
+| Panel / card | `.panel`, `.panel-title`, `.panel-stack`, `.card` | Use `.panel` for content sections; `.card` for grid items |
+| Detail layout | `.detail-layout`, `.kv` | Main column + sticky side panel (stacks on ≤760px) |
+| Notice / status | `StateNotice` or `.notice` + `.notice--error/--warning` | `role="alert"` for errors, `role="status"` otherwise |
+| Buttons | `.primary`, `.outline`, `.sm` | 44px min height, 11–13px radius, visible hover + focus |
+| Icon button | `.icon`, `.icon-btn` | Always pass `aria-label`; 40–44px |
+| Inputs | `.filter-field`, `.filter-bar`, `.check-row`, `.auth-form` | Labels required; errors use `.form-error` |
+| Badge | `.badge` + `.badge--success/--warning/--danger/--neutral` | Tabular numbers |
+| Breadcrumb | `Breadcrumb` | Pass `crumbs` to `PageShell` |
+| Empty state | `EmptyState` | Honest message + one reset link |
+| Pagination | `.pager` | Previous/Next links with `aria-label` |
+| Dialog | native `<dialog>` + `.content` | Homepage Atlas panel; mobile becomes bottom sheet |
+| Toast | `.toast` | Managed by `Atlas` state |
+
+## Typography & colors
+
+- Brand teal `var(--teal)` (`#007568` light / `#5eead4` dark), strong teal `var(--teal-strong)` for filled buttons (white text contrast 5.99:1).
+- Deep navy `var(--navy)` for the footer and hero/page-head gradients.
+- Background `var(--bg)` (#f7f9fc light / #07151f dark), surfaces `var(--surface)`.
+- Body text `var(--ink)` / muted `var(--text)`; never raw hex in components — use the tokens in `docs/DESIGN-SYSTEM.md`.
+- Fonts: Vazir (Persian) + Inter (Latin); `html[lang="en"]` tightens heading line-height.
+- Icons: Lucide only (`size` 14–20), no emoji icons.
+
+## Rules
+
+- RTL and LTR: logical properties only (`margin-inline`, `inset-inline`, `padding-inline`).
+- Mixed content: `<bdi>` / `.ltr-inline` for Latin words, URLs and numbers inside Persian text.
+- Focus: never remove `:focus-visible`; ring colour is `var(--color-focus)`.
+- Motion: 180–220ms ease; honor `prefers-reduced-motion`; no animated layout shifts.
+- One theme source: do **not** add new override stylesheets in `layout.tsx`.

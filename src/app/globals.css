@@ -13,18 +13,124 @@
     format("woff2");
   font-display: swap;
 }
+/* ── Design tokens (R02) ────────────────────────────────────
+   One source of truth for the approved PajouhNama identity:
+   brand teal, deep navy, calm light background, white surfaces.
+   Raw tokens keep their legacy names; semantic tokens alias them. */
 :root {
+  /* Raw brand palette (light) */
   --surface: #fff;
   --bg: #f7f9fc;
   --ink: #102c43;
   --text: #506376;
   --line: #e1e8ef;
   --teal: #007568;
+  --teal-strong: #007065;
+  --teal-strong-hover: #005c53;
   --tint: #e3f7f3;
   --mint: #5eead4;
   --shadow: 0 12px 40px #0c365313;
   --danger: #ae3824;
   --navy: #061c31;
+
+  /* Semantic colors */
+  --color-primary: var(--teal);
+  --color-primary-strong: var(--teal-strong);
+  --color-on-primary: #fff;
+  --color-accent: var(--teal-strong);
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--surface);
+  --color-foreground: var(--ink);
+  --color-heading: var(--ink);
+  --color-muted: var(--bg);
+  --color-muted-foreground: var(--text);
+  --color-border: var(--line);
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-error: var(--danger);
+  --color-info: #1d4ed8;
+  --color-focus: #0f6fd8;
+
+  /* Typography */
+  --font-fa: Vazir, "Vazirmatn", sans-serif;
+  --font-en: Inter, sans-serif;
+  --font-sans: var(--font-fa);
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-display: clamp(29px, 4vw, 56px);
+  --leading-tight: 1.5;
+  --leading-body: 1.7;
+  --leading-relaxed: 1.95;
+  --weight-regular: 450;
+  --weight-medium: 550;
+  --weight-semibold: 700;
+  --weight-bold: 790;
+  --weight-black: 900;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-section: clamp(38px, 5.5vw, 60px);
+
+  /* Radius */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 11px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 22px;
+  --radius-pill: 999px;
+
+  /* Border */
+  --border-width: 1px;
+
+  /* Elevation */
+  --elevation-1: 0 4px 10px #09254303;
+  --elevation-2: 0 12px 40px #0c365313;
+  --elevation-3: 0 22px 44px -22px #03284852, 0 4px 12px #02796e0d;
+
+  /* Focus */
+  --focus-ring: var(--color-focus);
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  /* Motion */
+  --duration-fast: 180ms;
+  --duration-base: 220ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+  /* Layout */
+  --container: 1280px;
+  --container-narrow: 720px;
+
+  /* Z-index */
+  --z-dropdown: 10;
+  --z-bottom-nav: 12;
+  --z-toast: 14;
+  --z-header: 15;
+  --z-skip: 90;
+
+  /* Data visualization */
+  --chart-1: #007568;
+  --chart-2: #328eff;
+  --chart-3: #9662ed;
+  --chart-4: #ff9336;
+  --chart-5: #06adde;
+  --chart-6: #0f6fd8;
+
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -36,6 +142,14 @@
   --teal: #5eead4;
   --tint: #163d42;
   --danger: #ffae98;
+  --shadow: 0 12px 40px #0008;
+  --elevation-1: 0 4px 10px #0006;
+  --elevation-2: 0 12px 40px #0008;
+  --elevation-3: 0 22px 44px -22px #000a, 0 4px 12px #0006;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-info: #60a5fa;
+  --color-focus: #7cc4ff;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -48,6 +162,14 @@
     --teal: #5eead4;
     --tint: #163d42;
     --danger: #ffae98;
+    --shadow: 0 12px 40px #0008;
+    --elevation-1: 0 4px 10px #0006;
+    --elevation-2: 0 12px 40px #0008;
+    --elevation-3: 0 22px 44px -22px #000a, 0 4px 12px #0006;
+    --color-success: #4ade80;
+    --color-warning: #fbbf24;
+    --color-info: #60a5fa;
+    --color-focus: #7cc4ff;
     color-scheme: dark;
   }
 }
@@ -120,8 +242,8 @@ button:active {
   transform: scale(0.98);
 }
 :focus-visible {
-  outline: 3px solid #2189ff;
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 svg {
   flex: none;
@@ -130,7 +252,7 @@ svg {
 svg.lucide {
   stroke-width: 1.85;
 }
-svg.lucide[width="24"] {
+:where(svg.lucide[width="24"]) {
   width: 20px;
   height: 20px;
 }
@@ -190,12 +312,12 @@ nav,
 }
 .primary,
 .compare {
-  background: #007e70;
+  background: var(--teal-strong);
   color: white;
 }
 .primary:hover,
 .compare button:hover {
-  background: #00695d;
+  background: var(--teal-strong-hover);
   color: white;
 }
 .outline {
@@ -741,7 +863,7 @@ html[lang="en"] .directory a > svg {
   border-color: var(--teal);
 }
 .tags button svg {
-  width: 16px !important;
+  width: 16px;
 }
 .grid,
 .calls,
@@ -838,8 +960,8 @@ html[lang="en"] .directory a > svg {
   place-items: center;
   background: var(--tint);
   color: var(--teal);
-  width: 58px !important;
-  height: 58px !important;
+  width: 58px;
+  height: 58px;
   border-radius: 16px;
   flex: none;
   font-size: 13px;
@@ -1283,8 +1405,8 @@ dialog:has(.explorer) {
     gap: 9px;
   }
   .directory span {
-    width: 47px !important;
-    height: 47px !important;
+    width: 47px;
+    height: 47px;
   }
   .calls section {
     padding: 22px;
@@ -1400,10 +1522,10 @@ dialog:has(.explorer) {
     justify-content: center;
     margin-top: 7px;
   }
-  .scope,
+  .filters .scope,
   .filters button {
     min-height: 42px;
-    padding-inline-end: 0 !important;
+    padding-inline-end: 0;
   }
   .scope:after {
     display: none;
@@ -1460,7 +1582,7 @@ dialog:has(.explorer) {
     gap: 4px;
   }
   .more svg {
-    width: 16px !important;
+    width: 16px;
   }
   .goalgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
