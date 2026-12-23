@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Filter, Search } from "lucide-react";
+import { Suspense } from "react";
 import { PageShell, PageHead } from "@/components/PageShell";
 import { OpportunityExplorer } from "@/components/discovery/opportunity-explorer";
+import { DiscoverySkeleton } from "@/components/discovery/discovery-skeleton";
 import { tr } from "../../catalog";
 
 export const metadata: Metadata = {
@@ -40,7 +42,9 @@ export default async function OpportunitiesPage({
           </>
         }
       />
-      <OpportunityExplorer lang={lang} rawQuery={query} base="/opportunities" full={false} />
+      <Suspense fallback={<DiscoverySkeleton rows={6} />}>
+        <OpportunityExplorer lang={lang} rawQuery={query} base="/opportunities" full={false} />
+      </Suspense>
     </PageShell>
   );
 }
