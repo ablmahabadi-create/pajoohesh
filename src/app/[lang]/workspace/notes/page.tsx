@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { NotebookPen } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { NotesContent } from "@/components/workspace/NotesContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
   title: "یادداشت‌ها | Notes",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function NotesPage({ params }: PageProps<"/[lang]/workspace/notes">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +22,15 @@ export default async function NotesPage({ params }: PageProps<"/[lang]/workspace
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("یادداشت‌ها|Notes")}
-        desc={t("یادداشت‌های شخصی روی هر فرصت یا نیاز پژوهشی.|Personal notes attached to each opportunity or need.")}
+        desc={t(
+          "یادداشت‌های شخصی با اهمیت، گام بعدی و پیوند به فرصت مرتبط.|Personal notes with importance, next action and a link to the related opportunity.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("یادداشت‌ها|Notes")} />
+      <WorkspaceShell lang={lang} active="notes" gateTitle={t("یادداشت‌ها|Notes")}>
+        <NotesContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
