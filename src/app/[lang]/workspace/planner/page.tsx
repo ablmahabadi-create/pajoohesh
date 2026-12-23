@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ListChecks } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { PlannerContent } from "@/components/workspace/PlannerContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
   title: "برنامه‌ریز | Planner",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function PlannerPage({ params }: PageProps<"/[lang]/workspace/planner">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +22,15 @@ export default async function PlannerPage({ params }: PageProps<"/[lang]/workspa
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("برنامه‌ریز|Planner")}
-        desc={t("کارها و مراحل اقدام برای هر فرصت.|Tasks and next steps for each opportunity.")}
+        desc={t(
+          "وظایف و یادآورهای واقعی حساب شما: وضعیت، اولویت، سررسید و پیوند به فرصت.|Your account's real tasks and reminders: status, priority, due date and opportunity links.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("برنامه‌ریز|Planner")} />
+      <WorkspaceShell lang={lang} active="planner" gateTitle={t("برنامه‌ریز|Planner")}>
+        <PlannerContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
