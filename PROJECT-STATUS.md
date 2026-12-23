@@ -1,15 +1,19 @@
 # PajouhNama — Project Status
 
 - **Current Cycle**: Development Cycle 2
-- **Current Phase**: R03 — Homepage Refinement & Premium Navigation (frontend only) — DONE
-- **Current Task**: R03-T03 — Preserve approved homepage design and verify visually
-- **Last Verified Phase**: R03 (typecheck, eslint, build, link HTTP checks, cloud-browser interaction + screenshot QA)
+- **Current Phase**: R04 — Opportunities & Search — DONE
+- **Current Task**: R04-T03 — Verify bilingual search page end-to-end
+- **Last Verified Phase**: R04 (typecheck, eslint, build, cloud-browser API/proxy/404 QA)
 - **Completed Tasks**:
   - R01-T01..T07 (see git history; PR #1 still open to `main`)
   - R02-T01..T03 (design tokens, CSS consolidation, 29 before/after screenshots)
   - R03-T01 Homepage data: mock `catalog(today)` removed from the homepage; featured opportunities come from `GET /opportunities/?page_size=3` via `server-api.ts` with four honest states (records / no records / service unreachable / service error); conferences show the not-implemented state (R08); search submits to real `/opportunities` filters; goals link to real filtered routes; globe selection shows a live `/[lang]/atlas-count` count and real links; deleted mock `panel.tsx`, `discovery.tsx`, `calendar.tsx`, `Universe.tsx`, `research-routes.ts`; `catalog.ts` reduced to labels + globe constants; `/demo` and legacy `[kind]/[id]` redirect
   - R03-T02 Navigation: six-item menu from `src/app/menu.ts` (خانه، فرصت‌های پژوهشی، نیازهای پژوهشی، همایش‌ها، کاوش علمی، میزکار من) with subtle desktop dropdowns (Arrow keys, Escape, outside click), start-side mobile drawer with accordion, focus trap, Escape + focus restore, scroll lock; bottom bar is real links; footer has 4 real link groups; language switch keeps path + query; all 30 header/footer/goal URLs return HTTP 200; `docs/ROUTES.md` rewritten
   - R03-T03 QA: `qa/r03/` before/after screenshots (1440/1024/768/375, fa/en, dropdown, drawer, accordion, globe dialog); no horizontal overflow 375–1920; approved Hero/globe/background/wave/font/header colours/goal cards unchanged
+  - R04-T01 Opportunities list/detail/advanced: filters, pagination, URL state, skeletons, error/retry and real 404 verified with live backend; `OpportunityExplorer`, `FilterPanel`, `ActiveFilters`, `ResultsToolbar`, `DiscoveryPagination`, `FilterDrawer`, `ScrollMemory`, `RetryButton`
+  - R04-T02 Facets/suggestions/eligibility: real `/search/suggestions/`, `/search/facets/`, `/opportunities/` facets, save/compare/share actions, save search, and real `POST /eligibility/check/` via `EligibilityChecker`; backend gaps documented in `docs/API-COVERAGE.md`
+  - R04-T03 Bilingual search: `/fa/search` and `/en/search` use real `/search/` and `/search/facets/`; mixed opportunity/need cards, related concepts, view toggle, drawer/sidebar, pagination, empty/error states
+  - R04 proxy: same-origin `/api/v1/*` rewrite in `next.config.ts`, `/api` excluded from locale rewrite in `src/proxy.ts`, trailing slashes preserved for Django
 - **Partially Implemented**:
   - Homepage API states with live records not exercised in this phase (backend not running); only the unreachable state seen in the browser. Verified in R04 with a live backend.
   - `npm run test:browser` still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset. Visual QA was done with the cloud browser.
@@ -26,4 +30,4 @@
 - **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-23)
 - **Last Verified Tests**: `npm run typecheck` exit 0 · `npx eslint .` exit 0 · `npm run build` exit 0 · 30 internal URLs HTTP 200 · cloud-browser QA pass (dropdown keyboard, drawer focus trap/Escape/scroll lock, search, goal links, language switch, globe dialog, no overflow 375–1920)
 - **Last Verified Commit**: see `git log -1` (R03 commit)
-- **Next Action**: R04 — Opportunities & Search (wait for explicit instruction; do not start automatically)
+- **Next Action**: R05 — Atlas & Research Discovery (wait for explicit instruction; do not start automatically)

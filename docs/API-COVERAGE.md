@@ -5,8 +5,8 @@ Status values: COMPLETE · PARTIAL · UI ONLY · API ONLY · BROKEN · MISSING �
 
 | Endpoint Group | Path(s) | Backend App | Frontend Usage | Status |
 |---|---|---|---|---|
-| Opportunities | `/opportunities/`, `/opportunities/{id}/`, `/opportunities-facets/` | `opportunities` | List, advanced, detail, homepage previews | COMPLETE |
-| Search | `/search/`, `/search/suggestions/`, `/search/facets/` | `search` + `opportunities` | `/[lang]/search` (completed in R01) | COMPLETE (suggestions/facets unused) |
+| Opportunities | `/opportunities/`, `/opportunities/{id}/`, `/opportunities-facets/` | `opportunities` | List, advanced, detail, homepage previews, R04 filters/facets | COMPLETE |
+| Search | `/search/`, `/search/suggestions/`, `/search/facets/` | `search` + `opportunities` | `/[lang]/search` (R04) | COMPLETE |
 | Research needs | `/needs/`, `/needs/{id}/` | `research_needs` | Needs list/detail, search hits | COMPLETE |
 | Countries / geography | `/countries/`, `/countries/{id}/` | `geography` | Opportunities filters, atlas | COMPLETE |
 | Disciplines | `/disciplines/` | `disciplines` | Opportunities filters, atlas | COMPLETE |
@@ -15,7 +15,7 @@ Status values: COMPLETE · PARTIAL · UI ONLY · API ONLY · BROKEN · MISSING �
 | Sources | `/sources/` | `sources` | Not used yet | API ONLY |
 | Auth | `/auth/register/`, `/auth/login/`, `/auth/refresh/`, `/auth/logout/`, `/auth/logout-all/`, `/auth/me/`, `/auth/otp/request/`, `/auth/otp/verify/`, `/auth/password-reset/`, `/auth/password-reset/confirm/`, `/auth/verify-email/`, `/auth/change-password/`, `/auth/sessions/`, `/auth/delete-account/` | `accounts` | Login/register/OTP/reset (R01), admin login, session restore | PARTIAL (UI complete, E2E needs backend; verify/delete-account unused) |
 | Workspace (`/me/*`) | saved-opportunities, folders, folder-items, notes, tasks, reminders, saved-searches, alert-rules, watchlists, comparisons, recommendation-feedback, notifications, history, calendar, profile, preferences, export, import, data-deletion | `workspace` | Client methods exist; pages are UI-only shells | UI ONLY / API ONLY |
-| Eligibility | `/eligibility/check/` | `opportunities` | Not used | API ONLY |
+| Eligibility | `/eligibility/check/` | `opportunities` | R04 detail page `EligibilityChecker` | COMPLETE |
 | Submissions & corrections | `/submissions/opportunity-suggestions/`, `/submissions/{tracking_id}/`, `/corrections/`, `/corrections/{tracking_id}/`, `/contact/` | `submissions` | Not used | API ONLY |
 | Editorial | `/editorial/opportunities/*`, `/editorial/import/*`, `/editorial/submissions/`, `/editorial/corrections/`, `/editorial/audit-logs/`, `/admin/users/` | `opportunities` / `audit` / `accounts` | Not used | API ONLY |
 | Audit | `/audit/` group | `audit` | Admin audit page (basic) | PARTIAL |
@@ -25,3 +25,13 @@ Status values: COMPLETE · PARTIAL · UI ONLY · API ONLY · BROKEN · MISSING �
 Notes:
 - Backend was not executed in R01. Django URL import mismatch (`urls.py` imports `.quick_login`, file is `quick_login_views.py`) must be checked in R06.
 - Some routers define extra nested paths not listed above (e.g. editorial revisions, workspace resources); they are covered at group level.
+
+## Backend gaps documented in R04
+
+- `opportunities/api_urls.py` references undefined views (`SearchView`, `SearchSuggestionsView`, `SearchFacetsView`, `AdvancedOpportunityListView`, `OpportunityDetailView`); the backend cannot boot as-is. R04 ran against a temporary patched copy only. The repo backend was not changed.
+- Facet values and filter IDs do not match: `/opportunities/` facets return discipline/organization names, while filters need numeric IDs. R04 maps names to IDs through `/disciplines/` and `/organizations/` lookups.
+- Discipline and goal filters are not wired in the backend filter set; R04 sends the supported query params only.
+- Opportunity detail has no organization logo field; R04 shows the organization name only.
+- `last_checked` is derived from `evidence_items`; R04 shows it only when present.
+- `/search/` exposes no inline facets; R04 calls `/search/facets/` in parallel.
+- The temporary test backend used SQLite and `seed_demo --no-users`; production database and users were not touched.

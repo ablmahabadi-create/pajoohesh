@@ -197,3 +197,25 @@ Accepted decisions:
 | Smaller shell | `StateNotice`/`.notice` remain the error pattern; homepage states use muted status paragraphs so the approved homepage look stays intact. |
 
 Screenshot comparison: `qa/r03/before-*` vs `qa/r03/after-*` (1440, 375, fa/en, desktop dropdown, mobile drawer and accordion, globe dialog).
+
+## 10. R04 — Discovery and search UI (frontend only)
+
+Skill queries used (ui-ux-pro-max):
+- `--domain ux "search autocomplete suggestions no results empty state"` → debounce, abort stale requests, clear recent searches, keyboard navigation.
+- `--domain ux "filter chips reflow mobile drawer sticky sidebar"` → removable chips, drawer under 1024px, sticky desktop sidebar.
+- `--domain style "research discovery results cards eligibility"` → card priority order and quiet status badges.
+
+Discovery components added:
+- `DiscoverySearch`, `FilterPanel`, `FilterDrawer`, `ActiveFilters`, `ResultsToolbar`, `DiscoveryPagination`, `ScrollMemory`, `RetryButton`, `BackLink`, `DiscoverySkeleton`, `OpportunityExplorer`, `SaveSearchButton` in `src/components/discovery/`.
+- `OpportunityCard` (rewritten): organization → title → type → country → discipline → amount → deadline + days left → status; one status badge; secondary icon actions save/compare/share/details with tooltips.
+- `OpportunityActions`: save/compare/share/details with auth-aware state and `pj-actions-change` sync.
+- `EligibilityChecker`: real `POST /eligibility/check/` form and result rendering; no fabricated verdict.
+
+Patterns:
+- URL query is the single source of truth (`parseQuery` / `toUrlParams` / `pageUrl`); filters are shareable and back/forward safe.
+- Search suggestions use real `/search/suggestions/` with 220ms debounce, AbortController and request-id stale guard; recent searches stay in `atlas-recent`.
+- Facets come from `/opportunities/` and `/search/facets/`; discipline/organization facet names are mapped to IDs through `/disciplines/` and `/organizations/`.
+- Save/compare use real workspace APIs when signed in; otherwise redirect to login. Share uses `navigator.share` or clipboard.
+- Detail page uses `PageShell`, bilingual + Gregorian dates, sticky desktop sidebar, mobile main actions, similar opportunities by discipline → country → type.
+- Skeletons, network errors with retry, smart empty state, scroll restore and real HTTP 404 are implemented.
+- Same-origin `/api/v1/*` proxy and trailing-slash handling support browser calls without localhost assumptions.

@@ -10,7 +10,7 @@ Master progress tracker. Status: `[ ]` todo · `[~]` in progress · `[x]` done &
 - Phase 3 (Homepage Redesign): reverted per user request — original homepage restored (`[lang]/page.tsx`, `navigation.tsx`, `world.tsx`, `globe.ts`, `panel.tsx`)
 - Phase 4 (Hero & 3D Globe): reverted with homepage; original globe behavior restored
 - Phase 5 (API integration): 4/5 done (client + server helpers, login UI, mock removed; OTP/register/reset UI + workspace pending)
-- Phase 6 (Discovery): 1/3 in progress (search + filters + URL state; facets/eligibility/actions pending)
+- Phase 6 (Discovery): 3/3 done (opportunities/search with filters, facets, suggestions, eligibility, actions and URL state)
 - Next step: OTP/register/reset auth UI + researcher workspace (`/me/*`), then conferences, management panel, remaining routes
 
 ## Phase 00 — Project Audit
@@ -183,12 +183,15 @@ Status: `[ ]` TODO · `[~]` IN PROGRESS · `[x]` VERIFIED · `[!]` BLOCKED. Ever
 
 ## R04 — Opportunities & Search
 
-- [ ] R04-T01 Verify opportunities list/detail and advanced search against real API
-  - AC: filters, pagination, URL state and errors verified in browser. Evidence: —
-- [ ] R04-T02 Add facets/suggestions and eligibility entry points where supported
-  - AC: endpoints used or explicit deferral recorded. Evidence: —
-- [ ] R04-T03 Verify bilingual search page end-to-end
-  - AC: `/fa/search` and `/en/search` return correct results with live API. Evidence: —
+- [x] R04-T01 Verify opportunities list/detail and advanced search against real API
+  - AC: filters, pagination, URL state, skeletons, errors and real 404 verified in browser.
+  - Evidence: `OpportunityExplorer`, `FilterPanel`, `ActiveFilters`, `ResultsToolbar`, `DiscoveryPagination`, `FilterDrawer`, `ScrollMemory`, `RetryButton`; typecheck/lint/build exit 0; cloud-browser QA.
+- [x] R04-T02 Add facets/suggestions and eligibility entry points where supported
+  - AC: endpoints used; backend gaps documented.
+  - Evidence: `DiscoverySearch`, `EligibilityChecker`, `OpportunityActions`, `SaveSearchButton`; real `/search/suggestions/`, `/search/facets/`, `/opportunities/` facets, `POST /eligibility/check/`; `docs/API-COVERAGE.md` backend gaps.
+- [x] R04-T03 Verify bilingual search page end-to-end
+  - AC: `/fa/search` and `/en/search` return correct results with live API.
+  - Evidence: mixed opportunity/need cards, related concepts, view toggle, drawer/sidebar, pagination, empty/error states; proxy verified in cloud browser.
 
 ## R05 — Atlas & Research Discovery
 

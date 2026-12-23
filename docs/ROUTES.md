@@ -1,4 +1,4 @@
-# PajouhNama — Routes (updated in R03)
+# PajouhNama — Routes (updated in R04)
 
 All routes are bilingual: `/<lang>` where `<lang>` is `fa` (RTL) or `en` (LTR).
 Language-less URLs are rewritten to `/fa/...` by `src/proxy.ts`.
@@ -32,10 +32,10 @@ No footer link points to a missing route. Public pages and submission forms (`/s
 | Route | Data source | Notes |
 |---|---|---|
 | `/[lang]` | `GET /opportunities/?page_size=3` (server) | Homepage: Header, Hero + 3D globe, Goals (real filter links), max 3 featured opportunities, max 3 upcoming conferences (not-implemented state until R08), Footer. No mock data. |
-| `/[lang]/opportunities` | `GET /opportunities/` + `/countries/` + `/disciplines/` | Filters: `q`, `type` group, `collection_type`, `country`, `discipline`, `closing`, `ordering`, `page` |
-| `/[lang]/opportunities/[id]/[slug]` | `GET /opportunities/{id}/` | Detail; 404 on missing |
-| `/[lang]/opportunities/advanced` | `GET /opportunities/` | Accepted query params: `q`, `opportunity_type`, `collection_type`, `acceptance_status`, `country`, `discipline`, `deadline_after`, `deadline_before`, `min_amount`, `max_amount`, `ordering`, `page` |
-| `/[lang]/search` | `GET /search/` | Bilingual search (q, mode, title_only, page) |
+| `/[lang]/opportunities` | `GET /opportunities/` + `/countries/` + `/disciplines/` + `/organizations/` | R04 filters, facets, active chips, grid/list, sort, pagination, skeletons, errors; query params: `q`, `type`, `collection`, `status`, `country`, `discipline`, `organization`, `currency`, `deadline_from`, `deadline_to`, `amount_min`, `amount_max`, `career_stage`, `academic_degree`, `co_funding`, `validity`, `ordering`, `page`, `view` |
+| `/[lang]/opportunities/[id]/[slug]` | `GET /opportunities/{id}/` | Full detail, sticky sidebar, eligibility checker, similar opportunities; real HTTP 404 on missing; bilingual + Gregorian dates |
+| `/[lang]/opportunities/advanced` | `GET /opportunities/` | Full filter set as above; drawer on mobile |
+| `/[lang]/search` | `GET /search/` + `GET /search/facets/` + `GET /search/suggestions/` | Bilingual search, mixed opportunity/need cards, related concepts, save search, view toggle; query params: `q`, `mode`, `title_only`, filters, `page`, `view` |
 | `/[lang]/needs` and `/[lang]/needs/[id]` | `GET /needs/`, `/needs/{id}/` | List + detail |
 | `/[lang]/conferences` | — | Honest “module not active yet” state (backend in R08); filters parse `scope`, `accepting` |
 | `/[lang]/conferences/[id]` | — | Honest state until R08 |
@@ -64,6 +64,7 @@ No footer link points to a missing route. Public pages and submission forms (`/s
 
 ## Language handling
 
-- `src/proxy.ts` rewrites language-less URLs to `/fa/...`.
+- `src/proxy.ts` rewrites language-less URLs to `/fa/...` and skips `/api`.
+- Browser API calls use the same-origin `/api/v1/*` rewrite in `next.config.ts` (destination preserves the trailing slash).
 - `/[lang]/layout.tsx` validates `fa` and `en` and sets `lang`/`dir`.
 - The header language switcher preserves the current route, query string and hash (verified `/fa/opportunities?q=…` → `/en/opportunities?q=…`).
