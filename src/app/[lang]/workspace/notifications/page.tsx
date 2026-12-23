@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Bell } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { NotificationsContent } from "@/components/workspace/NotificationsContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
   title: "اعلان‌ها | Notifications",
 };
 
-export default async function NotificationsPage({ params }: PageProps<"/[lang]/workspace/notifications">) {
+export default async function NotificationsPage({
+  params,
+}: PageProps<"/[lang]/workspace/notifications">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +24,15 @@ export default async function NotificationsPage({ params }: PageProps<"/[lang]/w
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("اعلان‌ها|Notifications")}
-        desc={t("اعلان‌های دیده‌بان و تغییرات فرصت‌ها.|Watch alerts and opportunity updates.")}
+        desc={t(
+          "اعلان‌های واقعی حساب شما با علامت‌گذاری خوانده‌شده و «خواندن همه».|Your account's real notifications with read toggles and a mark-all-read action.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("اعلان‌ها|Notifications")} />
+      <WorkspaceShell lang={lang} active="notifications" gateTitle={t("اعلان‌ها|Notifications")}>
+        <NotificationsContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
