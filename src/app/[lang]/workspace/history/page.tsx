@@ -1,38 +1,36 @@
+import type { Metadata } from "next";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { EmptyState } from "@/components/EmptyState";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { HistoryContent } from "@/components/workspace/HistoryContent";
+import { makeT } from "@/lib/discovery";
 
-interface PageProps {
-  params: Promise<{ lang: string }>;
-}
+export const metadata: Metadata = {
+  title: "تاریخچه | History",
+};
 
-export default async function HistoryPage({ params }: PageProps) {
+export default async function HistoryPage({ params }: PageProps<"/[lang]/workspace/history">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
-
+  const t = makeT(en);
   return (
-    <PageShell lang={lang}>
+    <PageShell
+      lang={lang}
+      crumbs={[
+        { label: t("میزکار من|My workspace"), href: `/${lang}/workspace` },
+        { label: t("تاریخچه|History") },
+      ]}
+    >
       <PageHead
         en={en}
-        eyebrow={t("میز کار پژوهشی|Research Workspace")}
-        title={t("تاریخچه فعالیت‌ها|Activity History")}
+        eyebrow={t("میزکار|Workspace")}
+        title={t("تاریخچه فعالیت‌ها|Activity history")}
         desc={t(
-          "سوابق فرصت‌های مشاهده‌شده، جستجوهای انجام‌شده و فایل‌های دریافت‌شده|Log of viewed opportunities, executed searches, and exported files."
+          "تاریخچه واقعی جست‌وجوهای شما با اجرای دوباره و پاک‌سازی کامل.|Your real search history with re-run links and a clear-all action.",
         )}
       />
-      <WorkspaceGate lang={lang} title={t("تاریخچه فعالیت‌ها|Activity History")}>
-        <EmptyState
-          lang={lang}
-          title={t("هنوز فعالیتی ثبت نشده است|No activity recorded yet")}
-          description={t(
-            "با مرور فرصت‌ها، نیازهای پژوهشی و اطلس، تاریخچه تعاملات شما در این بخش نگهداری می‌شود.|Browsing opportunities, research needs, and atlas entities will record your activity here."
-          )}
-          resetUrl={`/${lang}/opportunities`}
-          resetText={t("مرور فرصت‌ها|Browse Opportunities")}
-        />
-      </WorkspaceGate>
+      <WorkspaceShell lang={lang} active="history" gateTitle={t("تاریخچه|History")}>
+        <HistoryContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
