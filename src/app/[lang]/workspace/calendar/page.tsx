@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { CalendarDays } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { CalendarContent } from "@/components/workspace/CalendarContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
-  title: "تقویم | Calendar",
+  title: "تقویم میزکار | Workspace calendar",
 };
 
 export default async function CalendarPage({ params }: PageProps<"/[lang]/workspace/calendar">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +22,15 @@ export default async function CalendarPage({ params }: PageProps<"/[lang]/worksp
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("تقویم|Calendar")}
-        desc={t("مهلت‌ها و یادآوری‌ها در نمای ماهانه.|Deadlines and reminders in a monthly view.")}
+        desc={t(
+          "نمای ماهانه مهلت‌ها و رویدادهای شخصی (تقویم جلالی و میلادی) با خروجی ICS.|A monthly view of deadlines and personal events (Jalali and Gregorian) with ICS export.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("تقویم|Calendar")} />
+      <WorkspaceShell lang={lang} active="calendar" gateTitle={t("تقویم|Calendar")}>
+        <CalendarContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
