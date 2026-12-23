@@ -1,38 +1,36 @@
+import type { Metadata } from "next";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { EmptyState } from "@/components/EmptyState";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { AlertsContent } from "@/components/workspace/AlertsContent";
+import { makeT } from "@/lib/discovery";
 
-interface PageProps {
-  params: Promise<{ lang: string }>;
-}
+export const metadata: Metadata = {
+  title: "هشدارها | Alert rules",
+};
 
-export default async function AlertsPage({ params }: PageProps) {
+export default async function AlertsPage({ params }: PageProps<"/[lang]/workspace/alerts">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
-
+  const t = makeT(en);
   return (
-    <PageShell lang={lang}>
+    <PageShell
+      lang={lang}
+      crumbs={[
+        { label: t("میزکار من|My workspace"), href: `/${lang}/workspace` },
+        { label: t("هشدارها|Alert rules") },
+      ]}
+    >
       <PageHead
         en={en}
-        eyebrow={t("میز کار پژوهشی|Research Workspace")}
-        title={t("هشدارها و اعلان‌ها|Research Alerts")}
+        eyebrow={t("میزکار|Workspace")}
+        title={t("هشدارها و اعلان‌ها|Research alerts")}
         desc={t(
-          "مدیریت اعلان‌های ددلاین، تغییر در اولویت‌های پژوهشی و گرنت‌های جدید|Manage deadline alerts, research priority updates, and new grant announcements."
+          "قوانین هشدار روی جست‌وجوهای ذخیره‌شده: چه رویدادی، با چه دوره‌ای و از کدام کانال.|Alert rules over saved searches: which events, at which frequency and channel.",
         )}
       />
-      <WorkspaceGate lang={lang} title={t("هشدارها|Alerts")}>
-        <EmptyState
-          lang={lang}
-          title={t("هیچ هشدار فعالی وجود ندارد|No active alerts")}
-          description={t(
-            "با ذخیره جستجوها یا نشانه‌گذاری فرصت‌ها، اعلان‌های تغییرات در اینجا نمایش داده می‌شوند.|Saved searches and bookmarked opportunities will trigger alerts here."
-          )}
-          resetUrl={`/${lang}/opportunities`}
-          resetText={t("مرور فرصت‌های پژوهشی|Browse Opportunities")}
-        />
-      </WorkspaceGate>
+      <WorkspaceShell lang={lang} active="alerts" gateTitle={t("هشدارها|Alerts")}>
+        <AlertsContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
