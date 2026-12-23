@@ -21,11 +21,8 @@ from django.urls import include
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from common.views import HealthView
-from .quick_login import quick_admin_login, quick_user_login
 
 urlpatterns = [
-    path("quick-admin-login/", quick_admin_login, name="quick-admin-login"),
-    path("quick-user-login/", quick_user_login, name="quick-user-login"),
     path("admin/", admin.site.urls),
     path("health/", HealthView.as_view(), name="health"),
     path("api/v1/", include("config.api")),

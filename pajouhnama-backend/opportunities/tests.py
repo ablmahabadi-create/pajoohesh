@@ -28,7 +28,7 @@ class PublicInputValidationTests(TestCase):
 class EditorialReviewTests(TestCase):
     def setUp(self):
         user = get_user_model().objects.create_user(username="editor")
-        user.groups.add(Group.objects.create(name="Editor"))
+        user.groups.add(Group.objects.get_or_create(name="Editor")[0])
         self.client = APIClient()
         self.client.force_authenticate(user)
         self.opportunity = Opportunity.objects.create(slug="editorial", internal_id="editorial", original_title="Test", opportunity_type="open_grant")
@@ -72,7 +72,7 @@ class EditorialReviewTests(TestCase):
 class OptimisticConcurrencyTests(TestCase):
     def setUp(self):
         user = get_user_model().objects.create_user(username="concurrency-editor")
-        user.groups.add(Group.objects.create(name="Editor"))
+        user.groups.add(Group.objects.get_or_create(name="Editor")[0])
         self.client = APIClient()
         self.client.force_authenticate(user)
         self.opportunity = Opportunity.objects.create(

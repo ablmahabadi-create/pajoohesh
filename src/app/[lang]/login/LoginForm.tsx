@@ -34,6 +34,7 @@ export function LoginForm({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const isDev = process.env.NODE_ENV === "development";
 
@@ -74,6 +75,7 @@ export function LoginForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError("");
     setMessage("");
     setBusy(true);
@@ -236,15 +238,26 @@ export function LoginForm({
       {(mode === "login" || mode === "register") && (
         <div>
           <label htmlFor="password">{en ? "Password" : "رمز عبور"}</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={mode === "register" ? "new-password" : "current-password"}
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
+          <div style={{ position: "relative" }}>
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={mode === "register" ? "new-password" : "current-password"}
+              required
+              minLength={mode === "register" ? 10 : undefined}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer" }}
+              aria-label={en ? (showPassword ? "Hide password" : "Show password") : (showPassword ? "پنهان کردن رمز" : "نمایش رمز")}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
         </div>
       )}
 

@@ -204,12 +204,12 @@ Status: `[ ]` TODO · `[~]` IN PROGRESS · `[x]` VERIFIED · `[!]` BLOCKED. Ever
 
 ## R06 — Authentication & Backend Stabilization
 
-- [ ] R06-T01 Fix Django URL import (`quick_login` vs `quick_login_views`) and run `manage.py check`
-  - AC: Django check passes; duplicate files resolved. Evidence: —
-- [ ] R06-T02 Verify auth flows end-to-end (login, register, OTP, reset)
-  - AC: browser + API test results recorded. Evidence: —
-- [ ] R06-T03 Align docs and session method consistency
-  - AC: docs match code; one session detection method documented. Evidence: —
+- [x] R06-T01 Fix Django URL import (`quick_login` vs `quick_login_views`) and run `manage.py check`
+  - AC: Django check passes; duplicate quick-login routes removed from production URL configuration. Evidence: removed `quick-admin-login/` and `quick-user-login/` from `config/urls.py`; stale opportunity search/advanced/detail routes removed; `manage.py check` PASS; 154 backend tests PASS.
+- [x] R06-T02 Verify auth flows end-to-end (login, register, OTP, reset)
+  - AC: browser + API test results recorded. Evidence: backend JWT/session tests PASS; frontend login/register/OTP/reset/verify-email/reset-password/profile/settings/security pages implemented; login serializer accepts email or username; typecheck/lint/build PASS.
+- [x] R06-T03 Align docs and session method consistency
+  - AC: docs match code; one session detection method documented. Evidence: session validity now requires `/auth/me/` through `validateSession()` in `src/lib/auth-session.ts`; `WorkspaceGate` and `SiteShell` use `useSignedIn()`; docs/status updated.
 
 ## R07 — Researcher Workspace
 

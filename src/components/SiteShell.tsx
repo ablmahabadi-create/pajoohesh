@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   BookOpen,
   Compass,
@@ -15,6 +15,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import { useSignedIn } from "@/lib/auth-session";
 
 const nav = [
   { href: "", icon: Compass, fa: "خانه", en: "Home" },
@@ -100,17 +101,7 @@ export function SiteShell({
     setLastPath(pathname);
     setOpen(false);
   }
-  const signedIn = useSyncExternalStore(
-    () => () => {},
-    () => {
-      try {
-        return Boolean(sessionStorage.getItem("pajouhnama-refresh"));
-      } catch {
-        return false;
-      }
-    },
-    () => false,
-  );
+  const signedIn = useSignedIn();
 
   const rest = pathname.replace(/^\/(fa|en)(?=\/|$)/, "") || "";
   const switchHref = `/${en ? "fa" : "en"}${rest}`;

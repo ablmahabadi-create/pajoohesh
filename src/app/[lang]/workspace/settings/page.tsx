@@ -1,5 +1,7 @@
 import { PageShell, PageHead } from "@/components/PageShell";
 import { WorkspaceGate } from "@/components/workspace-gate";
+import { SettingsClient } from "@/components/account/SettingsClient";
+import { SecurityClient } from "@/components/account/SecurityClient";
 import { tr } from "../../../catalog";
 
 interface PageProps {
@@ -16,43 +18,12 @@ export default async function SettingsPage({ params }: PageProps) {
       <PageHead
         en={en}
         eyebrow={t("میز کار پژوهشی|Research Workspace")}
-        title={t("تنظیمات کاربری و میز کار|Workspace Settings")}
-        desc={t(
-          "تنظیمات زبان، ترجیحات اعلان‌های ایمیلی، تناوب یادآوری ددلاین‌ها و حریم خصوصی|Language options, email notification preferences, deadline reminder cadence, and privacy settings.",
-        )}
+        title={t("تنظیمات حساب|Account settings")}
+        desc={t("زبان، تقویم، اعلان‌ها، حریم خصوصی و نشست را مدیریت کنید.|Manage language, calendar, notifications, privacy and sessions.")}
       />
       <WorkspaceGate lang={lang} title={t("تنظیمات|Settings")}>
-        <div className="panel" style={{ maxWidth: "var(--container-narrow)" }}>
-          <h3 className="panel-title">
-            {t("ترجیحات اطلاع‌رسانی|Notification Preferences")}
-          </h3>
-          <div className="panel-stack">
-            <label className="check-row">
-              <input type="checkbox" defaultChecked />
-              <span>
-                {t(
-                  "ارسال ایمیل یادآوری ۳ روز قبل از ددلاین‌ها|Send reminder email 3 days before deadlines",
-                )}
-              </span>
-            </label>
-            <label className="check-row">
-              <input type="checkbox" defaultChecked />
-              <span>
-                {t(
-                  "اطلاع‌رسانی گرنت‌ها و اولویت‌های منطبق با تخصص من|Notify on new grants and calls matching my specialty",
-                )}
-              </span>
-            </label>
-            <label className="check-row">
-              <input type="checkbox" />
-              <span>
-                {t(
-                  "گزارش ماهانه پایش علم و فناوری مکانیک|Monthly mechanical engineering research briefing",
-                )}
-              </span>
-            </label>
-          </div>
-        </div>
+        <SettingsClient lang={lang} />
+        <SecurityClient lang={lang} />
       </WorkspaceGate>
     </PageShell>
   );

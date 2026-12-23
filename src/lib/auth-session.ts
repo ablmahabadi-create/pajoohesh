@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { api, getAccessToken, setAccessToken, setRefreshHandler } from "@/lib/api";
 
 /**
@@ -29,6 +30,66 @@ export function storeRefreshToken(token: string | null) {
   } catch {
     // Storage unavailable; the session simply won't survive reloads.
   }
+}
+
+export function clearAuthSession() {
+  storeRefreshToken(null);
+  setAccessToken(null);
+}
+
+export async function validateSession() {
+  const refresh = readRefreshToken();
+  if (!refresh) return null;
+  const access = await ensureAccessToken();
+  if (!access) {
+    clearAuthSession();
+    return null;
+  }
+  try {
+    return await api.auth.me();
+  } catch {
+    clearAuthSession();
+    return null;
+  }
+}
+
+export async function signOut() {
+  const refresh = readRefreshToken();
+  try {
+    if (refresh) {
+      await ensureAccessToken();
+      await api.auth.logout(refresh);
+    }
+  } catch {
+    // Ignore network/API errors during logout; local session is still cleared.
+  } finally {
+    clearAuthSession();
+  }
+}
+
+export async function signOutAll() {
+  try {
+    await ensureAccessToken();
+    await api.auth.logoutAll();
+  } catch {
+    // Ignore network/API errors during logout; local session is still cleared.
+  } finally {
+    clearAuthSession();
+  }
+}
+
+export function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(() => Boolean(readRefreshToken()));
+  useEffect(() => {
+    let active = true;
+    void validateSession().then((user) => {
+      if (active) setSignedIn(Boolean(user));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return signedIn;
 }
 
 /** Exchange the refresh token for a fresh access token (null on failure). */

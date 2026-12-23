@@ -736,6 +736,10 @@ export const api = {
         body,
         token: null,
       }),
+    verifyEmailResend: () =>
+      apiRequest<{ detail: string }>("/auth/verify-email/resend/", {
+        method: "POST",
+      }),
     changePassword: (current_password: string, new_password: string) =>
       apiRequest<{ detail: string }>("/auth/change-password/", {
         method: "POST",

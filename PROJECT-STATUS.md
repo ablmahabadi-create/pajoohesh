@@ -1,9 +1,9 @@
 # PajouhNama — Project Status
 
 - **Current Cycle**: Development Cycle 2
-- **Current Phase**: R05 — Atlas & Research Discovery — DONE
-- **Current Task**: R05 — Atlas & Research Discovery (completed frontend scope)
-- **Last Verified Phase**: R05 (typecheck, eslint, build PASS; globe hardening and atlas pages)
+- **Current Phase**: R06 — Authentication & Backend Stabilization — DONE
+- **Current Task**: R06 — Authentication & Backend Stabilization (completed backend and frontend auth scope)
+- **Last Verified Phase**: R06 (Django check PASS; 154 backend tests PASS; typecheck, eslint, build PASS)
 - **Completed Tasks**:
   - R01-T01..T07 (see git history; PR #1 still open to `main`)
   - R02-T01..T03 (design tokens, CSS consolidation, 29 before/after screenshots)
@@ -15,6 +15,7 @@
   - R04-T03 Bilingual search: `/fa/search` and `/en/search` use real `/search/` and `/search/facets/`; mixed opportunity/need cards, related concepts, view toggle, drawer/sidebar, pagination, empty/error states
   - R04 proxy: same-origin `/api/v1/*` rewrite in `next.config.ts`, `/api` excluded from locale rewrite in `src/proxy.ts`, trailing slashes preserved for Django
   - R05 Atlas & Research Discovery: interactive atlas page embeds the real globe engine with country search, selection, highlight, hover, zoom, reset, fullscreen, touch controls and guide; globe hardened for DPR, inactive-tab pause, context lost, cleanup and touch/scroll; atlas countries/organizations/disciplines/programs and country/organization/need detail pages completed with real API data and links; needs detail shows problem, organization, objectives, expected outputs, expertise, deadline, funding, submission link, contact; ResearchNeed type aligned with backend serializer.
+  - R06 Authentication & Backend Stabilization: removed development quick-login routes and stale opportunity URL entries; Django check passes; backend login accepts email or username; role-group test setup aligned with seeded groups; 154 backend tests pass; frontend session validation now calls /auth/me/; profile, settings, security, phone verification, email verification and password-reset pages connected to real APIs.
 - **Partially Implemented**:
   - Homepage API states with live records not exercised in this phase (backend not running); only the unreachable state seen in the browser. Verified in R04 with a live backend.
   - `npm run test:browser` still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset. Visual QA was done with the cloud browser.
@@ -31,4 +32,4 @@
 - **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-23)
 - **Last Verified Tests**: `npm run typecheck` exit 0 · `npx eslint .` exit 0 · `npm run build` exit 0 · 30 internal URLs HTTP 200 · cloud-browser QA pass (dropdown keyboard, drawer focus trap/Escape/scroll lock, search, goal links, language switch, globe dialog, no overflow 375–1920)
 - **Last Verified Commit**: see `git log -1` (R03 commit)
-- **Next Action**: R05 — Atlas & Research Discovery (wait for explicit instruction; do not start automatically)
+- **Next Action**: R07 — Researcher Workspace (wait for explicit instruction; do not start automatically)

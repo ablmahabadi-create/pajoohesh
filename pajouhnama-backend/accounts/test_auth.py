@@ -149,11 +149,11 @@ class JWTSessionTests(TestCase):
 class AdminUserManagementTests(TestCase):
     def setUp(self):
         self.super_admin = User.objects.create_user(username="root", password=PASSWORD)
-        self.super_admin.groups.add(Group.objects.create(name="Super Admin"))
+        self.super_admin.groups.add(Group.objects.get_or_create(name="Super Admin")[0])
         self.admin = User.objects.create_user(username="admin", password=PASSWORD)
         self.admin.groups.add(Group.objects.get(name="Super Admin"))
         self.admin.groups.remove(Group.objects.get(name="Super Admin"))
-        self.admin.groups.add(Group.objects.create(name="Admin"))
+        self.admin.groups.add(Group.objects.get_or_create(name="Admin")[0])
         self.target = User.objects.create_user(username="bob", password=PASSWORD)
         self.plain = User.objects.create_user(username="plain", password=PASSWORD)
 

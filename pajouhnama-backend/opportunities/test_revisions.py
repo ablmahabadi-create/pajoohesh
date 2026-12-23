@@ -11,7 +11,7 @@ from common.choices import AcceptanceStatus
 class RevisionWorkflowTests(TestCase):
     def setUp(self):
         self.editor = get_user_model().objects.create_user(username="editor")
-        self.editor.groups.add(Group.objects.create(name="Editor"))
+        self.editor.groups.add(Group.objects.get_or_create(name="Editor")[0])
         self.reviewer = get_user_model().objects.create_user(username="reviewer")
         self.reviewer.groups.add(Group.objects.get(name="Editor"))
         self.client = APIClient()

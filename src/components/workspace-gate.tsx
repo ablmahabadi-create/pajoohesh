@@ -1,23 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { LogIn, Lock } from "lucide-react";
 import { tr } from "@/app/catalog";
-
-function useSignedIn() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => {
-      try {
-        return Boolean(sessionStorage.getItem("pajouhnama-refresh"));
-      } catch {
-        return false;
-      }
-    },
-    () => false,
-  );
-}
+import { useSignedIn } from "@/lib/auth-session";
 
 /**
  * Workspace sections are gated behind an account until the workspace API

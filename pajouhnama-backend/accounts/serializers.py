@@ -86,7 +86,15 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
-        data = super().validate(attrs)
+        payload = dict(attrs)
+        identifier = payload.get("username") or payload.get("email")
+        if identifier and "username" not in payload:
+            payload["username"] = identifier
+        if "@" in str(payload.get("username", "")):
+            user = User.objects.filter(email__iexact=payload["username"]).first()
+            if user is not None:
+                payload["username"] = user.username
+        data = super().validate(payload)
         data["user"] = UserSerializer(self.user).data
         return data
 

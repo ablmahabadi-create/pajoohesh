@@ -28,7 +28,7 @@ def _row(**overrides):
 class ManagementImportTests(TestCase):
     def setUp(self):
         self.editor = get_user_model().objects.create_user(username="editor")
-        self.editor.groups.add(Group.objects.create(name="Editor"))
+        self.editor.groups.add(Group.objects.get_or_create(name="Editor")[0])
         self.client = APIClient()
         self.client.force_authenticate(self.editor)
 

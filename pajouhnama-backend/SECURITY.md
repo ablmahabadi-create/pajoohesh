@@ -83,5 +83,9 @@
 ## Known gaps
 
 - CORS origins must be configured via `CORS_ALLOWED_ORIGINS` in production.
-- Email delivery uses the console backend by default; production requires a
-  configured provider and credentials.
+- Email delivery uses the console backend by default; production requires a configured provider and credentials.
+
+## Development access
+
+- Development-only quick login routes are not exposed. Admin and regular users must authenticate through the standard JWT login flow (`POST /api/v1/auth/login/`).
+- Frontend session detection validates the stored refresh token by calling `GET /api/v1/auth/me/`; the mere presence of a value in browser storage is not treated as authentication.

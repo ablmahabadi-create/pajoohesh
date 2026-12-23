@@ -23,10 +23,4 @@ urlpatterns = router.urls + [
         ManagementImportRollbackView.as_view(),
         name="editorial-import-rollback",
     ),
-    # Language-specific paths
-    path("search/", SearchView.as_view(), name="search"),
-    path("search/suggestions/", SearchSuggestionsView.as_view(), name="search-suggestions"),
-    path("search/facets/", SearchFacetsView.as_view(), name="search-facets"),
-    path("advanced/", AdvancedOpportunityListView.as_view(), name="advanced-opportunities"),
-    path("<slug:slug>/", OpportunityDetailView.as_view(), name="opportunity-detail"),
 ]
