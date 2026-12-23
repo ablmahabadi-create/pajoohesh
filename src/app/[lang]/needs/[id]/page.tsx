@@ -20,15 +20,16 @@ export default async function NeedDetailPage({ params }: PageProps) {
     notFound();
   }
   const item = res.data;
-  const title = localizeTitle(item.title, lang);
+  const title = localizeTitle(item, lang);
 
   return (
     <PageShell lang={lang}>
       <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
         <PageHead
+          en={en}
           eyebrow={t("نیاز پژوهشی|Research Need")}
           title={title}
-          lead={item.code ? `${t("کد رهگیری:|Ref Code:")} ${item.code}` : undefined}
+          desc={item.official_id ? `${t("کد رهگیری:|Ref Code:")} ${item.official_id}` : undefined}
         />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "32px", marginTop: "32px" }}>
           <div className="editorial-card" style={{ padding: "32px" }}>
@@ -36,7 +37,7 @@ export default async function NeedDetailPage({ params }: PageProps) {
               {t("شرح نیاز و مشخصات علمی|Problem Statement & Scope")}
             </h2>
             <div style={{ lineHeight: 1.8, color: "var(--ink)" }}>
-              <p>{item.description || t("توضیحات تکمیلی برای این نیاز ثبت نشده است.|No detailed description provided.")}</p>
+              <p>{item.problem_statement || t("توضیحات تکمیلی برای این نیاز ثبت نشده است.|No detailed description provided.")}</p>
             </div>
           </div>
           <div>

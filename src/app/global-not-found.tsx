@@ -1,6 +1,13 @@
 import "./globals.css";
 import type { Metadata } from "next";
 
+/*
+ * This page renders a standalone document outside the [lang] router tree, so
+ * next/link (which needs the router context) is unavailable here. Plain <a>
+ * is intentional; the navigation lint rule cannot see that.
+ */
+/* eslint-disable @next/next/no-html-link-for-pages */
+
 export const metadata: Metadata = {
   title: "صفحه پیدا نشد | Page not found",
   description:

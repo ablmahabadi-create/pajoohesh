@@ -14,20 +14,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [gate, setGate] = React.useState<"checking" | "allowed" | "denied">(loginRoute ? "allowed" : "checking");
 
   React.useEffect(() => {
+    if (loginRoute) return;
     let active = true;
-    if (loginRoute) { setGate("allowed"); return () => { active = false; }; }
-    setGate("checking");
     (async () => {
       if (!isAuthenticated()) {
-        if (active) { setGate("denied"); router.replace(`/${lang}/admin/login`); }
+        if (active) router.replace(`/${lang}/admin/login`);
         return;
       }
       const result = await checkAdminAccess();
       if (!active) return;
       if (!result.allowed) {
         clearTokens();
-        setGate("denied");
-        router.replace(`/${lang}/admin/login`);
+        if (active) router.replace(`/${lang}/admin/login`);
       } else setGate("allowed");
     })();
     return () => { active = false; };

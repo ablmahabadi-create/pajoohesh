@@ -1,7 +1,7 @@
 import { PageShell, PageHead } from "@/components/PageShell";
 import { WorkspaceGate } from "@/components/workspace-gate";
 import { EmptyState } from "@/components/EmptyState";
-import { tr } from "../../catalog";
+import { tr } from "../../../catalog";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -16,9 +16,10 @@ export default async function HistoryPage({ params }: PageProps) {
     <PageShell lang={lang}>
       <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
         <PageHead
+          en={en}
           eyebrow={t("میز کار پژوهشی|Research Workspace")}
           title={t("تاریخچه فعالیت‌ها|Activity History")}
-          lead={t(
+          desc={t(
             "سوابق فرصت‌های مشاهده‌شده، جستجوهای انجام‌شده و فایل‌های دریافت‌شده|Log of viewed opportunities, executed searches, and exported files."
           )}
         />

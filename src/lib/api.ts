@@ -74,7 +74,7 @@ export type OpportunityListItem = {
   next_deadline?: string | null;
   discipline_names?: Array<{ code: string; name_fa: string; name_en: string }>;
   country_names?: Array<{ iso_code: string; name_fa: string; name_en: string }>;
-  organization_names?: string[];
+  organization_names?: Array<{ id: number; name: string; name_fa?: string }>;
   version?: number;
 };
 
@@ -106,10 +106,22 @@ export type ResearchNeed = {
   title?: string;
   original_title?: string;
   localized_titles?: LocalizedTitles;
+  short_title?: string;
   summary?: string;
-  description?: string;
+  problem_statement?: string;
+  main_objective?: string;
   status?: string;
   publication_date?: string | null;
+  deadline?: string | null;
+  official_id?: string;
+  organization_name?: string;
+  country_name_fa?: string;
+  country_name_en?: string;
+  main_discipline_name?: string;
+  funding_status?: string;
+  priority?: string;
+  is_actionable?: boolean;
+  validity_status?: string;
 };
 
 export type Country = {

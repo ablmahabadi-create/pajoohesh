@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, startTransition, useState } from "react";
 import Link from "next/link";
 import { adminFetch } from "@/lib/admin-session";
 import styles from "../admin.module.css";
@@ -23,9 +23,7 @@ export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  const fetchUsers = async (pageNum: number, searchTerm: string) => {
-    setLoading(true);
-    setError(null);
+  const fetchUsers = useCallback(async (pageNum: number, searchTerm: string) => {
     try {
       const query = new URLSearchParams({
         page: pageNum.toString(),
@@ -35,22 +33,25 @@ export default function UsersPage() {
       const res = await adminFetch(`/admin/users/?${query.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch users");
       const data = await res.json();
-      
+
       const results = Array.isArray(data) ? data : (data.results || []);
       setUsers(results);
       const pages = Array.isArray(data) ? 1 : Math.max(1, Math.ceil((data.count || 0) / 10));
       setTotalPages(pages);
       if (pageNum > pages) setPage(pages);
+      setError(null);
     } catch (err) {
       setError("خطا در دریافت لیست کاربران");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchUsers(page, search);
-  }, [page, search]);
+    startTransition(() => {
+      fetchUsers(page, search);
+    });
+  }, [page, search, fetchUsers]);
 
   return (
     <main className={styles.adminMain}>

@@ -18,15 +18,16 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
     notFound();
   }
   const org = res.data;
-  const name = localizedName(org.name, lang);
+  const name = localizedName(org, lang);
 
   return (
     <PageShell lang={lang}>
       <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
         <PageHead
+          en={en}
           eyebrow={t("سازمان‌ها و دانشگاه‌های همکار|Partner Organizations & Universities")}
           title={name}
-          lead={org.organization_type ? `${t("نوع نهاد:|Type:")} ${org.organization_type}` : undefined}
+          desc={org.organization_type ? `${t("نوع نهاد:|Type:")} ${org.organization_type}` : undefined}
         />
         <div style={{ marginTop: "32px" }}>
           <div className="editorial-card" style={{ padding: "32px" }}>
@@ -38,10 +39,10 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
                 "این نهاد در اطلس پژوهش‌نامه مکانیک به‌عنوان یکی از مراکز حامی و تأمین‌کننده گرنت‌ها و اولویت‌های تحقیقاتی ثبت گردیده است.|This institution is indexed in Pajouhnama Mechanical Atlas as an active funder and provider of research priorities."
               )}
             </p>
-            {org.website_url && (
+            {org.official_website && (
               <div style={{ marginTop: "24px" }}>
                 <a
-                  href={org.website_url}
+                  href={org.official_website}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn"

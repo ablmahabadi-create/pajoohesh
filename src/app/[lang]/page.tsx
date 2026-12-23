@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { Search, ClipboardCheck, BookMarked, ExternalLink } from "lucide-react";
 import { Atlas } from "../state";
 import { Header, Finder, Globe, Goals, Footer } from "../navigation";
-import { Showcase, Directory, Calls } from "../discovery";
+import { Previews } from "../previews";
 import { catalog, tr, unique } from "../catalog";
 const name = "پژوه‌نما | جست‌وجوی فرصت‌های پژوهشی";
 const desc =
@@ -100,74 +100,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         </section>
         <div className="wrap">
           <Goals />
-          <Showcase />
-          <section className="stats">
-            {[
-              "کل فرصت‌ها|Total records",
-              "فرصت‌های فعال|Active opportunities",
-              "نیازهای پژوهشی فعال|Active research needs",
-              "کشور|Countries",
-              "سازمان و حامی|Organizations",
-            ].map((x, i) => (
-              <div key={x}>
-                <b>
-                  {[
-                    items.length,
-                    active.length,
-                    active.filter((v) => v.need).length,
-                    unique(items, "country"),
-                    unique(items, "org"),
-                  ][i].toLocaleString(lang)}
-                </b>
-                {t(x)}
-              </div>
-            ))}
-            <small>
-              {t("داده‌های آزمایشی|Demo data")}
-              <br />
-              {t("محاسبه در|Calculated at")}{" "}
-              {now.toLocaleTimeString(lang, {
-                timeZone: "Asia/Tehran",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}{" "}
-              {t("تهران|Tehran")}
-            </small>
-          </section>
-          <Directory />
-          <section id="guide">
-            <h2>{t("پژوه‌نما چگونه کار می‌کند؟|How does PajouhNama work?")}</h2>
-            <div className="steps">
-              {[Search, ClipboardCheck, BookMarked, ExternalLink].map(
-                (Icon, i) => (
-                  <div key={i}>
-                    <Icon />
-                    {t(
-                      [
-                        "فرصت مناسب را جست‌وجو کنید.|Find an opportunity.",
-                        "شرایط و مدارک را بررسی کنید.|Check the requirements.",
-                        "فرصت‌ها را مقایسه و ذخیره کنید.|Compare and save.",
-                        "از طریق مرجع رسمی اقدام کنید.|Apply at the official source.",
-                      ][i],
-                    )}
-                  </div>
-                ),
-              )}
-            </div>
-          </section>
-          <section id="method">
-            <h2>
-              {t(
-                "اطلاعات پژوه‌نما چگونه گردآوری می‌شوند؟|How is information collected?",
-              )}
-            </h2>
-            <p>
-              {t(
-                "این نسخه یک کاتالوگ آزمایشی است. فرصت‌ها، مبالغ و مهلت‌ها برای تمرین جست‌وجو نوشته شده‌اند. سازمان‌ها شریک رسمی نیستند. هیچ فراخوانی از منبع زنده دریافت یا تأیید نشده و تاریخ بررسی رسمی در دسترس نیست. پوشش کامل نیست؛ ملاک نهایی تصمیم‌گیری، متن فراخوان در مرجع رسمی است.|This limited demo uses illustrative records, amounts and deadlines. Organizations are not partners. No calls have been collected or verified against live sources, and no official review date is available. Always rely on the original official call.",
-              )}
-            </p>
-          </section>
-          <Calls />
+          <Previews lang={lang} />
         </div>
       </main>
       <Footer />

@@ -18,15 +18,16 @@ export default async function CountryDetailPage({ params }: PageProps) {
     notFound();
   }
   const country = res.data;
-  const name = localizedName(country.name, lang);
+  const name = localizedName(country, lang);
 
   return (
     <PageShell lang={lang}>
       <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
         <PageHead
+          en={en}
           eyebrow={t("اطلس جغرافیا و دیپلماسی علمی|Scientific Atlas & Diplomacy")}
           title={name}
-          lead={country.iso_code ? `${t("کد بین‌المللی ISO:|ISO Code:")} ${country.iso_code}` : undefined}
+          desc={country.iso_code ? `${t("کد بین‌المللی ISO:|ISO Code:")} ${country.iso_code}` : undefined}
         />
         <div style={{ marginTop: "32px" }}>
           <div className="editorial-card" style={{ padding: "32px" }}>

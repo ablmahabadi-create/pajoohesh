@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError, setAccessToken } from "@/lib/api";
+import { storeRefreshToken } from "@/lib/auth-session";
 
 export function LoginForm({
   lang,
@@ -26,6 +27,9 @@ export function LoginForm({
     try {
       const data = await api.auth.login(email.trim(), password);
       setAccessToken(data.access);
+      // Persist the refresh token so signed-in state survives reloads; the
+      // access token itself stays in memory only.
+      storeRefreshToken(data.refresh || null);
       router.push(`/${lang}`);
     } catch (err) {
       setError(

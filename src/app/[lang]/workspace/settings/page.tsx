@@ -1,6 +1,6 @@
 import { PageShell, PageHead } from "@/components/PageShell";
 import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../catalog";
+import { tr } from "../../../catalog";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -15,9 +15,10 @@ export default async function SettingsPage({ params }: PageProps) {
     <PageShell lang={lang}>
       <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
         <PageHead
+          en={en}
           eyebrow={t("میز کار پژوهشی|Research Workspace")}
           title={t("تنظیمات کاربری و میز کار|Workspace Settings")}
-          lead={t(
+          desc={t(
             "تنظیمات زبان، ترجیحات اعلان‌های ایمیلی، تناوب یادآوری ددلاین‌ها و حریم خصوصی|Language options, email notification preferences, deadline reminder cadence, and privacy settings."
           )}
         />

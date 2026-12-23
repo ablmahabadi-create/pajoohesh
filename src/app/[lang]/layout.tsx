@@ -3,6 +3,7 @@ import "../spatial.css";
 import "../daybreak.css";
 import "../mechanical.css";
 import SpatialEffects from "../SpatialEffects";
+import { AuthSession } from "../../components/AuthSession";
 import { notFound } from "next/navigation";
 export default async function Layout({
   children,
@@ -23,6 +24,7 @@ export default async function Layout({
           }}
         />
         <SpatialEffects />
+        <AuthSession />
         {children}
       </body>
     </html>

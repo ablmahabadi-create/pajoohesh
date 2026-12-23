@@ -37,9 +37,10 @@ export default async function ConferenceDetailPage({ params }: PageProps) {
     <PageShell lang={lang}>
       <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
         <PageHead
+          en={en}
           eyebrow={t("همایش و کنفرانس علمی|Academic Conference")}
           title={title}
-          lead={`${conf.city || ""} ${conf.country || ""}`.trim() || undefined}
+          desc={`${conf.city || ""} ${conf.country || ""}`.trim() || undefined}
         />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "32px", marginTop: "32px" }}>
           <div className="editorial-card" style={{ padding: "32px" }}>

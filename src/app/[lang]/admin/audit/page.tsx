@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, startTransition, useState } from "react";
 import { adminFetch } from "@/lib/admin-session";
 import styles from "../admin.module.css";
 
@@ -20,9 +20,7 @@ export default function AuditPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  const fetchLogs = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchLogs = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       if (filter.action) params.append("action", filter.action);
@@ -37,16 +35,19 @@ export default function AuditPage() {
       const pages = Array.isArray(data) ? 1 : Math.max(1, Math.ceil((data.count || 0) / 10));
       setTotalPages(pages);
       if (page > pages) setPage(pages);
+      setError(null);
     } catch (err) {
       setError("خطا در دریافت لاگ‌ها");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, filter]);
 
   useEffect(() => {
-    fetchLogs();
-  }, [page, filter]);
+    startTransition(() => {
+      fetchLogs();
+    });
+  }, [fetchLogs]);
 
   return (
     <main className={styles.adminMain}>

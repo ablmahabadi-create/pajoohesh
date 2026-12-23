@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, startTransition, useState } from "react";
 import { usePathname } from "next/navigation";
 import { adminFetch } from "@/lib/admin-session";
 import styles from "../admin.module.css";
@@ -14,12 +14,17 @@ export default function AdminSessionsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const load = useCallback(async () => {
-    setLoading(true); setError("");
-    try { const res = await adminFetch("/auth/sessions/"); if (!res.ok) throw new Error(); const body = await res.json(); setRows(Array.isArray(body.results) ? body.results : []); }
+    try {
+      const res = await adminFetch("/auth/sessions/");
+      if (!res.ok) throw new Error();
+      const body = await res.json();
+      setRows(Array.isArray(body.results) ? body.results : []);
+      setError("");
+    }
     catch { setError(en ? "Could not load sessions." : "بارگذاری نشست‌ها انجام نشد."); }
     finally { setLoading(false); }
   }, [en]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { startTransition(() => { void load(); }); }, [load]);
   const revoke = async (id: string) => {
     setBusy(id); setError(""); setNotice("");
     try { const res = await adminFetch(`/auth/sessions/${encodeURIComponent(id)}/`, { method: "DELETE" }); if (!res.ok) throw new Error(); setNotice(en ? "Session revoked." : "نشست باطل شد."); await load(); }

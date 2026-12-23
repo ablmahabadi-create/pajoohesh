@@ -1,6 +1,6 @@
 import { PageShell, PageHead } from "@/components/PageShell";
 import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../catalog";
+import { tr } from "../../../catalog";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -15,9 +15,10 @@ export default async function ProfilePage({ params }: PageProps) {
     <PageShell lang={lang}>
       <div className="wrap academic-grid-bg" style={{ padding: "32px 0 64px" }}>
         <PageHead
+          en={en}
           eyebrow={t("میز کار پژوهشی|Research Workspace")}
           title={t("پروفایل آکادمیک پژوهشگر|Academic Researcher Profile")}
-          lead={t(
+          desc={t(
             "مشخصات علمی، وابستگی سازمانی، شناسه‌های بین‌المللی و حوزه‌های تخصصی|Academic credentials, institutional affiliation, international IDs, and specialized domains."
           )}
         />
