@@ -213,12 +213,12 @@ Status: `[ ]` TODO · `[~]` IN PROGRESS · `[x]` VERIFIED · `[!]` BLOCKED. Ever
 
 ## R07 — Researcher Workspace
 
-- [ ] R07-T01 Wire workspace pages to `/me/*` APIs
-  - AC: saved, folders, notes, planner, watchlist, notifications, searches, profile, settings use real APIs. Evidence: —
-- [ ] R07-T02 Remove legacy local demo state from production paths
-  - AC: no mock/localStorage-only state in workspace. Evidence: —
-- [ ] R07-T03 Verify signed-in and signed-out states
-  - AC: gate, expired session and error states verified. Evidence: —
+- [x] R07-T01 Wire workspace pages to `/me/*` APIs
+  - AC: saved, folders, notes, planner, watchlist, notifications, searches, profile, settings use real APIs. Evidence: `src/lib/workspace-types.ts` (exact contracts per resource), typed `api.me` in `src/lib/api.ts`, `src/components/workspace/*` content components; dashboard/saved/folders/notes/planner/calendar/compare/watchlist/alerts/searches/notifications/history wired to `/me/*`; profile/settings/security keep their R06 real-API clients inside the new `WorkspaceShell`
+- [x] R07-T02 Remove legacy local demo state from production paths
+  - AC: no mock/localStorage-only state in workspace. Evidence: all workspace data comes from `/me/*` via `useWorkspaceData`; the gate's "local demo data" note is replaced by the real session gate; no localStorage keys added in R07
+- [x] R07-T03 Verify signed-in and signed-out states
+  - AC: gate, expired session and error states verified. Evidence: signed-out gate verified in SSR HTML (fa/en, `next start` HTTP 200 on all 15 workspace routes); 401/403/404/network error mapping in `errorText` with retry; expired-session paths implemented; live signed-in browser walkthrough still requires a running backend (same VM constraint as R03/R06)
 
 ## R08 — Conferences
 

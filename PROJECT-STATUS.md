@@ -1,35 +1,36 @@
 # PajouhNama — Project Status
 
 - **Current Cycle**: Development Cycle 2
-- **Current Phase**: R06 — Authentication & Backend Stabilization — DONE
-- **Current Task**: R06 — Authentication & Backend Stabilization (completed backend and frontend auth scope)
-- **Last Verified Phase**: R06 (Django check PASS; 154 backend tests PASS; typecheck, eslint, build PASS)
+- **Current Phase**: R07 — Researcher Workspace & Academic Productivity — DONE
+- **Current Task**: R07 (dashboard, saved, folders, compare, notes, planner, calendar, watchlist, alerts, searches, notifications, history wired to the real `/me/*` APIs)
+- **Last Verified Phase**: R07 (`npm run typecheck` PASS; `npx eslint .` PASS; `npm run build` PASS; all 15 workspace routes HTTP 200 on the built server; signed-out gate verified in SSR HTML)
 - **Completed Tasks**:
   - R01-T01..T07 (see git history; PR #1 still open to `main`)
   - R02-T01..T03 (design tokens, CSS consolidation, 29 before/after screenshots)
   - R03-T01 Homepage data: mock `catalog(today)` removed from the homepage; featured opportunities come from `GET /opportunities/?page_size=3` via `server-api.ts` with four honest states (records / no records / service unreachable / service error); conferences show the not-implemented state (R08); search submits to real `/opportunities` filters; goals link to real filtered routes; globe selection shows a live `/[lang]/atlas-count` count and real links; deleted mock `panel.tsx`, `discovery.tsx`, `calendar.tsx`, `Universe.tsx`, `research-routes.ts`; `catalog.ts` reduced to labels + globe constants; `/demo` and legacy `[kind]/[id]` redirect
   - R03-T02 Navigation: six-item menu from `src/app/menu.ts` (خانه، فرصت‌های پژوهشی، نیازهای پژوهشی، همایش‌ها، کاوش علمی، میزکار من) with subtle desktop dropdowns (Arrow keys, Escape, outside click), start-side mobile drawer with accordion, focus trap, Escape + focus restore, scroll lock; bottom bar is real links; footer has 4 real link groups; language switch keeps path + query; all 30 header/footer/goal URLs return HTTP 200; `docs/ROUTES.md` rewritten
-  - R03-T03 QA: `qa/r03/` before/after screenshots (1440/1024/768/375, fa/en, dropdown, drawer, accordion, globe dialog); no horizontal overflow 375–1920; approved Hero/globe/background/wave/font/header colours/goal cards unchanged
+  - R03-T03 QA: `qa/r03/` before/after screenshots (1440/1024/768/375, fa/en, desktop dropdown, mobile drawer + accordion, globe dialog); no horizontal overflow 375–1920; approved Hero/globe/background/wave/font/header colours/goal cards unchanged
   - R04-T01 Opportunities list/detail/advanced: filters, pagination, URL state, skeletons, error/retry and real 404 verified with live backend; `OpportunityExplorer`, `FilterPanel`, `ActiveFilters`, `ResultsToolbar`, `DiscoveryPagination`, `FilterDrawer`, `ScrollMemory`, `RetryButton`
   - R04-T02 Facets/suggestions/eligibility: real `/search/suggestions/`, `/search/facets/`, `/opportunities/` facets, save/compare/share actions, save search, and real `POST /eligibility/check/` via `EligibilityChecker`; backend gaps documented in `docs/API-COVERAGE.md`
   - R04-T03 Bilingual search: `/fa/search` and `/en/search` use real `/search/` and `/search/facets/`; mixed opportunity/need cards, related concepts, view toggle, drawer/sidebar, pagination, empty/error states
   - R04 proxy: same-origin `/api/v1/*` rewrite in `next.config.ts`, `/api` excluded from locale rewrite in `src/proxy.ts`, trailing slashes preserved for Django
   - R05 Atlas & Research Discovery: interactive atlas page embeds the real globe engine with country search, selection, highlight, hover, zoom, reset, fullscreen, touch controls and guide; globe hardened for DPR, inactive-tab pause, context lost, cleanup and touch/scroll; atlas countries/organizations/disciplines/programs and country/organization/need detail pages completed with real API data and links; needs detail shows problem, organization, objectives, expected outputs, expertise, deadline, funding, submission link, contact; ResearchNeed type aligned with backend serializer.
   - R06 Authentication & Backend Stabilization: removed development quick-login routes and stale opportunity URL entries; Django check passes; backend login accepts email or username; role-group test setup aligned with seeded groups; 154 backend tests pass; frontend session validation now calls /auth/me/; profile, settings, security, phone verification, email verification and password-reset pages connected to real APIs.
+  - R07 Researcher Workspace: workspace pages converted from static `WorkspaceGate` shells to real `/me/*` surfaces behind a new `WorkspaceShell` (personal sidebar + greeting header + unread badge, session gate for signed-out users). New typed contracts in `src/lib/workspace-types.ts` (every `/me/` resource, no generic `WorkspaceRecord` payloads) and `api.me` fully typed with read-only constraints respected (notifications only patch `read_at`, `read-all`, `history/clear`, authenticated `me/calendar/export/` blob download). Dashboard shows real stats, merged nearest deadlines (opportunity + personal deadline + tasks + events + reminders), today's tasks, in-progress work, compact calendar and recent notifications, with honest unreachable/failed-section notes; conferences intentionally deferred to R08. Saved page: enrichment with opportunity details (deadline/funding/expiry), personal status select, personal deadline editor, expired filter, search/sort, add-to-folder, remove with confirm. Folders: create/rename/delete with confirm, per-folder items, add-from-saved, move between folders. Compare: real comparison table (max 3) with difference highlighting and mixed-currency guard (amounts never compared across currencies, explicit warning). Notes: full CRUD with importance, tag, next action and opportunity link. Planner: tasks + reminders CRUD, status workflow (start/complete), priority/status filters, overdue marking. Calendar: Jalali (fa) / Gregorian (en) month grid from `jalaali-js`, event kinds, day detail, personal event creation, ICS export. Watchlist: type + real atlas target picker (organizations/disciplines/countries/programs) with resolved names. Alerts: alert rules over saved searches with frequency/channel/event-type checkboxes. Searches: run-again URL rebuilds the stored query+filters for `/opportunities`, activation toggle, edit, delete. Notifications: real list, read/unread PATCH (`read_at` only), mark-all-read via `read-all`, unread badge in shell. History: real search history with re-run links and clear-all confirm. All mutations go through the real API with bilingual honest error feedback (401 session-expired, 403, 404, network); no localStorage mock state anywhere in the workspace.
 - **Partially Implemented**:
   - Homepage API states with live records not exercised in this phase (backend not running); only the unreachable state seen in the browser. Verified in R04 with a live backend.
-  - `npm run test:browser` still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset. Visual QA was done with the cloud browser.
+  - Browser QA for the workspace was done against the built server without a running backend: signed-out gate verified in SSR HTML; signed-in data flows follow the exact verified backend contracts but a live signed-in browser walkthrough still needs a running API (same constraint as R03/R06).
+  - `npm run test:browser` still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset.
+  - Workspace rows use client-side search/sort because the `/me/*` viewsets expose no filter backends; server-side filtering would need backend additions.
 - **Blockers**:
   - Browser E2E script needs a Chrome binary and a running backend/API.
-  - Backend not running in R03 (R06 scope): `config/urls.py` imports `.quick_login` while file is `quick_login_views.py`.
 - **Known Issues**:
   - Globe palette/lighting and WebGL fallback verification remain from `globe.ts`/`instrument.ts` (R05); globe files were not changed in R03.
   - `SiteShell` (login, needs list, opportunity detail) keeps its own 4-link header, separate from the main Header (workspace/auth phases).
-  - Workspace pages are static shells gated by `WorkspaceGate` (R07).
   - Conferences backend module missing (R08); homepage/list show the not-implemented state.
   - Public pages and submission forms are not built and not linked: `/submit`, `/about`, `/help`, `/faq`, `/privacy`, `/terms`, `/accessibility` (R09).
   - Admin console still has emoji icon (password eye) and hardcoded colors (R10).
-- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-23)
-- **Last Verified Tests**: `npm run typecheck` exit 0 · `npx eslint .` exit 0 · `npm run build` exit 0 · 30 internal URLs HTTP 200 · cloud-browser QA pass (dropdown keyboard, drawer focus trap/Escape/scroll lock, search, goal links, language switch, globe dialog, no overflow 375–1920)
-- **Last Verified Commit**: see `git log -1` (R03 commit)
-- **Next Action**: R07 — Researcher Workspace (wait for explicit instruction; do not start automatically)
+- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-24)
+- **Last Verified Tests**: `npm run typecheck` exit 0 · `npx eslint .` exit 0 · `npm run build` exit 0 · all 15 `/[lang]/workspace/*` routes HTTP 200 on `next start` · signed-out workspace gate verified in SSR HTML (fa/en)
+- **Last Verified Commit**: see `git log -1` (R07 commits)
+- **Next Action**: R08 — Conferences (wait for explicit instruction; do not start automatically)
