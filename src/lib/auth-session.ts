@@ -45,6 +45,13 @@ export async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
+/** Return a usable access token, refreshing from the stored refresh token when needed. */
+export async function ensureAccessToken(): Promise<string | null> {
+  const existing = getAccessToken();
+  if (existing) return existing;
+  return refreshAccessToken();
+}
+
 let registered = false;
 
 /** Register the api.ts refresh handler and restore the access token once. */

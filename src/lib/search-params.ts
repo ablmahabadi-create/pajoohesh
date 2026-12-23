@@ -27,7 +27,11 @@ export type DiscoveryQuery = {
   disciplines: string[];
   organization: string;
   applicantType: string;
+  academicDegree: string;
+  careerStage: string;
   supportType: string;
+  coFunding: boolean;
+  validity: string;
   currency: string;
   minAmount: string;
   maxAmount: string;
@@ -67,7 +71,11 @@ export function parseQuery(params: RawParams): DiscoveryQuery {
     disciplines: all(params.discipline),
     organization: first(params.organization),
     applicantType: first(params.applicant_type),
+    academicDegree: first(params.academic_degree),
+    careerStage: first(params.career_stage),
     supportType: first(params.support_type),
+    coFunding: ["1", "true", "yes"].includes(first(params.co_funding_required)),
+    validity: first(params.validity_status),
     currency: first(params.currency),
     minAmount: first(params.min_amount),
     maxAmount: first(params.max_amount),
@@ -104,7 +112,11 @@ export function toUrlParams(query: DiscoveryQuery): URLSearchParams {
   for (const value of query.disciplines) params.append("discipline", value);
   set("organization", query.organization);
   set("applicant_type", query.applicantType);
+  set("academic_degree", query.academicDegree);
+  set("career_stage", query.careerStage);
   set("support_type", query.supportType);
+  if (query.coFunding) params.append("co_funding_required", "true");
+  set("validity_status", query.validity);
   set("currency", query.currency);
   set("min_amount", query.minAmount);
   set("max_amount", query.maxAmount);
@@ -139,7 +151,11 @@ export function toOpportunitiesApiParams(query: DiscoveryQuery, page?: number) {
     discipline: query.disciplines,
     organization: query.organization,
     applicant_type: query.applicantType,
+    academic_degree: query.academicDegree,
+    career_stage: query.careerStage,
     support_type: query.supportType,
+    co_funding_required: query.coFunding ? "true" : "",
+    validity_status: query.validity,
     currency: query.currency,
     min_amount: query.minAmount,
     max_amount: query.maxAmount,
@@ -165,10 +181,18 @@ export function toSearchApiParams(query: DiscoveryQuery, page?: number) {
     discipline: query.disciplines,
     organization: query.organization,
     applicant_type: query.applicantType,
+    academic_degree: query.academicDegree,
+    career_stage: query.careerStage,
     support_type: query.supportType,
+    co_funding_required: query.coFunding ? "true" : "",
+    validity_status: query.validity,
     currency: query.currency,
     min_amount: query.minAmount,
     max_amount: query.maxAmount,
+    published_after: query.publishedAfter,
+    published_before: query.publishedBefore,
+    deadline_after: query.deadlineAfter ? `${query.deadlineAfter}T00:00:00` : "",
+    deadline_before: query.deadlineBefore ? `${query.deadlineBefore}T23:59:59` : "",
     page: page ?? query.page,
   };
 }
@@ -177,13 +201,40 @@ export function toSearchApiParams(query: DiscoveryQuery, page?: number) {
 export function hiddenInputs(query: DiscoveryQuery, exclude: string[] = []) {
   const entries: Array<[string, string]> = [];
   const params = toUrlParams(query);
-  const seen = new Set<string>();
+  const excluded = new Set(exclude);
   for (const [key, value] of params.entries()) {
-    if (exclude.includes(key) || seen.has(key)) continue;
-    seen.add(key);
+    // Keep repeated multi-value parameters (opportunity_type, discipline, …).
+    if (excluded.has(key)) continue;
     entries.push([key, value]);
   }
   return entries;
+}
+
+/** Round-trip check used by tests and saved-search payloads. */
+export function toPlainFilters(query: DiscoveryQuery): Record<string, unknown> {
+  return {
+    mode: query.mode || undefined,
+    title_only: query.titleOnly || undefined,
+    collection_type: query.collection || undefined,
+    opportunity_type: query.types,
+    acceptance_status: query.statuses,
+    country: query.country || undefined,
+    discipline: query.disciplines,
+    organization: query.organization || undefined,
+    applicant_type: query.applicantType || undefined,
+    academic_degree: query.academicDegree || undefined,
+    career_stage: query.careerStage || undefined,
+    support_type: query.supportType || undefined,
+    co_funding_required: query.coFunding || undefined,
+    validity_status: query.validity || undefined,
+    currency: query.currency || undefined,
+    min_amount: query.minAmount || undefined,
+    max_amount: query.maxAmount || undefined,
+    published_after: query.publishedAfter || undefined,
+    published_before: query.publishedBefore || undefined,
+    deadline_after: query.deadlineAfter || undefined,
+    deadline_before: query.deadlineBefore || undefined,
+  };
 }
 
 /** Shared GET form action helper. */

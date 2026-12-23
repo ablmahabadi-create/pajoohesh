@@ -1,6 +1,8 @@
+// Browser calls go to the same origin by default; next.config.ts rewrites
+// /api/v1/* to the PajouhNama backend, so no CORS or localhost assumption is
+// needed. Set NEXT_PUBLIC_API_BASE_URL to call another API host directly.
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ||
-  "http://localhost:8000/api/v1";
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "/api/v1";
 
 export type ApiErrorBody = {
   error?: {
@@ -78,26 +80,193 @@ export type OpportunityListItem = {
   version?: number;
 };
 
+export type OpportunityCriterion = {
+  id: number;
+  criterion_type: string;
+  criterion_title: string;
+  value?: unknown;
+  mandatory?: boolean;
+  original_text?: string;
+  language?: string;
+  notes?: string;
+  verification_status?: string;
+  machine_evaluable?: boolean;
+  unknown_status?: boolean;
+};
+
+export type OpportunityDateEvent = {
+  id: number;
+  event_type: string;
+  label: string;
+  original_value?: string;
+  normalized_value?: string;
+  calendar?: string;
+  timezone?: string;
+  precision?: string;
+  mandatory?: boolean;
+  status?: string;
+  evidence?: string;
+  source_url?: string;
+};
+
+export type OpportunityEvidence = {
+  id: number;
+  field_name?: string;
+  source_name?: string;
+  document_name?: string;
+  source_url?: string;
+  page_number?: string | number | null;
+  section_number?: string | null;
+  checked_at?: string | null;
+  extraction_method?: string;
+  verification_status?: string;
+  notes?: string;
+};
+
+export type OpportunityOrgLink = {
+  id: number;
+  name: string;
+  name_fa?: string;
+  role?: string;
+  notes?: string;
+};
+
+export type OpportunityCountryLink = {
+  id: number;
+  iso_code: string;
+  name_fa: string;
+  name_en: string;
+  role?: string;
+  notes?: string;
+};
+
+export type OpportunityDisciplineLink = {
+  id: number;
+  code: string;
+  name_fa: string;
+  name_en: string;
+  is_primary?: boolean;
+};
+
 export type OpportunityDetail = OpportunityListItem & {
   main_objective?: string;
-  description?: string;
+  description?: string | null;
   official_url?: string;
-  eligibility_criteria?: Array<{
-    id: number;
-    criterion_type: string;
-    criterion_title: string;
-    value?: string;
-    mandatory?: boolean;
-    original_text?: string;
-  }>;
-  date_events?: Array<{
-    id: number;
-    event_type: string;
-    label: string;
-    normalized_value?: string;
-    status?: string;
-  }>;
+  localized_summaries?: LocalizedTitles;
+  localized_descriptions?: LocalizedTitles;
+  background?: string;
+  problem_statement?: string;
+  research_need?: string;
+  secondary_objectives?: unknown[];
+  research_questions?: unknown[];
+  expected_outputs?: unknown[];
+  expected_outcomes?: unknown[];
+  deliverables?: unknown[];
+  scope?: string;
+  methodology?: string;
+  eligibility_criteria?: OpportunityCriterion[];
+  eligibility_exceptions?: unknown;
+  unknown_eligibility_items?: unknown;
+  date_events?: OpportunityDateEvent[];
   financial_information?: Record<string, unknown> | null;
+  evidence_items?: OpportunityEvidence[];
+  amendment_records?: Array<{
+    id: number;
+    title?: string;
+    description?: string;
+    url?: string;
+    published_at?: string | null;
+  }>;
+  change_events?: Array<{
+    id: number;
+    event_type?: string;
+    changed_field?: string;
+    old_value?: unknown;
+    new_value?: unknown;
+    occurred_at?: string;
+    version?: number;
+  }>;
+  organization_links_detail?: OpportunityOrgLink[];
+  country_links_detail?: OpportunityCountryLink[];
+  discipline_links_detail?: OpportunityDisciplineLink[];
+  deadline_precision_warning?: string | null;
+  original_source_url?: string;
+  official_announcement_url?: string;
+  official_program_url?: string;
+  application_url?: string;
+  registration_url?: string;
+  guidelines_url?: string;
+  application_form_url?: string;
+  required_documents?: unknown[];
+  optional_documents?: unknown[];
+  application_steps?: unknown[];
+  evaluation_process?: string;
+  submission_instructions?: string;
+  submission_platform?: string;
+  public_contact_information?: string;
+  co_funding_required?: boolean | null;
+  local_host_required?: boolean;
+  physical_presence_required?: boolean;
+  remote_participation_allowed?: boolean;
+  iran_participation_status?: string;
+  international_participation_allowed?: boolean;
+  co_funding_amount?: string | number | null;
+  co_funding_percentage?: string | number | null;
+  funding_mechanism?: string;
+  funding_duration?: string;
+  number_of_awards?: number | null;
+  eligible_costs?: unknown[];
+  ineligible_costs?: unknown[];
+  non_financial_support?: string;
+  payment_method?: string;
+  disbursement_schedule?: string;
+  payment_restrictions?: string;
+  financial_notes?: string;
+  program_year?: number | null;
+};
+
+export type SearchSuggestion =
+  | { type: "glossary"; term: string; language?: string }
+  | { type: "opportunity"; id: string; title: string };
+
+export type SearchSuggestionsResponse = {
+  results?: SearchSuggestion[];
+};
+
+export type FacetCount = { value: string; count: number };
+
+export type Facets = Record<string, FacetCount[] | undefined>;
+
+export type FacetsResponse = {
+  count: number;
+  facets?: Facets;
+};
+
+export type EligibilityCriterionResult = {
+  criterion_id: string;
+  criterion_title: string;
+  user_value?: unknown;
+  required_value?: unknown;
+  result: "compatible" | "mismatch" | "needs_review" | string;
+  reason?: string;
+  mandatory?: boolean;
+  evidence?: string;
+  source_reference?: string;
+  related_document?: string;
+  clarification_question?: string;
+  aspect?: string;
+};
+
+export type EligibilityResponse = {
+  generated_at?: string;
+  overall_result:
+    | "mismatch"
+    | "needs_review"
+    | "compatible_with_checked_criteria"
+    | string;
+  overall_note?: string;
+  criteria?: EligibilityCriterionResult[];
+  aspects?: Record<string, { label?: string; result?: string }>;
 };
 
 export type ResearchNeed = {
@@ -216,9 +385,11 @@ export type SearchResponse = Paginated<SearchHit> & {
     raw: string;
     normalized: string;
     mode: string;
+    expanded?: boolean;
     expanded_terms?: string[];
   };
-  related?: unknown[];
+  related?: SearchHit[];
+  related_terms?: string[];
 };
 
 export type AuthUser = {
@@ -421,7 +592,7 @@ export const api = {
     detail: (id: string) =>
       apiRequest<OpportunityDetail>(`/opportunities/${id}/`),
     facets: (params: QueryParams = {}) =>
-      apiRequest<Record<string, unknown>>(
+      apiRequest<FacetsResponse>(
         `/opportunities-facets/${buildQuery(params)}`,
       ),
   },
@@ -455,16 +626,17 @@ export const api = {
   search: {
     query: (params: QueryParams) =>
       apiRequest<SearchResponse>(`/search/${buildQuery(params)}`),
-    suggestions: (params: QueryParams) =>
-      apiRequest<Record<string, unknown>>(
+    suggestions: (params: QueryParams, options: { signal?: AbortSignal } = {}) =>
+      apiRequest<SearchSuggestionsResponse>(
         `/search/suggestions/${buildQuery(params)}`,
+        { signal: options.signal },
       ),
     facets: (params: QueryParams) =>
-      apiRequest<Record<string, unknown>>(`/search/facets/${buildQuery(params)}`),
+      apiRequest<FacetsResponse>(`/search/facets/${buildQuery(params)}`),
   },
   eligibility: {
     check: (opportunity_id: string, user_context: Record<string, unknown>) =>
-      apiRequest<Record<string, unknown>>("/eligibility/check/", {
+      apiRequest<EligibilityResponse>("/eligibility/check/", {
         method: "POST",
         body: { opportunity_id, user_context },
       }),
