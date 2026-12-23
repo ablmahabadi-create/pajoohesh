@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { researchRoutes } from "./research-routes";
+import { instrument } from "./instrument";
 import { flags } from "./catalog";
 
 export type Region = {
@@ -27,19 +27,15 @@ export function mountGlobe(
   paint.scale(scale, scale);
   paint.lineWidth = 1.6 / scale;
   paint.lineJoin = "round";
-  paint.strokeStyle = "#357a80";
-  const water = paint.createLinearGradient(0, 0, 0, 18000);
-  water.addColorStop(0, "#72dedb");
-  water.addColorStop(.46, "#227ccc");
-  water.addColorStop(1, "#24377d");
-  paint.fillStyle = water;
+  paint.strokeStyle = "#89795e";
+  paint.fillStyle = "#39494a";
   paint.fillRect(0, 0, 36000, 18000);
   paths.forEach((path, index) => {
-    paint.fillStyle = flags.includes(regions[index].iso) ? "#ffbf52" : "#94e3b4";
+    paint.fillStyle = flags.includes(regions[index].iso) ? "#d7b781" : "#eee0c2";
     paint.fill(path, "evenodd");
     paint.stroke(path);
   });
-  paint.strokeStyle = "#b7eaff24";
+  paint.strokeStyle = "#bba77b44";
   for (let offset = 0; offset <= 36000; offset += 1500) {
     paint.beginPath();
     paint.moveTo(offset, 0);
@@ -61,15 +57,21 @@ export function mountGlobe(
   const globe = new THREE.Group();
   scene.add(globe);
   const geometry = new THREE.SphereGeometry(1, 192, 128);
+  let flat = false;
+  const spread = { value: 0 };
   const material = new THREE.ShaderMaterial({
-    uniforms: { surface: { value: texture } },
+    side: THREE.DoubleSide,
+    uniforms: { surface: { value: texture }, spread },
     vertexShader: `
+      uniform float spread;
       varying vec2 coords;
       varying vec3 facing;
       void main(){
         coords = uv;
-        facing = normalMatrix * normal;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+        facing = mix(normalMatrix * normal, vec3(0.,0.,1.), spread);
+        vec4 p = modelViewMatrix * vec4(position, 1.);
+        vec4 page = vec4((uv - .5) * vec2(2.18,1.09), -3., 1.);
+        gl_Position = projectionMatrix * mix(p, page, spread);
       }`,
     fragmentShader: `
       uniform sampler2D surface;
@@ -80,11 +82,9 @@ export function mountGlobe(
         float sun = max(0., dot(direction, normalize(vec3(-.5,.65,.8))));
         float edge = 1. - max(0., direction.z);
         vec3 albedo = texture2D(surface, coords).rgb;
-        float ocean = smoothstep(.02, .16, albedo.b - albedo.r);
-        vec3 color = albedo * (.32 + .85 * sun);
-        color += vec3(.05,.31,.41) * pow(edge, 3.)
-               + vec3(.68,.98,1.) * pow(edge, 16.);
-        color += ocean * vec3(.55,.82,1.) * pow(max(0.,dot(direction,normalize(vec3(-.32,.42,1.)))),36.);
+        vec3 color = albedo * (.34 + .81 * sun);
+        color += vec3(.12,.085,.04) * pow(edge, 5.);
+        color += .012 * (fract(sin(dot(floor(coords*2048.),vec2(12.9898,78.233)))*43758.54)-.5);
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -92,19 +92,27 @@ export function mountGlobe(
   const sphere = new THREE.Mesh(geometry, material);
   sphere.rotation.y = -Math.PI / 2;
   globe.add(sphere);
-  const disposeRoutes = researchRoutes(globe);
+  const dial = instrument(scene);
   const radians = Math.PI / 180;
   const ray = new THREE.Raycaster();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0, targetYaw = 0, targetPitch = 0;
-  function draw() {
+  let previousTime = 0;
+  function draw(time: number) {
     frame = 0;
-    const amount = motion.matches ? 1 : 0.16;
+    const elapsed = previousTime ? Math.min(100, time - previousTime) : 16;
+    previousTime = time;
+    const amount = motion.matches ? 1 : 1 - Math.exp(-elapsed / 85);
     globe.rotation.y += (targetYaw - globe.rotation.y) * amount;
     globe.rotation.x += (targetPitch - globe.rotation.x) * amount;
+    const goal = Number(flat);
+    spread.value += (goal - spread.value) * amount;
+    if (Math.abs(spread.value - goal) < .001) spread.value = goal;
+    dial.update(globe.rotation.y, spread.value === 0 && camera.zoom === 1);
     renderer.render(scene, camera);
-    if (Math.abs(targetYaw - globe.rotation.y) + Math.abs(targetPitch - globe.rotation.x) > 0.0001)
+    if (spread.value !== goal || Math.abs(targetYaw - globe.rotation.y) + Math.abs(targetPitch - globe.rotation.x) > 0.0001)
       requestDraw();
+    else previousTime = 0;
   }
   function requestDraw() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -127,10 +135,10 @@ export function mountGlobe(
     paint.drawImage(base, 0, 0, 36000, 18000);
     const path = paths[regions.indexOf(region)];
     paint.save();
-    paint.fillStyle = "#ff7252";
-    paint.strokeStyle = "#ecfff8";
-    paint.shadowColor = "#2affd2";
-    paint.shadowBlur = 16;
+    paint.fillStyle = "#bc5032";
+    paint.strokeStyle = "#fff3ce";
+    paint.shadowColor = "#40271399";
+    paint.shadowBlur = 6;
     paint.lineWidth = 3 / scale;
     paint.fill(path, "evenodd");
     paint.stroke(path);
@@ -145,15 +153,21 @@ export function mountGlobe(
       (event.clientX - rect.left) * 2 / rect.width - 1,
       1 - (event.clientY - rect.top) * 2 / rect.height,
     ), camera);
-    const point = ray.intersectObject(sphere)[0]?.uv;
+    if (spread.value !== Number(flat)) return;
+    const point = flat ? new THREE.Vector2(.5 + ray.ray.origin.x / 2.18, .5 + ray.ray.origin.y / 1.09) : ray.intersectObject(sphere)[0]?.uv;
     if (!point) return;
     return regions.find((region, index) => paint.isPointInPath(
       paths[index], point.x * atlas.width, (1 - point.y) * atlas.height, "evenodd",
     ));
   }
   let drag: { id: number; left: number; top: number; moved: boolean } | null = null;
+  let momentum = 0, last = 0;
   canvas.onpointerdown = event => {
     if (drag || event.button !== 0) return;
+    momentum = 0;
+    last = event.timeStamp;
+    targetYaw = globe.rotation.y;
+    targetPitch = globe.rotation.x;
     canvas.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, left: event.clientX, top: event.clientY, moved: false };
     hover();
@@ -168,7 +182,10 @@ export function mountGlobe(
     if (event.pointerId !== drag.id) return;
     const across = event.clientX - drag.left, down = event.clientY - drag.top;
     if (!drag.moved && Math.hypot(across, down) < 5) return;
+    if (flat) { drag.moved = true; return; }
     const speed = 2.6 / (canvas.clientWidth * camera.zoom);
+    momentum = THREE.MathUtils.clamp(across * speed * 115 / Math.max(10, event.timeStamp - last), -.85, .85);
+    last = event.timeStamp;
     globe.rotation.y = targetYaw = globe.rotation.y + across * speed;
     globe.rotation.x = targetPitch = THREE.MathUtils.clamp(globe.rotation.x + down * speed, -1.57, 1.57);
     drag = { id: event.pointerId, left: event.clientX, top: event.clientY, moved: true };
@@ -176,6 +193,10 @@ export function mountGlobe(
   };
   canvas.onpointerup = event => {
     if (drag?.id !== event.pointerId) return;
+    if (drag.moved && !flat && !motion.matches && event.timeStamp - last < 80) {
+      targetYaw += momentum;
+      requestDraw();
+    }
     const region = !drag.moved && locate(event);
     drag = null;
     if (region) select(region);
@@ -183,22 +204,26 @@ export function mountGlobe(
   canvas.onlostpointercapture = () => { drag = null; };
   canvas.onpointerleave = () => hover();
   function zoom(factor: number) {
-    camera.zoom = factor ? THREE.MathUtils.clamp(camera.zoom * factor, 1, 12) : 1;
+    camera.zoom = factor && !flat ? THREE.MathUtils.clamp(camera.zoom * factor, 1, 12) : 1;
     camera.updateProjectionMatrix();
     requestDraw();
   }
   if (canvas.closest("dialog")) canvas.onwheel = event => {
+    if (flat) return;
     event.preventDefault();
     zoom(Math.exp(-event.deltaY * 0.0015));
   };
   canvas.addEventListener("webglcontextrestored", requestDraw);
   return {
     zoom, focus,
+    unfold(value: boolean) { flat = value; zoom(0); },
     dispose() {
+      canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = null;
+      canvas.onlostpointercapture = canvas.onpointerleave = canvas.onwheel = null;
       resize.disconnect();
       canvas.removeEventListener("webglcontextrestored", requestDraw);
       cancelAnimationFrame(frame);
-      disposeRoutes();
+      dial.dispose();
       geometry.dispose();
       material.dispose();
       texture.dispose();

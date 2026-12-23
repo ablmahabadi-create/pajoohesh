@@ -62,7 +62,7 @@ export default async function OpportunitiesPage({
   const collection = str("collection_type");
   const typeGroup = str("type");
   const typeValues = TYPE_GROUPS[typeGroup];
-  const closing = Math.min(365, Math.max(1, Number(str("closing")) || 0));
+  const closing = Math.max(0, Math.min(365, Math.floor(Number(str("closing")) || 0)));
   const ordering = str("ordering") || "-publication_date";
   const page = Math.max(1, Number(str("page") || "1") || 1);
 

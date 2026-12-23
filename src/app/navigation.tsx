@@ -339,7 +339,7 @@ export function Finder() {
   return <SearchForm key={JSON.stringify(query)} />;
 }
 function SearchForm() {
-  const { t, query, run, items, open, data, update, setDraft } = useAtlas(),
+  const { t, en, query, run, items, open, data, update, setDraft } = useAtlas(),
     [draft, set] = useState<Filters>(query),
     [shown, show] = useState(false),
     [index, select] = useState(-1),
@@ -515,6 +515,12 @@ function SearchForm() {
           <SlidersHorizontal size={17} />
           {t(links.advanced)}
         </button>
+      </div>
+      <div className="atlas-source">
+        <span>{t('جست‌وجوی بالا در فهرست نمونه است.|Search above uses sample data.')}</span>
+        <a href={`/${en ? 'en' : 'fa'}/opportunities?q=${encodeURIComponent(q.trim())}`}>
+          {t('جست‌وجوی همین عبارت در سامانه|Search published listings')}
+        </a>
       </div>
     </form>
   );

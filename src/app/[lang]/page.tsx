@@ -67,7 +67,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             <div className="pitch">
               <div className="eyebrow">
                 <i />
-                {t("اطلس زنده پژوهش|Living Research Atlas")}
+                {t("اطلس فرصت‌های پژوهشی|Research opportunity atlas")}
               </div>
               <h1>
                 {en ? (
@@ -78,13 +78,13 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                   </>
                 ) : (
                   <>
-                    برای پژوهش خود
+                    برای پژوهشتان
                     <br />
-                    <em>حمایت یا پروژه</em> پیدا کنید.
+                    <em>فرصت</em> پیدا کنید.
                   </>
                 )}
               </h1>
-              <p>{t(desc)}</p>
+              <p>{t('موضوع یا نام دانشگاه را جست‌وجو کنید، یا روی کره کشوری را برای بررسی فرصت‌ها انتخاب کنید.|Search by topic or university, or select a country on the globe to explore its opportunities.')}</p>
               <Finder />
             </div>
             <Globe />
