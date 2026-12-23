@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { SearchCheck } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { SearchesContent } from "@/components/workspace/SearchesContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
   title: "جست‌وجوهای ذخیره‌شده | Saved searches",
 };
 
-export default async function SavedsearchesPage({ params }: PageProps<"/[lang]/workspace/searches">) {
+export default async function SearchesPage({ params }: PageProps<"/[lang]/workspace/searches">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +22,15 @@ export default async function SavedsearchesPage({ params }: PageProps<"/[lang]/w
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("جست‌وجوهای ذخیره‌شده|Saved searches")}
-        desc={t("جست‌وجوهای فعلی شما برای اجرای دوباره.|Your current searches, ready to run again.")}
+        desc={t(
+          "اجرای دوباره جست‌وجوها با همان فیلترها، فعال/غیرفعال‌سازی و مدیریت آن‌ها.|Run searches again with their exact filters, and manage activation and cleanup.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("جست‌وجوهای ذخیره‌شده|Saved searches")} />
+      <WorkspaceShell lang={lang} active="searches" gateTitle={t("جست‌وجوهای ذخیره‌شده|Saved searches")}>
+        <SearchesContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
