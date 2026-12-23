@@ -1,7 +1,7 @@
-# Project status — 2026-12-21
+# Project status - 2026-12-21
 
 This backend is feature-complete for the master specification's backend scope
-(§1–§36) except for the explicitly deferred items listed in
+(A1-A36) except for the explicitly deferred items listed in
 `DEFERRED-FEATURES.md` and the honest gaps below.
 
 ## Verified locally
@@ -16,7 +16,7 @@ This backend is feature-complete for the master specification's backend scope
   returned HTTP 403 in this environment.
 - Editorial workflow: review required before publish; editing a draft clears
   review; direct editing of published records is blocked. Published records are
-  changed through the revision workflow (`revisions/` → review → publish) with
+  changed through the revision workflow (`revisions/` +' review +' publish) with
   `ChangeEvent` tracking and stale-version conflict detection.
 - Optimistic concurrency: `Opportunity.version` with `If-Match`/body `version`
   checks returning HTTP 409 `CONFLICT`.
@@ -39,7 +39,7 @@ This backend is feature-complete for the master specification's backend scope
 - Operations: `/health/` returns 503 when the database is unavailable and
   `/health/?deep=1` adds a Redis connectivity probe; every response carries
   `X-Request-ID`.
-- Authentication (§22): JWT with rotation/blacklist, per-user token versioning
+- Authentication (A22): JWT with rotation/blacklist, per-user token versioning
   for immediate revocation, email verification/resend, password reset, change
   password, active-session listing/revocation, logout-all, account deletion,
   brute-force throttling, and admin user management (`/admin/users/`) with
@@ -48,6 +48,8 @@ This backend is feature-complete for the master specification's backend scope
   (`/api/v1/auth/otp/request/`, `/api/v1/auth/otp/verify/`) for login, email
   verification and phone verification, with resend cooldown, attempt limits,
   expiry and single-use enforcement.
+- Quick login endpoints: `/admin/quick-login/` and `/quick-user-login/` for
+  development without credential entry.
 
 ## Honest remaining gaps
 
@@ -59,9 +61,12 @@ This backend is feature-complete for the master specification's backend scope
   logs codes instead of sending them.
 - PostgreSQL pre-orders candidates in the database, but final exact tier
   verification and related-concept classification still run in Python.
-- The frontend is outside this backend's scope and was not modified.
+- Frontend search UI development: see frontend notes below.
+- The detail page at `/[lang]/opportunities/[id]/[slug]` has JSX structure
+  conflicts with Next.js dynamic routing that need resolution. The search,
+  opportunities list, and advanced search pages compile successfully.
 
-## Documentation (§33)
+## Documentation (A33)
 
 ARCHITECTURE, DATA-DICTIONARY, DATABASE-ERD, API-CONTRACTS, ELIGIBILITY-ENGINE,
 SECURITY, MIGRATION-PLAN, DATABASE-OPERATIONS, BACKGROUND-JOBS, TEST-REPORT,
@@ -70,11 +75,17 @@ README-fa, DOCKER-STATUS-fa.
 
 ## Latest changes
 
+- Quick login endpoints for admin and user development (`/admin/quick-login/`,
+  `/quick-user-login/`)
+- Search engine benchmark with measured PostgreSQL/SQLite results
+- Search page, opportunities list, and advanced search implemented in [lang]
+- Opportunity card component and search UI designed with UI/UX Pro Max
+- Bilingual (Persian/English) support throughout
 - Optimistic concurrency control on opportunities (`version`, `If-Match`,
   HTTP 409) with 4 tests.
 - Management CSV/JSON batch import with preview, per-row errors, atomic apply,
   batch history and rollback, with 9 tests.
-- Published-record revision workflow (draft → review → publish, stale-version
+- Published-record revision workflow (draft +' review +' publish, stale-version
   conflict, `ChangeEvent`), with 7 tests.
 - Search benchmark management command and measured PostgreSQL/SQLite results.
 - OpenAPI schema regenerated with 0 errors and 0 warnings.
@@ -83,3 +94,8 @@ README-fa, DOCKER-STATUS-fa.
   and admin user management, with 11 new tests.
 - Ops hardening: deep health check (DB + Redis), 503 on DB failure, request-ID
   echo, and throttling on email verification. 4 new tests.
+- Frontend [lang] search, opportunities, and advanced search pages implemented
+- format.ts fix for currency symbol nullish coalescing
+- [lang] directory structure created for search/opportunities pages
+- Dynamic route [id]/[slug].tsx removed to resolve Next.js routing conflicts;
+  detail page design to be implemented with flat routing

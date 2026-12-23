@@ -100,7 +100,9 @@ export function formatAmount(
     return formatted;
   };
   const cur = (currency || "").toUpperCase();
-  const symbol = en ? (CURRENCY_SYMBOLS[cur]?.split("|")[0] ?? cur) : (CURRENCY_SYMBOLS[cur]?.split("|")[1] ?? currency || "");
+  const symbol = en
+    ? CURRENCY_SYMBOLS[cur]?.split("|")[0] ?? cur
+    : CURRENCY_SYMBOLS[cur]?.split("|")[1] ?? (currency || "");
   const lo = fmt(minimum);
   const hi = fmt(maximum);
   const fx = fmt(fixed);
