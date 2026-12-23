@@ -10,17 +10,22 @@ const API_TARGET = (
 
 const config: NextConfig = {
   devIndicators: false,
+  skipTrailingSlashRedirect: true,
   experimental: { globalNotFound: true },
   async redirects() {
     return [{ source: "/", destination: "/fa", permanent: false }];
   },
   async rewrites() {
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: `${API_TARGET}/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/api/v1/:path*",
+          destination: `${API_TARGET}/:path*/`,
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 export default config;

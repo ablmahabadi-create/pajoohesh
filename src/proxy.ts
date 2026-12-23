@@ -10,5 +10,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip the language trees, Next internals and any asset (has a file extension).
-  matcher: ["/((?!fa(?:$|/)|en(?:$|/)|_next|.*\\..*).*)"],
+  matcher: ["/((?!fa(?:$|/)|en(?:$|/)|api(?:$|/)|_next|.*\\..*).*)"],
 };
