@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { BellRing } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { WatchlistContent } from "@/components/workspace/WatchlistContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
   title: "دیده‌بان | Watchlist",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function WatchlistPage({ params }: PageProps<"/[lang]/workspace/watchlist">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +22,15 @@ export default async function WatchlistPage({ params }: PageProps<"/[lang]/works
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("دیده‌بان|Watchlist")}
-        desc={t("دیده‌بان‌هایی که تغییرات فرصت‌ها را دنبال می‌کنند.|Watches that track changes to opportunities.")}
+        desc={t(
+          "دیده‌بانی سازمان‌ها، رشته‌ها، کشورها و برنامه‌های حمایتی با اعلان تغییرات.|Watch organizations, disciplines, countries and support programs with change notifications.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("دیده‌بان|Watchlist")} />
+      <WorkspaceShell lang={lang} active="watchlist" gateTitle={t("دیده‌بان|Watchlist")}>
+        <WatchlistContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
