@@ -35,6 +35,31 @@ export function LoginForm({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const isDev = process.env.NODE_ENV === "development";
+
+  async function devUserLogin() {
+    setError("");
+    setMessage("");
+    setBusy(true);
+    try {
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
+      const res = await fetch(`${base}/auth/login/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "testuser", password: "testpass123" }),
+      });
+      if (!res.ok) throw new Error(en ? "Dev login failed." : "ورود توسعه ناموفق بود.");
+      const data = await res.json();
+      setAccessToken(data.access);
+      storeRefreshToken(data.refresh || null);
+      router.push(`/${lang}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : en ? "Dev login failed." : "ورود توسعه ناموفق بود.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function storeSession(data: { access: string; refresh?: string }) {
     setAccessToken(data.access);
     // Persist the refresh token so signed-in state survives reloads; the
@@ -275,6 +300,12 @@ export function LoginForm({
                     ? "Send code"
                     : "ارسال کد"}
       </button>
+
+      {isDev && (
+        <button type="button" className="outline" onClick={devUserLogin} disabled={busy}>
+          {en ? "Dev: sign in as user (testuser)" : "توسعه: ورود به‌عنوان کاربر (testuser)"}
+        </button>
+      )}
 
       <nav className="auth-links" aria-label={en ? "Account options" : "گزینه‌های حساب"}>
         {mode !== "login" && (

@@ -15,6 +15,34 @@ export function LoginPageClient() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isDev = process.env.NODE_ENV === "development";
+
+  async function devAdminLogin() {
+    setBusy(true);
+    setError(null);
+    try {
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+      const res = await fetch(`${base}/auth/login/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "admin", password: "Str0ng-Passw0rd!x" }),
+      });
+      if (!res.ok) throw new Error(isEnglish ? "Dev login failed." : "ورود توسعه ناموفق بود.");
+      const data = await res.json();
+      setTokens(data.access, data.refresh);
+      const access = await checkAdminAccess();
+      if (!access.allowed) {
+        clearTokens();
+        setError(isEnglish ? "Admin access not available." : "دسترسی مدیر موجود نیست.");
+        return;
+      }
+      router.push(isEnglish ? "/en/admin" : "/fa/admin");
+    } catch (err: any) {
+      setError(err.message || (isEnglish ? "Dev login failed." : "ورود توسعه ناموفق بود."));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,6 +127,17 @@ export function LoginPageClient() {
         >
           {busy ? (isEnglish ? "Signing in…" : "در حال ورود...") : (isEnglish ? "Sign in" : "ورود به سیستم")}
         </button>
+      {isDev && (
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnPrimary}`}
+          style={{ width: "100%", marginTop: "0.75rem" }}
+          onClick={devAdminLogin}
+          disabled={busy}
+        >
+          {isEnglish ? "Dev: sign in as admin" : "توسعه: ورود به‌عنوان مدیر"}
+        </button>
+      )}
       </form>
     </div>
   );
