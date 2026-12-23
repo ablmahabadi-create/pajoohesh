@@ -84,7 +84,7 @@ export function LoginPageClient() {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer" }}
-              aria-label={isEnglish ? (showPassword ? "Hide password" : "Show password") : (showPassword ? "پنهان کردن رمز" : "نمایشzono")}
+              aria-label={isEnglish ? (showPassword ? "Hide password" : "Show password") : (showPassword ? "پنهان کردنرمز" : "نمایشرمز")}
             >
               {showPassword ? "🙈" : "👁️"}
             </button>
