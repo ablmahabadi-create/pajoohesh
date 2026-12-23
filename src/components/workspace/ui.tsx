@@ -324,7 +324,7 @@ export function WsPagination({
   if (pages <= 1) return null;
   const fmt = (value: number) => value.toLocaleString(en ? "en" : "fa-IR");
   return (
-    <nav className="ws-pagination" aria-label={en ? "Pagination" : "صفحه‌بندی">
+    <nav className="ws-pagination" aria-label={en ? "Pagination" : "صفحه‌بندی"}>
       <button
         type="button"
         className="outline sm"
