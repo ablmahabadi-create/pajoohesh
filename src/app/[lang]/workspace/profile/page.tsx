@@ -1,8 +1,8 @@
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { ProfileClient } from "@/components/account/ProfileClient";
 import { PhoneVerificationClient } from "@/components/account/PhoneVerificationClient";
-import { tr } from "../../../catalog";
+import { makeT } from "@/lib/discovery";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -11,20 +11,20 @@ interface PageProps {
 export default async function ProfilePage({ params }: PageProps) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
 
   return (
     <PageShell lang={lang}>
       <PageHead
         en={en}
-        eyebrow={t("میز کار پژوهشی|Research Workspace")}
+        eyebrow={t("میزکار پژوهشی|Research workspace")}
         title={t("پروفایل پژوهشگر|Researcher profile")}
         desc={t("مشخصات علمی و ترجیحات پژوهشی خود را مدیریت کنید.|Manage your academic details and research preferences.")}
       />
-      <WorkspaceGate lang={lang} title={t("پروفایل|Profile")}>
+      <WorkspaceShell lang={lang} active="profile" gateTitle={t("پروفایل|Profile")}>
         <ProfileClient lang={lang} />
         <PhoneVerificationClient lang={lang} />
-      </WorkspaceGate>
+      </WorkspaceShell>
     </PageShell>
   );
 }
