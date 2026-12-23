@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Scale } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { CompareContent } from "@/components/workspace/CompareContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
   title: "مقایسه | Compare",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function ComparePage({ params }: PageProps<"/[lang]/workspace/compare">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +22,16 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/workspa
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("مقایسه|Compare")}
-        desc={t("مقایسه شرایط، مبالغ و مهلت چند فرصت کنار هم.|Compare requirements, amounts and deadlines side by side.")}
+        desc={t(
+          "مقایسه حداکثر سه فرصت با برجسته‌سازی تفاوت‌ها؛ مبالغ با ارز متفاوت جدا نمایش داده می‌شوند.",
+          "Compare up to three opportunities with highlighted differences; mixed-currency amounts stay separate.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("مقایسه|Compare")} />
+      <WorkspaceShell lang={lang} active="compare" gateTitle={t("مقایسه|Compare")}>
+        <CompareContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
