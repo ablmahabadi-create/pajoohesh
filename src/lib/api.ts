@@ -436,7 +436,76 @@ export type AuthTokens = {
   user?: AuthUser;
 };
 
-export type WorkspaceRecord = Record<string, unknown> & { id: number | string };
+// R07 workspace contracts live in workspace-types.ts and are re-exported here
+// so existing `import { ... } from "@/lib/api"` call sites keep compiling.
+export type {
+  SavedOpportunity,
+  SavedOpportunityInput,
+  SavedOpportunityPatch,
+  Folder,
+  FolderInput,
+  FolderItem,
+  PersonalNote,
+  PersonalNoteInput,
+  PlannerTask,
+  PlannerTaskInput,
+  CalendarEvent,
+  CalendarEventInput,
+  Reminder,
+  ReminderInput,
+  SavedSearch,
+  SavedSearchInput,
+  AlertRule,
+  AlertRuleInput,
+  Watchlist,
+  WatchlistInput,
+  Notification,
+  NotificationPatch,
+  SearchHistoryEntry,
+  Comparison,
+  ComparisonInput,
+  PersonalStatus,
+  TaskPriority,
+  TaskStatus,
+  Importance,
+  EventKind,
+  ReminderType,
+  WatchlistType,
+  AlertFrequency,
+  AlertChannel,
+  AlertEvent,
+  ReadAllResponse,
+  ClearHistoryResponse,
+} from "@/lib/workspace-types";
+import type {
+  SavedOpportunity,
+  SavedOpportunityInput,
+  SavedOpportunityPatch,
+  Folder,
+  FolderInput,
+  FolderItem,
+  PersonalNote,
+  PersonalNoteInput,
+  PlannerTask,
+  PlannerTaskInput,
+  CalendarEvent,
+  CalendarEventInput,
+  Reminder,
+  ReminderInput,
+  SavedSearch,
+  SavedSearchInput,
+  AlertRule,
+  AlertRuleInput,
+  Watchlist,
+  WatchlistInput,
+  Notification,
+  NotificationPatch,
+  SearchHistoryEntry,
+  Comparison,
+  ComparisonInput,
+  ReadAllResponse,
+  ClearHistoryResponse,
+} from "@/lib/workspace-types";
 
 type RequestOptions = {
   method?: string;
@@ -591,16 +660,20 @@ export type WorkspaceResource =
   | "history"
   | "calendar";
 
-function workspaceResource(name: WorkspaceResource) {
+/**
+ * R07: workspace resources are fully typed (see workspace-types.ts). Create
+ * payloads are the exact Input contracts; updates are partial. `void` create
+ * bodies are not allowed — every POST sends a typed payload.
+ */
+function workspaceResource<T, C, P = Partial<C>>(name: WorkspaceResource) {
   return {
     list: (params: QueryParams = {}) =>
-      apiRequest<Paginated<WorkspaceRecord>>(`/me/${name}/${buildQuery(params)}`),
-    get: (id: number | string) =>
-      apiRequest<WorkspaceRecord>(`/me/${name}/${id}/`),
-    create: (body: unknown) =>
-      apiRequest<WorkspaceRecord>(`/me/${name}/`, { method: "POST", body }),
-    update: (id: number | string, body: unknown, method: "PATCH" | "PUT" = "PATCH") =>
-      apiRequest<WorkspaceRecord>(`/me/${name}/${id}/`, { method, body }),
+      apiRequest<Paginated<T>>(`/me/${name}/${buildQuery(params)}`),
+    get: (id: number | string) => apiRequest<T>(`/me/${name}/${id}/`),
+    create: (body: C) =>
+      apiRequest<T>(`/me/${name}/`, { method: "POST", body }),
+    update: (id: number | string, body: P, method: "PATCH" | "PUT" = "PATCH") =>
+      apiRequest<T>(`/me/${name}/${id}/`, { method, body }),
     remove: (id: number | string) =>
       apiRequest<void>(`/me/${name}/${id}/`, { method: "DELETE" }),
   };
@@ -762,19 +835,48 @@ export const api = {
       }),
   },
   me: {
-    savedOpportunities: workspaceResource("saved-opportunities"),
-    folders: workspaceResource("folders"),
-    folderItems: workspaceResource("folder-items"),
-    notes: workspaceResource("notes"),
-    tasks: workspaceResource("tasks"),
-    reminders: workspaceResource("reminders"),
-    savedSearches: workspaceResource("saved-searches"),
-    alertRules: workspaceResource("alert-rules"),
-    watchlists: workspaceResource("watchlists"),
-    comparisons: workspaceResource("comparisons"),
-    notifications: workspaceResource("notifications"),
-    history: workspaceResource("history"),
-    calendar: workspaceResource("calendar"),
+    savedOpportunities: workspaceResource<
+      SavedOpportunity,
+      SavedOpportunityInput,
+      SavedOpportunityPatch
+    >("saved-opportunities"),
+    folders: workspaceResource<Folder, FolderInput>("folders"),
+    folderItems: workspaceResource<FolderItem, { folder: string; opportunity: string }>(
+      "folder-items",
+    ),
+    notes: workspaceResource<PersonalNote, PersonalNoteInput>("notes"),
+    tasks: workspaceResource<PlannerTask, PlannerTaskInput>("tasks"),
+    reminders: workspaceResource<Reminder, ReminderInput>("reminders"),
+    savedSearches: workspaceResource<SavedSearch, SavedSearchInput>("saved-searches"),
+    alertRules: workspaceResource<AlertRule, AlertRuleInput>("alert-rules"),
+    watchlists: workspaceResource<Watchlist, WatchlistInput>("watchlists"),
+    comparisons: workspaceResource<Comparison, ComparisonInput>("comparisons"),
+    notifications: workspaceResource<Notification, never, NotificationPatch>(
+      "notifications",
+    ),
+    history: workspaceResource<SearchHistoryEntry, never>("history"),
+    calendar: workspaceResource<CalendarEvent, CalendarEventInput>("calendar"),
+    /** POST /me/notifications/read-all/ — mark every notification read. */
+    notificationsReadAll: () =>
+      apiRequest<ReadAllResponse>("/me/notifications/read-all/", {
+        method: "POST",
+      }),
+    /** DELETE /me/history/clear/ — remove the whole search history. */
+    clearHistory: () =>
+      apiRequest<ClearHistoryResponse>("/me/history/clear/", { method: "DELETE" }),
+    /** GET /me/calendar/export/ — authenticated ICS download. */
+    calendarExport: async (): Promise<Blob> => {
+      const token = accessToken;
+      const response = await sendRequest("/me/calendar/export/", {}, token);
+      if (!response.ok) {
+        throw new ApiError(
+          "Calendar export failed.",
+          response.status,
+          "EXPORT_FAILED",
+        );
+      }
+      return response.blob();
+    },
     profile: () =>
       apiRequest<Record<string, unknown> & { id?: number }>("/me/profile/"),
     updateProfile: (body: Record<string, unknown>) =>
