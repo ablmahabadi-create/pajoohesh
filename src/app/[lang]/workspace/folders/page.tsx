@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Folder } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
-import { WorkspaceGate } from "@/components/workspace-gate";
-import { tr } from "../../../catalog";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { FoldersContent } from "@/components/workspace/FoldersContent";
+import { makeT } from "@/lib/discovery";
 
 export const metadata: Metadata = {
   title: "پوشه‌ها | Folders",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function FoldersPage({ params }: PageProps<"/[lang]/workspace/folders">) {
   const { lang } = await params;
   const en = lang === "en";
-  const t = tr(en);
+  const t = makeT(en);
   return (
     <PageShell
       lang={lang}
@@ -22,11 +22,15 @@ export default async function FoldersPage({ params }: PageProps<"/[lang]/workspa
     >
       <PageHead
         en={en}
-        eyebrow={t("حساب کاربری|Account")}
+        eyebrow={t("میزکار|Workspace")}
         title={t("پوشه‌ها|Folders")}
-        desc={t("دسته‌بندی شخصی فرصت‌های ذخیره‌شده.|Personal groupings of your saved opportunities.")}
+        desc={t(
+          "ساخت، نام‌گذاری و پاک‌سازی پوشه‌ها و انتقال فرصت‌های ذخیره‌شده میان آن‌ها.|Create, rename and clean up folders, and move saved opportunities between them.",
+        )}
       />
-      <WorkspaceGate lang={lang} title={t("پوشه‌ها|Folders")} />
+      <WorkspaceShell lang={lang} active="folders" gateTitle={t("پوشه‌ها|Folders")}>
+        <FoldersContent lang={lang} />
+      </WorkspaceShell>
     </PageShell>
   );
 }
