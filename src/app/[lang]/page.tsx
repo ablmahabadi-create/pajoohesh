@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Search, ClipboardCheck, BookMarked, ExternalLink } from "lucide-react";
 import { Atlas } from "../state";
 import { Header, Finder, Globe, Goals, Footer } from "../navigation";
 import { Previews } from "../previews";
-import { catalog, tr, unique } from "../catalog";
+import { tr } from "../catalog";
 const name = "پژوه‌نما | جست‌وجوی فرصت‌های پژوهشی";
 const desc =
   "فرصت‌های پژوهشی ایران و جهان را کشف کنید، شرایط را مقایسه کنید و مهلت‌ها را از دست ندهید.|Explore research opportunities in Iran and around the world, compare requirements and never miss a deadline.";
@@ -39,9 +38,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
     en = lang === "en",
     t = tr(en),
     now = new Date(),
-    today = now.toLocaleDateString("sv-SE", { timeZone: "Asia/Tehran" }),
-    items = catalog(today),
-    active = items.filter((i) => i.left >= 0);
+    today = now.toLocaleDateString("sv-SE", { timeZone: "Asia/Tehran" });
   return (
     <Atlas en={en} today={today}>
       <script

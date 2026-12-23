@@ -126,3 +126,54 @@ Cloud browser (Chromium) against `next start` on port 3000; 29 screenshots kept
 - Homepage still uses mock `catalog(today)` (R03).
 - 375px homepage globe overlaps the "search published listings" link (pre-existing layout; R03).
 - `npm run test:browser` still needs a Chrome binary (`CHROME_PATH`).
+
+
+---
+
+# R03 — Homepage Refinement & Premium Navigation (frontend only)
+
+Date: 2026-12-23
+
+## Automated checks after R03
+
+| Check | Command | Result |
+|---|---|---|
+| Frontend TypeScript | `npm run typecheck` | PASS (exit 0) |
+| Frontend ESLint | `npx eslint .` | PASS (exit 0) |
+| Frontend production build | `npm run build` | PASS (exit 0, Next.js 16.4.6) |
+| Header/footer/goal links | curl on every `menu.ts` href + goal hrefs with `/fa` prefix | PASS — 30 URLs, all HTTP 200 |
+| Browser E2E (`npm run test:browser`) | — | BLOCKED — no Chrome binary in VM; QA done with the cloud browser |
+
+Backend was not running (`http://localhost:8000` unreachable), so the homepage showed the honest “could not connect” state; the “records” and “zero records” branches were not exercised with a live API in this phase (R04 with live backend).
+
+## Visual QA (`qa/r03/`)
+
+| Scenario | Result |
+|---|---|
+| Homepage before vs after, 1440 fa/en | PASS — header/logo/hero/globe/background/wave/fonts/search/goal cards unchanged; only nav items, real states and footer groups changed |
+| Homepage 375 / 768 / 1024 / 1440 / 1920 fa, 375/1440 en | PASS — no horizontal overflow (`scrollWidth <= clientWidth` at every width) |
+| Mobile 375 hero | PASS — old overlapping “sample search” note removed; hero and bottom bar render correctly |
+| Desktop dropdown (`.drop`) | PASS — opens under the trigger, 7 opportunity links / 7 workspace links, closes on outside click |
+| Mobile drawer + accordion | PASS — start-side drawer in RTL, accordion expands 7 links, no leftover underlines, backdrop visible |
+| Globe dialog from hero | PASS — opens modal, real region list + `/[lang]/atlas-count` lookup, links `/opportunities?country=IR` and `/atlas/countries`, Escape closes |
+
+## Interaction checks (cloud browser)
+
+| Test | Result |
+|---|---|
+| Dropdown keyboard | PASS — ArrowDown on trigger opens and focuses first link; ArrowDown moves to next link; Escape closes and returns focus to the trigger button |
+| Drawer focus | PASS — focus moves to “بستن منو”; 10 consecutive Tab presses stay inside the drawer |
+| Drawer close | PASS — Escape closes, `body` overflow returns to visible, focus returns to `.hamburger` |
+| Scroll lock | PASS — `body` overflow `hidden` while the drawer is open |
+| Search | PASS — typing «گرنت» + Enter navigates to `/fa/opportunities?q=گرنت` |
+| Goal cards | PASS — links resolve to real filtered routes, e.g. `/en/opportunities?type=grants`; click navigates |
+| Language switch | PASS — `/fa/opportunities?q=…` → `/en/opportunities?q=…` (path + query kept) |
+| Opportunties page header | PASS — active section highlighted, header height 78px, layout intact |
+| Login page | Info — login uses `SiteShell` (separate header), unchanged in R03 |
+
+## R03 gaps / deferred
+
+- Conferences: backend module missing → honest “not active yet” state on homepage and list; R08.
+- Public pages/forms (`/submit`, `/about`, `/help`, `/faq`, `/privacy`, `/terms`, `/accessibility`): not built yet (R09); not linked from header/footer.
+- Globe palette/lighting and WebGL fallback verification: R05 (globe files untouched in R03).
+- `SiteShell` (login, needs list, opportunity detail) still has its own 4-link header; unifying it is part of the workspace/auth phases.

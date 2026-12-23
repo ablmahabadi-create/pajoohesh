@@ -1,28 +1,29 @@
 # PajouhNama — Project Status
 
 - **Current Cycle**: Development Cycle 2
-- **Current Phase**: R02 — Modern Research Platform Design System (frontend only) — DONE
-- **Current Task**: R02-T03 — Visual / accessibility verification
-- **Last Verified Phase**: R02 (typecheck, eslint, build, CSS served check, cloud-browser visual QA + contrast/focus/reduced-motion)
+- **Current Phase**: R03 — Homepage Refinement & Premium Navigation (frontend only) — DONE
+- **Current Task**: R03-T03 — Preserve approved homepage design and verify visually
+- **Last Verified Phase**: R03 (typecheck, eslint, build, link HTTP checks, cloud-browser interaction + screenshot QA)
 - **Completed Tasks**:
   - R01-T01..T07 (see git history; PR #1 still open to `main`)
-  - R02-T01 CSS/token audit: found `daybreak.css` + `mechanical.css` overriding the approved palette and dead `fig.css`; removed the 3 files and their imports, ported `.atlas-source` to `spatial.css`
-  - R02-T02 Design system: `ui-ux-pro-max` run; full semantic tokens (colors, typography, spacing, radius, elevation, border, focus, motion, z-index, container, breakpoints, data-viz) in light/dark; shared primitives `.panel`, `.detail-layout`, `.kv`, `.check-row`, badge tones; `StateNotice` component; docs rewritten
-  - R02-T03 QA: 29 before/after screenshots in `qa/r02/` at 375/768/1024/1440/1920, fa/en, light/dark; no horizontal overflow; contrast measured; keyboard focus and reduced motion verified
+  - R02-T01..T03 (design tokens, CSS consolidation, 29 before/after screenshots)
+  - R03-T01 Homepage data: mock `catalog(today)` removed from the homepage; featured opportunities come from `GET /opportunities/?page_size=3` via `server-api.ts` with four honest states (records / no records / service unreachable / service error); conferences show the not-implemented state (R08); search submits to real `/opportunities` filters; goals link to real filtered routes; globe selection shows a live `/[lang]/atlas-count` count and real links; deleted mock `panel.tsx`, `discovery.tsx`, `calendar.tsx`, `Universe.tsx`, `research-routes.ts`; `catalog.ts` reduced to labels + globe constants; `/demo` and legacy `[kind]/[id]` redirect
+  - R03-T02 Navigation: six-item menu from `src/app/menu.ts` (خانه، فرصت‌های پژوهشی، نیازهای پژوهشی، همایش‌ها، کاوش علمی، میزکار من) with subtle desktop dropdowns (Arrow keys, Escape, outside click), start-side mobile drawer with accordion, focus trap, Escape + focus restore, scroll lock; bottom bar is real links; footer has 4 real link groups; language switch keeps path + query; all 30 header/footer/goal URLs return HTTP 200; `docs/ROUTES.md` rewritten
+  - R03-T03 QA: `qa/r03/` before/after screenshots (1440/1024/768/375, fa/en, dropdown, drawer, accordion, globe dialog); no horizontal overflow 375–1920; approved Hero/globe/background/wave/font/header colours/goal cards unchanged
 - **Partially Implemented**:
-  - `npm run test:browser` (Playwright script) still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset. Visual QA was done with the cloud browser instead.
+  - Homepage API states with live records not exercised in this phase (backend not running); only the unreachable state seen in the browser. Verified in R04 with a live backend.
+  - `npm run test:browser` still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset. Visual QA was done with the cloud browser.
 - **Blockers**:
   - Browser E2E script needs a Chrome binary and a running backend/API.
-  - Backend not running in R02 (R06 scope): `config/urls.py` imports `.quick_login` while file is `quick_login_views.py`.
+  - Backend not running in R03 (R06 scope): `config/urls.py` imports `.quick_login` while file is `quick_login_views.py`.
 - **Known Issues**:
-  - Homepage still uses mock `catalog(today)` and 3D globe palette comes from `globe.ts`/`instrument.ts` (R03/R05).
-  - On 375px the homepage globe overlaps the "search published listings" link (pre-existing homepage layout, R03).
+  - Globe palette/lighting and WebGL fallback verification remain from `globe.ts`/`instrument.ts` (R05); globe files were not changed in R03.
+  - `SiteShell` (login, needs list, opportunity detail) keeps its own 4-link header, separate from the main Header (workspace/auth phases).
   - Workspace pages are static shells gated by `WorkspaceGate` (R07).
-  - Conferences backend module missing (R08).
-  - Missing links/routes: `/submit`, `/about`, `/help`, `/faq`, `/privacy`, `/terms` (R09).
+  - Conferences backend module missing (R08); homepage/list show the not-implemented state.
+  - Public pages and submission forms are not built and not linked: `/submit`, `/about`, `/help`, `/faq`, `/privacy`, `/terms`, `/accessibility` (R09).
   - Admin console still has emoji icon (password eye) and hardcoded colors (R10).
-  - Unreachable TS files `src/app/Universe.tsx`, `discovery.tsx`, `calendar.tsx` remain (dead-code cleanup with their phase).
-- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 40 pages, 2026-12-23)
-- **Last Verified Tests**: `npm run typecheck` exit 0 · `npx eslint .` exit 0 · `npm run build` exit 0 · hashed CSS 200 with `--teal-strong:#007065` · cloud-browser QA pass (no overflow, focus ring 3px, reduced motion off)
-- **Last Verified Commit**: see `git log -1` (R02 commit)
-- **Next Action**: R03 — Homepage & Navigation (wait for explicit instruction; do not start automatically)
+- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-23)
+- **Last Verified Tests**: `npm run typecheck` exit 0 · `npx eslint .` exit 0 · `npm run build` exit 0 · 30 internal URLs HTTP 200 · cloud-browser QA pass (dropdown keyboard, drawer focus trap/Escape/scroll lock, search, goal links, language switch, globe dialog, no overflow 375–1920)
+- **Last Verified Commit**: see `git log -1` (R03 commit)
+- **Next Action**: R04 — Opportunities & Search (wait for explicit instruction; do not start automatically)

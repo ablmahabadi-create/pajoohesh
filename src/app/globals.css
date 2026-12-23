@@ -594,6 +594,7 @@ em {
   gap: 20px;
 }
 .filters button,
+.filters a,
 .scope {
   color: #ecf4fc;
   gap: 8px;
@@ -601,7 +602,8 @@ em {
   min-height: 38px;
   white-space: nowrap;
 }
-.filters button {
+.filters button,
+.filters a {
   color: var(--mint);
 }
 .scope {
@@ -630,6 +632,7 @@ option {
   color: var(--ink);
 }
 .filters button:hover,
+.filters a:hover,
 .scope:hover {
   color: white;
   text-decoration: underline;
@@ -1363,7 +1366,8 @@ dialog:has(.explorer) {
     gap: 10px;
   }
   .scope,
-  .filters button {
+  .filters button,
+  .filters a {
     gap: 4px;
   }
   .filters {
@@ -1662,14 +1666,16 @@ dialog:has(.explorer) {
     border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom);
   }
-  .bottom button {
+  .bottom button,
+  .bottom a {
     height: 65px;
     flex-direction: column;
     gap: 4px;
     font-size: 11px;
     min-width: 48px;
   }
-  .bottom button:first-child {
+  .bottom button:first-child,
+  .bottom a[aria-current="page"] {
     color: var(--teal);
   }
   .compare {
@@ -1739,7 +1745,8 @@ dialog:has(.explorer) {
     font-size: 11px;
     gap: 0 6px;
   }
-  .filters button {
+  .filters button,
+  .filters a {
     font-size: 11px;
   }
   .line h2 {

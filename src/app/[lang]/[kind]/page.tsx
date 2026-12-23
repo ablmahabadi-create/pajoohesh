@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import { Search, ClipboardCheck, BookMarked, ExternalLink } from "lucide-react";
 import { Atlas } from "../../state";
 import { Header, Finder, Footer } from "../../navigation";
-import { Showcase, Calls } from "../../discovery";
 import { flags, goals, tr } from "../../catalog";
 import { legacyRedirects } from "../../routes";
 
@@ -36,8 +36,6 @@ export default async function Section({ params, searchParams }: PageProps<"/[lan
           <div className="hero"><div className="wrap pitch"><Finder /></div></div>
         )}
         <div className="wrap">
-          {kind === "search" && <Showcase />}
-          {kind === "search" && <Calls />}
           {kind === "guide" && (<>
           <section id="guide">
             <h2>{t("پژوه‌نما چگونه کار می‌کند؟|How does PajouhNama work?")}</h2>
@@ -67,9 +65,17 @@ export default async function Section({ params, searchParams }: PageProps<"/[lan
             </h2>
             <p>
               {t(
-                "این نسخه یک کاتالوگ آزمایشی است. فرصت‌ها، مبالغ و مهلت‌ها برای تمرین جست‌وجو نوشته شده‌اند. سازمان‌ها شریک رسمی نیستند. هیچ فراخوانی از منبع زنده دریافت یا تأیید نشده و تاریخ بررسی رسمی در دسترس نیست. پوشش کامل نیست؛ ملاک نهایی تصمیم‌گیری، متن فراخوان در مرجع رسمی است.|This limited demo uses illustrative records, amounts and deadlines. Organizations are not partners. No calls have been collected or verified against live sources, and no official review date is available. Always rely on the original official call.",
+                "فرصت‌ها، نیازها و اطلاعات اطلس از API پژوه‌نما دریافت می‌شوند. ملاک نهایی تصمیم‌گیری، متن فراخوان در مرجع رسمی است.|Opportunities, needs and atlas records come from the PajouhNama API. Always rely on the original official call for the final decision.",
               )}
             </p>
+            <div className="actions">
+              <Link className="outline" href={`/${lang}/opportunities`}>
+                {t("فرصت‌های پژوهشی|Research opportunities")}
+              </Link>
+              <Link className="outline" href={`/${lang}/needs`}>
+                {t("نیازهای پژوهشی|Research needs")}
+              </Link>
+            </div>
           </section>
           </>)}
         </div>

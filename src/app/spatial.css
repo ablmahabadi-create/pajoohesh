@@ -144,8 +144,6 @@ input[type="checkbox"], input[type="radio"] { width:18px; height:18px; min-heigh
 .kv small { color:var(--color-muted-foreground); font-size:var(--text-sm); }
 .kv b { color:var(--color-heading); font-size:15px; }
 .panel .primary, .panel .outline { width:100%; }
-.atlas-source { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; color:var(--text); font-size:13px; margin-top:14px; }
-.atlas-source a { color:var(--teal); text-decoration:underline; text-underline-offset:4px; font-weight:650; }
 .badge--success { color:var(--color-success); background:color-mix(in srgb,var(--color-success) 12%,var(--surface)); }
 .badge--warning { color:var(--color-warning); background:color-mix(in srgb,var(--color-warning) 14%,var(--surface)); }
 .badge--danger { color:var(--color-error); background:color-mix(in srgb,var(--color-error) 12%,var(--surface)); }
@@ -156,7 +154,6 @@ input[type="checkbox"], input[type="radio"] { width:18px; height:18px; min-heigh
 @media(max-width:760px) {
   .detail-layout { grid-template-columns:minmax(0,1fr); }
   .detail-layout > aside .panel { position:static; }
-  .atlas-source { justify-content:center; }
 }
 @media(max-width:1080px) {
   .site-head .site-nav { display:none; }
@@ -187,3 +184,60 @@ input[type="checkbox"], input[type="radio"] { width:18px; height:18px; min-heigh
   .goal:hover,.directory a:hover,.card:hover { transform:none; }
   .goal,.directory a,.card,.searchbox { transition:none; }
 }
+
+/* R03 — navigation: fit the six main items, dropdown state, mobile drawer. */
+@media (min-width:1181px) {
+  html[lang] header .head { gap: clamp(14px, 1.8vw, 30px); }
+  header nav { gap: clamp(10px, 1.15vw, 20px); font-size: 14px; }
+  html[lang="en"] header nav { font-size: 13px; }
+}
+header nav [aria-current="page"],
+header nav button[data-active="true"] { color: var(--teal); }
+header nav button[aria-expanded="true"] { color: var(--teal); }
+header nav .drop a { justify-content: flex-start; }
+header nav .drop a[aria-current="page"] { color: var(--teal); background: var(--tint); }
+@media (min-width:1001px) and (max-width:1180px) {
+  header nav { display: none; }
+  header .hamburger { display: flex; width: 42px; }
+  header .head { height: 70px; gap: 12px; }
+}
+.goal { align-items: center; text-align: center; }
+body.drawer-open { overflow: hidden; }
+.drawer-backdrop { position: fixed; inset: 0; z-index: 40; background: #03172880; backdrop-filter: blur(4px); }
+.mobile-drawer {
+  position: absolute; inset-block: 0; inset-inline-start: 0; width: min(88vw, 360px);
+  display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 28px;
+  background: var(--surface); color: var(--ink); box-shadow: var(--lift);
+  border-inline-end: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain;
+  animation: appear 0.2s ease;
+}
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.drawer-head .logo { font-size: 22px; }
+.drawer-nav { display: flex; flex-direction: column; align-items: stretch; gap: 2px; height: auto; font-size: 15px; }
+.drawer-link, .drawer-toggle {
+  width: 100%; min-height: 46px; padding: 8px 10px; border-radius: 12px;
+  justify-content: space-between; color: var(--ink); text-align: start; font-weight: 600;
+}
+.drawer-link { justify-content: flex-start; }
+.drawer-link:hover, .drawer-toggle:hover, .drawer-sub a:hover { background: var(--tint); color: var(--teal); }
+.drawer-toggle span { display: inline-flex; align-items: center; gap: 8px; }
+.drawer-toggle > svg:last-child { transition: transform 0.2s; }
+.drawer-toggle[aria-expanded="true"] { color: var(--teal); }
+.drawer-toggle[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+.drawer-link[aria-current="page"], .drawer-toggle[data-active="true"], .drawer-sub a[aria-current="page"] { color: var(--teal); }
+.drawer-sub {
+  display: flex; flex-direction: column; gap: 2px; padding: 4px 0 6px;
+  padding-inline-start: 14px; border-inline-start: 2px solid var(--line); margin-inline-start: 10px;
+}
+.drawer-sub a {
+  display: flex; align-items: center; min-height: 42px; padding: 6px 10px;
+  border-radius: 10px; color: var(--text); font-weight: 550;
+}
+.drawer-tools { margin-top: auto; display: flex; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer, .drawer-toggle > svg:last-child { animation: none; transition: none; }
+}
+/* Only the current top-level item keeps the teal underline (old single-link nav look). */
+header nav > a:after { display: none; }
+header nav > a[aria-current="page"]:after { display: block; }
+.drawer-nav > a:after { display: none; }

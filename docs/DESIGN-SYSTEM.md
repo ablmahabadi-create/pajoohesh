@@ -169,3 +169,31 @@ reset and native dialog cursor (`grabbing`). `admin.module.css` keeps its module
 - Admin console uses a few emoji icons (eye toggle) and hardcoded colors; redesign is R10.
 - Unreachable files `src/app/Universe.tsx`, `discovery.tsx`, `calendar.tsx` remain; `fig.css` was deleted with them in mind (no importer).
 - No data tables or multi-step forms exist yet, so table/date-picker/switches are deferred (see §5).
+
+## 9. R03 — Homepage content and navigation (frontend only)
+
+Skill used: `ui-ux-pro-max` (`/tmp/uiux/.claude/skills/ui-ux-pro-max`) queried for navigation/IA/UX:
+
+- `--domain ux "homepage information architecture navigation dropdown mega menu mobile drawer footer research platform"`
+  → touch targets (WCAG 24px minimum, 44px used), back-button history must work, never color-only status.
+- `--domain ux "navigation bar dropdown keyboard focus escape mobile drawer accordion"`
+  → complete keyboard navigation, visible focus inside modal controls, logical tab order.
+- `--domain style "research discovery platform navigation header footer"` → platform navigation styles were
+  native/glass inspired; rejected as a redesign of the approved header.
+
+Accepted decisions:
+
+| Topic | Decision |
+|---|---|
+| Homepage structure | Unchanged approved look: Header, Hero + globe, Goals, max 3 featured opportunities, max 3 upcoming conferences, Footer. No extra value-prop section was needed. |
+| Header navigation | Six top-level items from `src/app/menu.ts`: خانه، فرصت‌های پژوهشی، نیازهای پژوهشی، همایش‌ها، کاوش علمی، میزکار من. Four subtle single-column dropdowns (`.drop`, 235px) with 5–7 short links. Same glass header, logo, buttons and colours. |
+| Desktop spacing | Nav gap tightened (`clamp(10px,1.15vw,20px)`, 14px text, 13px for English) and the hamburger takes over below 1181px so the six items never collide. Only the active top-level link keeps the teal underline. |
+| Mobile | Existing hamburger opens a start-side drawer (`.drawer-backdrop` + `.mobile-drawer`, 360px max) with accordion groups, logo + close button, language/theme tools. Focus moves to the close button, Tab is trapped, Escape closes and returns focus to the hamburger, `body.drawer-open` blocks page scroll. `prefers-reduced-motion` removes the animation. |
+| Bottom bar | Kept the 5-icon mobile bar; buttons became real links (Home, Opportunities, Saved, Planner, Account). Active item uses `aria-current="page"`. |
+| Real data | Homepage no longer imports the mock catalog. Search submits to `/[lang]/opportunities` with real `q`, `type`, `collection_type` filters; goals link to real filtered routes; globe selection shows a live count from `/[lang]/atlas-count` and links to `/opportunities?country=XX` and `/atlas/countries`. |
+| Honest states | Featured opportunities: “service unreachable” (status 0), “service error” (status ≥ 400 with code), success with zero records, and records. Conferences: explicit “module not active yet” (R08). |
+| Footer | Four real link groups (Explore, Atlas, Workspace, Account & search); mock/demo wording removed; “Back to top” targets `#main` which exists on every shell. |
+| Dead code | Removed `panel.tsx`, `discovery.tsx`, `calendar.tsx`, `Universe.tsx`, `research-routes.ts`; `catalog.ts` keeps only label helpers and globe constants; `[lang]/demo` and legacy `[kind]/[id]` routes redirect to real pages. |
+| Smaller shell | `StateNotice`/`.notice` remain the error pattern; homepage states use muted status paragraphs so the approved homepage look stays intact. |
+
+Screenshot comparison: `qa/r03/before-*` vs `qa/r03/after-*` (1440, 375, fa/en, desktop dropdown, mobile drawer and accordion, globe dialog).

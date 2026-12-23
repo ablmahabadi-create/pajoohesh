@@ -171,12 +171,15 @@ Status: `[ ]` TODO · `[~]` IN PROGRESS · `[x]` VERIFIED · `[!]` BLOCKED. Ever
 
 ## R03 — Homepage & Navigation
 
-- [ ] R03-T01 Replace homepage mock `catalog(today)` with real API data
-  - AC: homepage reads API; no mock in production path. Evidence: —
-- [ ] R03-T02 Fix navigation links to valid routes; RTL/LTR and mobile menu
-  - AC: every header/footer link resolves to an existing route. Evidence: —
-- [ ] R03-T03 Preserve approved homepage design and verify visually
-  - AC: before/after comparison shows no unapproved visual change. Evidence: —
+- [x] R03-T01 Replace homepage mock `catalog(today)` with real API data
+  - AC: homepage reads API; no mock in production path.
+  - Evidence: `page.tsx` no longer imports `catalog`; `Previews` reads `GET /opportunities/?page_size=3` through `server-api.ts` and renders four honest states (records / zero records / service unreachable status 0 / service error with code); conferences show the not-implemented state (R08); mock `panel.tsx`, `discovery.tsx`, `calendar.tsx`, `Universe.tsx`, `research-routes.ts` deleted; `catalog.ts` keeps only labels + globe constants; `[lang]/demo` and legacy `[kind]/[id]` redirect to real pages; search and globe use real routes + `/[lang]/atlas-count`.
+- [x] R03-T02 Fix navigation links to valid routes; RTL/LTR and mobile menu
+  - AC: every header/footer link resolves to an existing route; dropdowns/drawer accessible; language switch keeps path.
+  - Evidence: `src/app/menu.ts` (`NAV`, `FOOTER_GROUPS`, `BOTTOM_LINKS`) rewritten from the six-item structure; desktop dropdowns with Arrow keys/Escape/outside click; mobile drawer with accordion, focus trap, Escape + focus restore, `body.drawer-open` scroll lock; bottom bar now real links; language switch tested `/fa/opportunities?q=…` → `/en/opportunities?q=…`; all 30 header/footer/goal URLs return HTTP 200 (curl); `docs/ROUTES.md` updated.
+- [x] R03-T03 Preserve approved homepage design and verify visually
+  - AC: before/after comparison shows no unapproved visual change.
+  - Evidence: `qa/r03/` before/after screenshots (1440/1024/768/375, fa/en, desktop dropdown, mobile drawer + accordion, globe dialog); header/Hero/globe/background/wave/font/search/goal cards unchanged; no horizontal overflow at 375/768/1024/1440/1920; typecheck exit 0, eslint exit 0, build exit 0 (Next.js 16.4.6).
 
 ## R04 — Opportunities & Search
 

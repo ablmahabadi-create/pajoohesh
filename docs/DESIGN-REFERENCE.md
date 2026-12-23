@@ -38,3 +38,12 @@ Quick reference for building new screens. Full token tables and decisions: `docs
 - Focus: never remove `:focus-visible`; ring colour is `var(--color-focus)`.
 - Motion: 180–220ms ease; honor `prefers-reduced-motion`; no animated layout shifts.
 - One theme source: do **not** add new override stylesheets in `layout.tsx`.
+
+## Navigation (R03)
+
+- Single nav source: `src/app/menu.ts` (`NAV`, `FOOTER_GROUPS`, `BOTTOM_LINKS`). Add a link only when its route exists.
+- Desktop dropdown: `<button aria-expanded aria-haspopup="true" aria-controls>` + `.drop[role="menu"]` of `<Link role="menuitem">`. ArrowDown/ArrowUp/Home/End move inside the menu; Escape closes and returns focus to the trigger; outside click closes.
+- Top-level state: `aria-current="page"` on direct links, `data-active="true"` on dropdown triggers. The teal underline is reserved for the current direct link.
+- Mobile drawer: `.drawer-backdrop` > `.mobile-drawer[role="dialog"][aria-modal="true"]` with accordion buttons (`.drawer-toggle`, `.drawer-sub`) and `body.drawer-open` scroll lock. Focus moves in, Tab is trapped, Escape closes, focus returns to the hamburger.
+- Language switch: `Preferences` keeps path, query and hash; never build a language link from a hardcoded page.
+- Homepage major sections use `id="home"`, `id="goals"`, `id="featured"`, `id="conferences"`; the skip link is `#main` everywhere.
