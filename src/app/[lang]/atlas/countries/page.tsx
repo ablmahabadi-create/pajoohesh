@@ -75,7 +75,7 @@ export default async function CountriesPage({ params }: PageProps<"/[lang]/atlas
             {countries.map((country) => (
               <li key={country.id}>
                 <Link
-                  href={`/${lang}/opportunities?country=${encodeURIComponent(country.iso_code)}`}
+                  href={`/${lang}/atlas/countries/${country.id}`}
                   className="country-row"
                 >
                   <span className="badge info">{country.iso_code}</span>
@@ -85,6 +85,12 @@ export default async function CountriesPage({ params }: PageProps<"/[lang]/atlas
                       <MapPin size={13} /> {country.continent}
                     </small>
                   ) : null}
+                </Link>
+                <Link
+                  className="outline sm"
+                  href={`/${lang}/opportunities?country=${encodeURIComponent(country.iso_code)}`}
+                >
+                  {t("فرصت‌ها|Opportunities")}
                 </Link>
               </li>
             ))}

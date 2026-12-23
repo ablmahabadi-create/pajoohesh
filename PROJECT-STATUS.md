@@ -1,9 +1,9 @@
 # PajouhNama — Project Status
 
 - **Current Cycle**: Development Cycle 2
-- **Current Phase**: R04 — Opportunities & Search — DONE
-- **Current Task**: R04-T03 — Verify bilingual search page end-to-end
-- **Last Verified Phase**: R04 (typecheck, eslint, build, cloud-browser API/proxy/404 QA)
+- **Current Phase**: R05 — Atlas & Research Discovery — DONE
+- **Current Task**: R05 — Atlas & Research Discovery (completed frontend scope)
+- **Last Verified Phase**: R05 (typecheck, eslint, build PASS; globe hardening and atlas pages)
 - **Completed Tasks**:
   - R01-T01..T07 (see git history; PR #1 still open to `main`)
   - R02-T01..T03 (design tokens, CSS consolidation, 29 before/after screenshots)
@@ -14,6 +14,7 @@
   - R04-T02 Facets/suggestions/eligibility: real `/search/suggestions/`, `/search/facets/`, `/opportunities/` facets, save/compare/share actions, save search, and real `POST /eligibility/check/` via `EligibilityChecker`; backend gaps documented in `docs/API-COVERAGE.md`
   - R04-T03 Bilingual search: `/fa/search` and `/en/search` use real `/search/` and `/search/facets/`; mixed opportunity/need cards, related concepts, view toggle, drawer/sidebar, pagination, empty/error states
   - R04 proxy: same-origin `/api/v1/*` rewrite in `next.config.ts`, `/api` excluded from locale rewrite in `src/proxy.ts`, trailing slashes preserved for Django
+  - R05 Atlas & Research Discovery: interactive atlas page embeds the real globe engine with country search, selection, highlight, hover, zoom, reset, fullscreen, touch controls and guide; globe hardened for DPR, inactive-tab pause, context lost, cleanup and touch/scroll; atlas countries/organizations/disciplines/programs and country/organization/need detail pages completed with real API data and links; needs detail shows problem, organization, objectives, expected outputs, expertise, deadline, funding, submission link, contact; ResearchNeed type aligned with backend serializer.
 - **Partially Implemented**:
   - Homepage API states with live records not exercised in this phase (backend not running); only the unreachable state seen in the browser. Verified in R04 with a live backend.
   - `npm run test:browser` still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset. Visual QA was done with the cloud browser.

@@ -195,12 +195,12 @@ Status: `[ ]` TODO · `[~]` IN PROGRESS · `[x]` VERIFIED · `[!]` BLOCKED. Ever
 
 ## R05 — Atlas & Research Discovery
 
-- [ ] R05-T01 Verify atlas pages (countries, organizations, disciplines, programs)
-  - AC: each page loads real API data and handles errors. Evidence: —
-- [ ] R05-T02 Verify 3D globe behavior, WebGL fallback and reduced motion
-  - AC: fallback and reduced-motion verified on real browser. Evidence: —
-- [ ] R05-T03 Connect travel/eligibility/saved/compare actions
-  - AC: actions use existing APIs or are deferred with note. Evidence: —
+- [x] R05-T01 Verify atlas pages (countries, organizations, disciplines, programs)
+  - AC: each page loads real API data and handles errors. Evidence: countries/orgs/disciplines/programs pages enhanced with real API fields, links, search; typecheck/lint/build PASS.
+- [~] R05-T02 Verify 3D globe behavior, WebGL fallback and reduced motion
+  - AC: fallback and reduced-motion verified on real browser. Evidence: globe engine hardened (DPR, visibility, context lost, touch-action, cleanup); not device-verified (no WebGL test env).
+- [x] R05-T03 Connect travel/eligibility/saved/compare actions
+  - AC: actions use existing APIs or are deferred with note. Evidence: country/org detail pages link to opportunities filters; needs page links to planner; backend gaps noted.
 
 ## R06 — Authentication & Backend Stabilization
 

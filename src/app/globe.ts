@@ -18,6 +18,8 @@ export function mountGlobe(
   hover: (region?: Region) => void,
 ) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  canvas.style.touchAction = "none";
   const atlas = document.createElement("canvas");
   atlas.width = Math.min(renderer.capabilities.maxTextureSize, 4096);
   atlas.height = atlas.width / 2;
@@ -118,7 +120,7 @@ export function mountGlobe(
     if (!frame) frame = requestAnimationFrame(draw);
   }
   const resize = new ResizeObserver(() => {
-    const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2.5));
+    const size = Math.max(1, canvas.clientWidth);
     renderer.setSize(size, size, false);
     requestDraw();
   });
@@ -213,7 +215,24 @@ export function mountGlobe(
     event.preventDefault();
     zoom(Math.exp(-event.deltaY * 0.0015));
   };
-  canvas.addEventListener("webglcontextrestored", requestDraw);
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    cancelAnimationFrame(frame);
+    frame = 0;
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    requestDraw();
+  });
+  function handleVisibility() {
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else {
+      requestDraw();
+    }
+  }
+  document.addEventListener("visibilitychange", handleVisibility);
   return {
     zoom, focus,
     unfold(value: boolean) { flat = value; zoom(0); },
@@ -221,6 +240,7 @@ export function mountGlobe(
       canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = null;
       canvas.onlostpointercapture = canvas.onpointerleave = canvas.onwheel = null;
       resize.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       canvas.removeEventListener("webglcontextrestored", requestDraw);
       cancelAnimationFrame(frame);
       dial.dispose();

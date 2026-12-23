@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Expand, Minus, Plus, RotateCcw } from "lucide-react";
@@ -13,10 +15,19 @@ export default function World({ hero = false }: { hero?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<ReturnType<typeof mountGlobe> | null>(null);
   const [regions, setRegions] = useState<Region[]>([]);
+  const [query, setQuery] = useState("");
+  const container = useRef<HTMLDivElement>(null);
   const iso = globeRegion || "ir";
   const [preview, hover] = useState<Region>();
   const [status, setStatus] = useState("loading");
   const selected = regions.find((region) => region.code === iso || region.iso === iso);
+  const visibleRegions = query.trim()
+    ? regions.filter((region) =>
+        t(region.name).toLowerCase().includes(query.trim().toLowerCase()) ||
+        region.code.toLowerCase().includes(query.trim().toLowerCase()) ||
+        region.iso.toLowerCase().includes(query.trim().toLowerCase()),
+      )
+    : regions;
   const lang = en ? "en" : "fa";
   const num = (n: number) => n.toLocaleString(en ? "en" : "fa-IR");
 
@@ -96,8 +107,18 @@ export default function World({ hero = false }: { hero?: boolean }) {
     </div>
   );
 
+  function toggleFullscreen() {
+    const element = container.current;
+    if (!element) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      element.requestFullscreen?.();
+    }
+  }
+
   return (
-    <div className="explorer">
+    <div className="explorer" ref={container}>
       <div className="world">
         <canvas ref={canvas} hidden={!live} aria-label={t("کرهٔ تعاملی زمین|Interactive globe")} />
         {!live && <Image src="/atlas-globe.webp" width={420} height={420} alt="" unoptimized />}
@@ -109,6 +130,7 @@ export default function World({ hero = false }: { hero?: boolean }) {
             view.current?.zoom(0);
             if (selected) view.current?.focus(selected);
           }}><RotateCcw /></button>
+          <button type="button" aria-label={t("تمام‌صفحه|Fullscreen")} onClick={toggleFullscreen}><Expand /></button>
         </div>}
       </div>
       <div className="stack destinations">
@@ -120,9 +142,17 @@ export default function World({ hero = false }: { hero?: boolean }) {
         <small>{t(flat ? "روی کشور مورد نظر بزنید.|Tap a country." : live ? "کره را بچرخانید و روی کشور بزنید.|Drag to rotate. Tap a country to select it." :
           status === "loading" ? "در حال آماده‌سازی نقشه…|Loading map…" :
           "نمای سه‌بعدی در دسترس نیست. از فهرست انتخاب کنید.|3D unavailable. Choose from the list.")}</small>
-        {regions.length > 0 && <select aria-label={t("انتخاب کشور|Choose country")} value={selected?.code || ""}
+        <small>{t("راهنما: کره را بکشید، روی کشور بزنید، از فهرست یا جست‌وجو انتخاب کنید، بزرگ‌نمایی و بازگشت را امتحان کنید.|Guide: drag the globe, tap a country, use search/list, try zoom and reset.")}</small>
+        <input
+          type="search"
+          aria-label={t("جست‌وجوی کشور|Search country")}
+          placeholder={t("نام یا کد کشور…|Country name or code…")}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {visibleRegions.length > 0 && <select aria-label={t("انتخاب کشور|Choose country")} value={selected?.code || ""}
           onChange={(event) => setGlobeRegion(event.target.value)}>
-          {regions.map((region) => <option key={region.code} value={region.code}>{t(region.name)}</option>)}
+          {visibleRegions.map((region) => <option key={region.code} value={region.code}>{t(region.name)}</option>)}
         </select>}
         <div aria-live="polite">
           <h3>{selected ? t(selected.name) : "…"}</h3>

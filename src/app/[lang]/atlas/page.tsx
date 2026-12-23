@@ -11,6 +11,8 @@ import {
   Search,
 } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
+import { Atlas } from "../../state";
+import World from "../../world";
 import { tr } from "../../catalog";
 import { listCount, type Country, type Discipline, type Organization, type ResearchProgram } from "@/lib/api";
 import { serverFetch } from "@/lib/server-api";
@@ -87,6 +89,12 @@ export default async function AtlasPage({ params }: PageProps<"/[lang]/atlas">) 
           </>
         }
       />
+
+      <section className="panel" aria-label={t("کره تعاملی|Interactive globe")}>
+        <Atlas en={en} today={new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tehran" })}>
+          <World />
+        </Atlas>
+      </section>
 
       <div className="grid atlas-grid">
         {sections.map(({ href, Icon, label, desc, value }) => (

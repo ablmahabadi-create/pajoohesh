@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Building2, ExternalLink, MapPin, Search, SearchX } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
 import { tr } from "../../../catalog";
@@ -93,7 +94,7 @@ export default async function OrganizationsPage({
               <article className="card" key={item.id}>
                 <h2>
                   <Building2 size={18} aria-hidden="true" />
-                  {localizedName(item, lang)}
+                  <Link href={`/${lang}/atlas/organizations/${item.id}`}>{localizedName(item, lang)}</Link>
                 </h2>
                 {item.short_name && <small>{item.short_name}</small>}
                 {(item.country_name_fa || item.country_name_en) && (
