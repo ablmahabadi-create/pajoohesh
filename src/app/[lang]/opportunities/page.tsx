@@ -14,6 +14,7 @@ import {
   type Paginated,
 } from "@/lib/api";
 import { serverFetch } from "@/lib/server-api";
+import { deadlineWithin } from "@/lib/format";
 import { COLLECTION_TYPES, TYPE_GROUPS, label } from "@/lib/labels";
 
 export const metadata: Metadata = {
@@ -76,9 +77,7 @@ export default async function OpportunitiesPage({
         discipline,
         ordering,
         page,
-        deadline_before: closing
-          ? new Date(Date.now() + closing * 86400000).toISOString()
-          : "",
+        deadline_before: closing ? deadlineWithin(closing) : "",
       })}`,
       { revalidate: closing || typeValues ? 0 : 60 },
     ),

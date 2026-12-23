@@ -35,10 +35,10 @@ export function OpportunityCard({
       </h3>
       {item.summary && <p className="clamp-3">{item.summary}</p>}
       <div className="tags">
-        {item.organization_names?.slice(0, 2).map((name) => (
-          <small key={name}>
+        {item.organization_names?.slice(0, 2).map((org) => (
+          <small key={org.id}>
             <Building2 size={14} />
-            {name}
+            {en ? org.name : org.name_fa || org.name}
           </small>
         ))}
         {item.country_names?.slice(0, 2).map((c) => (

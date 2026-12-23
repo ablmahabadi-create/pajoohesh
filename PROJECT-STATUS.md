@@ -1,0 +1,27 @@
+# PajouhNama — Project Status
+
+- **Current Cycle**: Development Cycle 2
+- **Current Phase**: R01 — Frontend Recovery & Verified Project Audit
+- **Current Task**: R01-T07 — Commit & push
+- **Last Verified Phase**: R01 (typecheck, lint, build, HTTP smoke)
+- **Completed Tasks**:
+  - R01-T01 Git/project state review and independent audit
+  - R01-T02 Frontend defects fixed (broken/duplicate files removed, search page completed, LoginForm modes wired, opportunity card type fixed, impure render call fixed)
+  - R01-T04 Development Cycle 2 checklist added
+  - R01-T05 `docs/ACTUAL-PROJECT-AUDIT.md`, `docs/FEATURE-MATRIX.md`, `docs/API-COVERAGE.md` written
+  - R01-T06 Permanent rules appended to `docs/DEVELOPMENT-RULES.md`
+- **Partially Implemented**:
+  - R01-T03 Baseline: `npm ci`, `npm run typecheck`, `npm run lint`, `npm run build` PASS; `npm run test:browser` BLOCKED (Chrome not installed, `CHROME_PATH` unset)
+- **Blockers**:
+  - Browser test needs a Chrome/Chromium binary and a running server.
+  - Backend not executed in this phase (recorded for R06): `config/urls.py` imports `.quick_login` while file is `quick_login_views.py`; duplicate copy exists in `pajouhnama_backend/`.
+- **Known Issues**:
+  - Homepage (`src/app/[lang]/page.tsx`) still uses local mock data `catalog(today)`; scheduled for R03.
+  - Workspace pages are static shells gated by `WorkspaceGate`; scheduled for R07.
+  - Conferences backend module is missing; pages show honest empty state; scheduled for R08.
+  - Links to `/submit` and public pages (`/about`, `/help`, ...) point to routes that do not exist; scheduled for R09.
+  - Admin panel is basic; scheduled for R10–R13.
+- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6)
+- **Last Verified Tests**: `npm run typecheck` PASS, `npm run lint` PASS, `npm run build` PASS, HTTP 200 smoke for `/fa`, `/en`, `/fa/search`, `/en/search?q=test`, `/fa/login`, `/en/login?mode=register`, `/fa/opportunities`, `/fa/conferences`
+- **Last Verified Commit**: see `git log -1` (R01 commit)
+- **Next Action**: R02 — Modern Design System (wait for explicit instruction; do not start automatically)

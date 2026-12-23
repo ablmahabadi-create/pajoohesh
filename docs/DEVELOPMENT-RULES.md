@@ -53,3 +53,19 @@ These rules are permanent guidelines for all future development on the PajouhNam
 - **Three.js opt-in**: The 3D globe must not auto-initialize on page load. It must be gated behind explicit user action (this was reverted for the homepage but is a permanent rule for new pages).
 - **Accessibility**: WCAG 2.2 AA compliance must be maintained. Keyboard navigation, focus states, and reduced motion preferences must be honored.
 - **Focus visible**: The existing `:-focus-visible` styles in `globals.css` must not be removed.
+
+## Development Cycle 2 — Permanent Rules
+
+- **Preserve the approved homepage design**: Do not redesign the homepage without explicit instruction.
+- **UI/UX Pro Max for all visual changes**: Use the `ui-ux-pro-max` skill for every visual/UI change. If the skill is unavailable, report it explicitly.
+- **No dead code**: Remove unused, duplicate, or unreachable files and components. No `react-router-dom` or other non-project framework code.
+- **No unnecessary rewrites**: Edit existing files first; do not rewrite working code without a verified reason.
+- **No parallel APIs**: Use existing backend endpoints and the central API client; do not create duplicate API layers.
+- **Use real data**: Production pages must use real API data; mock data is only for explicit demos and must not be reachable from production routes.
+- **RTL and LTR**: Every page and component must support `fa` (RTL) and `en` (LTR).
+- **Accessibility**: Keep WCAG 2.2 AA, keyboard navigation, focus states, and reduced motion.
+- **Preserve user data**: Never clear or reset existing user data (localStorage/sessionStorage/server data) without migration.
+- **Real testing**: Record real command results; do not hide errors with `ignoreBuildErrors`, disabled ESLint, or skipped assertions.
+- **Update checklist every phase**: Update `DEVELOPMENT-CHECKLIST.md` and `PROJECT-STATUS.md` with acceptance criteria and evidence at the end of each phase.
+- **Work only on `main`**: No force push, no destructive reset, no deleting other people's changes; do not create new branches.
+- **Stop after each phase**: Do not start the next phase until explicitly instructed.

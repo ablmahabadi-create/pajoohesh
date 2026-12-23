@@ -1,10 +1,27 @@
-# API Coverage — Pajouhnama Platform
+# API Coverage — PajouhNama Platform
 
-| Endpoint Group | Status | Backend App |
-|---|---|---|
-| `/api/auth/` | COMPLETE | `accounts` |
-| `/api/opportunities/` | COMPLETE | `opportunities` |
-| `/api/search/` | COMPLETE | `search` |
-| `/api/workspace/` | UI ONLY | `workspace` |
-| `/api/audit/` | COMPLETE | `audit` |
-| `/api/conferences/` | MISSING | Not yet implemented |
+Source of truth: `pajouhnama-backend/config/api.py` (all groups mounted under `/api/v1/`) and `*/api_urls.py`.
+Status values: COMPLETE · PARTIAL · UI ONLY · API ONLY · BROKEN · MISSING · BLOCKED
+
+| Endpoint Group | Path(s) | Backend App | Frontend Usage | Status |
+|---|---|---|---|---|
+| Opportunities | `/opportunities/`, `/opportunities/{id}/`, `/opportunities-facets/` | `opportunities` | List, advanced, detail, homepage previews | COMPLETE |
+| Search | `/search/`, `/search/suggestions/`, `/search/facets/` | `search` + `opportunities` | `/[lang]/search` (completed in R01) | COMPLETE (suggestions/facets unused) |
+| Research needs | `/needs/`, `/needs/{id}/` | `research_needs` | Needs list/detail, search hits | COMPLETE |
+| Countries / geography | `/countries/`, `/countries/{id}/` | `geography` | Opportunities filters, atlas | COMPLETE |
+| Disciplines | `/disciplines/` | `disciplines` | Opportunities filters, atlas | COMPLETE |
+| Organizations | `/organizations/`, `/organizations/{id}/` | `organizations` | Atlas organizations | COMPLETE |
+| Programs | `/programs/`, `/programs/{id}/` | `programs` | Atlas programs | COMPLETE |
+| Sources | `/sources/` | `sources` | Not used yet | API ONLY |
+| Auth | `/auth/register/`, `/auth/login/`, `/auth/refresh/`, `/auth/logout/`, `/auth/logout-all/`, `/auth/me/`, `/auth/otp/request/`, `/auth/otp/verify/`, `/auth/password-reset/`, `/auth/password-reset/confirm/`, `/auth/verify-email/`, `/auth/change-password/`, `/auth/sessions/`, `/auth/delete-account/` | `accounts` | Login/register/OTP/reset (R01), admin login, session restore | PARTIAL (UI complete, E2E needs backend; verify/delete-account unused) |
+| Workspace (`/me/*`) | saved-opportunities, folders, folder-items, notes, tasks, reminders, saved-searches, alert-rules, watchlists, comparisons, recommendation-feedback, notifications, history, calendar, profile, preferences, export, import, data-deletion | `workspace` | Client methods exist; pages are UI-only shells | UI ONLY / API ONLY |
+| Eligibility | `/eligibility/check/` | `opportunities` | Not used | API ONLY |
+| Submissions & corrections | `/submissions/opportunity-suggestions/`, `/submissions/{tracking_id}/`, `/corrections/`, `/corrections/{tracking_id}/`, `/contact/` | `submissions` | Not used | API ONLY |
+| Editorial | `/editorial/opportunities/*`, `/editorial/import/*`, `/editorial/submissions/`, `/editorial/corrections/`, `/editorial/audit-logs/`, `/admin/users/` | `opportunities` / `audit` / `accounts` | Not used | API ONLY |
+| Audit | `/audit/` group | `audit` | Admin audit page (basic) | PARTIAL |
+| Conferences | — | none | Pages render honest empty state | MISSING |
+| Dev quick login | `config/quick_login_views.py` | `config` | None | BROKEN (URL import mismatch; R06) |
+
+Notes:
+- Backend was not executed in R01. Django URL import mismatch (`urls.py` imports `.quick_login`, file is `quick_login_views.py`) must be checked in R06.
+- Some routers define extra nested paths not listed above (e.g. editorial revisions, workspace resources); they are covered at group level.

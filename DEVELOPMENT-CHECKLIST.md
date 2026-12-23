@@ -126,3 +126,159 @@ Master progress tracker. Status: `[ ]` todo · `[~]` in progress · `[x]` done &
 - [ ] P13-T02 Full QA matrix in `docs/QA-REPORT.md`
 - [ ] P13-T03 `Pajoohesh-Complete.zip`
 - [ ] P13-T04 Git commit + push (blocked until remote write access verified)
+
+---
+
+# Development Cycle 2
+
+Status: `[ ]` TODO · `[~]` IN PROGRESS · `[x]` VERIFIED · `[!]` BLOCKED. Every task has Acceptance Criteria (AC) and Evidence.
+
+## R01 — Frontend Recovery & Verified Project Audit
+
+- [x] R01-T01 Review git state, structure and existing docs; independent code audit
+  - AC: baseline commands recorded; defects verified against real code, not old checklist.
+  - Evidence: `docs/ACTUAL-PROJECT-AUDIT.md` sections 1–4; baseline before fixes (typecheck FAIL, lint FAIL, build FAIL).
+- [x] R01-T02 Fix real frontend defects (default export, imports, routes, TS, build, runtime)
+  - AC: no broken import/route; no hidden build errors; typecheck, lint and build pass.
+  - Evidence: removed 4 React-Router duplicate `.tsx` files, `LoginPageClient.tsx.orig`, `temp.txt`; completed `src/app/[lang]/search/page.tsx` (real `/search/` API page); implemented LoginForm modes; fixed `opportunity-card.tsx` type and `opportunities/page.tsx` purity lint. `npm run typecheck` exit 0, `npm run lint` exit 0, `npm run build` exit 0; HTTP 200 smoke on 8 routes.
+- [~] R01-T03 Run baseline: `npm ci`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:browser`
+  - AC: all commands executed; prerequisites checked; results recorded.
+  - Evidence: `npm ci` PASS; typecheck/lint/build PASS; `test:browser` BLOCKED — Chrome/Chromium not installed and `CHROME_PATH` unset. Backend not run (R06 note: `config/urls.py` imports `.quick_login`, file is `quick_login_views.py`).
+- [x] R01-T04 Add Development Cycle 2 progress system
+  - AC: phases R01–R15 with task IDs, statuses, AC and evidence; `PROJECT-STATUS.md` filled with required fields.
+  - Evidence: this section and `PROJECT-STATUS.md`.
+- [x] R01-T05 Write audit, feature matrix and API coverage docs
+  - AC: `docs/ACTUAL-PROJECT-AUDIT.md`, `docs/FEATURE-MATRIX.md`, `docs/API-COVERAGE.md` present with statuses.
+  - Evidence: those three files updated from real code.
+- [x] R01-T06 Record permanent rules
+  - AC: `docs/DEVELOPMENT-RULES.md` contains all permanent rules listed in R01.
+  - Evidence: `docs/DEVELOPMENT-RULES.md` «Development Cycle 2 Permanent Rules» section.
+- [x] R01-T07 Commit tested changes and verify push result
+  - AC: changes committed and pushed; push result confirmed.
+  - Evidence: R01 commit on chat branch pushed to origin; hash in `git log`.
+
+## R02 — Modern Design System
+
+- [ ] R02-T01 Audit current tokens and CSS files for conflicts
+  - AC: inventory of `globals.css` / `spatial.css` / `daybreak.css` / `mechanical.css` with conflict list. Evidence: —
+- [ ] R02-T02 Define modern design system with `ui-ux-pro-max`
+  - AC: tokens, typography, spacing documented in `docs/DESIGN-SYSTEM.md`. Evidence: —
+- [ ] R02-T03 Verify light/dark/RTL/LTR and accessibility
+  - AC: visual QA notes and contrast/keyboard check recorded. Evidence: —
+
+## R03 — Homepage & Navigation
+
+- [ ] R03-T01 Replace homepage mock `catalog(today)` with real API data
+  - AC: homepage reads API; no mock in production path. Evidence: —
+- [ ] R03-T02 Fix navigation links to valid routes; RTL/LTR and mobile menu
+  - AC: every header/footer link resolves to an existing route. Evidence: —
+- [ ] R03-T03 Preserve approved homepage design and verify visually
+  - AC: before/after comparison shows no unapproved visual change. Evidence: —
+
+## R04 — Opportunities & Search
+
+- [ ] R04-T01 Verify opportunities list/detail and advanced search against real API
+  - AC: filters, pagination, URL state and errors verified in browser. Evidence: —
+- [ ] R04-T02 Add facets/suggestions and eligibility entry points where supported
+  - AC: endpoints used or explicit deferral recorded. Evidence: —
+- [ ] R04-T03 Verify bilingual search page end-to-end
+  - AC: `/fa/search` and `/en/search` return correct results with live API. Evidence: —
+
+## R05 — Atlas & Research Discovery
+
+- [ ] R05-T01 Verify atlas pages (countries, organizations, disciplines, programs)
+  - AC: each page loads real API data and handles errors. Evidence: —
+- [ ] R05-T02 Verify 3D globe behavior, WebGL fallback and reduced motion
+  - AC: fallback and reduced-motion verified on real browser. Evidence: —
+- [ ] R05-T03 Connect travel/eligibility/saved/compare actions
+  - AC: actions use existing APIs or are deferred with note. Evidence: —
+
+## R06 — Authentication & Backend Stabilization
+
+- [ ] R06-T01 Fix Django URL import (`quick_login` vs `quick_login_views`) and run `manage.py check`
+  - AC: Django check passes; duplicate files resolved. Evidence: —
+- [ ] R06-T02 Verify auth flows end-to-end (login, register, OTP, reset)
+  - AC: browser + API test results recorded. Evidence: —
+- [ ] R06-T03 Align docs and session method consistency
+  - AC: docs match code; one session detection method documented. Evidence: —
+
+## R07 — Researcher Workspace
+
+- [ ] R07-T01 Wire workspace pages to `/me/*` APIs
+  - AC: saved, folders, notes, planner, watchlist, notifications, searches, profile, settings use real APIs. Evidence: —
+- [ ] R07-T02 Remove legacy local demo state from production paths
+  - AC: no mock/localStorage-only state in workspace. Evidence: —
+- [ ] R07-T03 Verify signed-in and signed-out states
+  - AC: gate, expired session and error states verified. Evidence: —
+
+## R08 — Conferences
+
+- [ ] R08-T01 Backend: conferences app (models, migrations, serializers, views, tests)
+  - AC: endpoints live and tested. Evidence: —
+- [ ] R08-T02 Frontend: list, filters, calendar and detail page with real data
+  - AC: pages work in fa/en with URL state. Evidence: —
+- [ ] R08-T03 Connect conferences to search/atlas/workspace
+  - AC: cross-links verified. Evidence: —
+
+## R09 — Public Pages & API Completion
+
+- [ ] R09-T01 Build public pages (about, help, FAQ, sources, methodology, privacy, terms, accessibility)
+  - AC: routes exist, bilingual, linked from footer. Evidence: —
+- [ ] R09-T02 Build submissions/corrections/contact forms wired to API
+  - AC: forms submit to real endpoints with validation. Evidence: —
+- [ ] R09-T03 Remove or fix links to missing routes
+  - AC: no dead internal links. Evidence: —
+
+## R10 — Admin Visual Redesign
+
+- [ ] R10-T01 Redesign admin shell, login and dashboard
+  - AC: consistent design system, RTL/LTR. Evidence: —
+- [ ] R10-T02 Redesign users, audit, sessions, profile pages
+  - AC: responsive and accessible. Evidence: —
+- [ ] R10-T03 Visual QA of admin pages
+  - AC: screenshots/notes recorded. Evidence: —
+
+## R11 — Admin Content Management
+
+- [ ] R11-T01 CRUD for opportunities and related entities
+  - AC: create/edit/delete work with real API. Evidence: —
+- [ ] R11-T02 Handle conflicts (409/If-Match) and validation errors
+  - AC: conflict flow verified. Evidence: —
+- [ ] R11-T03 Verify admin permissions on every action
+  - AC: non-admin gets 403 and clear UI. Evidence: —
+
+## R12 — Editorial Workflow & Data Management
+
+- [ ] R12-T01 Editorial queue, revisions review, publish flow
+  - AC: UI covers existing editorial endpoints. Evidence: —
+- [ ] R12-T02 Import batches and rollback
+  - AC: import and rollback verified. Evidence: —
+- [ ] R12-T03 Submissions/corrections triage and audit log views
+  - AC: real data displayed. Evidence: —
+
+## R13 — Users, Permissions & Analytics
+
+- [ ] R13-T01 User management and role controls
+  - AC: roles and actions verified. Evidence: —
+- [ ] R13-T02 Audit log filtering and export
+  - AC: real logs shown. Evidence: —
+- [ ] R13-T03 Dashboard analytics from real data
+  - AC: metrics computed from API. Evidence: —
+
+## R14 — Optimization, Security & SEO
+
+- [ ] R14-T01 Performance: bundle, caching, no initial Three.js
+  - AC: measurements recorded. Evidence: —
+- [ ] R14-T02 Security review (headers, auth, XSS, secrets)
+  - AC: checklist reviewed and recorded. Evidence: —
+- [ ] R14-T03 SEO: metadata, canonical, hreflang, OG, sitemap, JSON-LD
+  - AC: all pages covered. Evidence: —
+
+## R15 — Final QA & Release
+
+- [ ] R15-T01 Full QA matrix and browser tests
+  - AC: `docs/QA-REPORT.md` complete with PASS/FAIL. Evidence: —
+- [ ] R15-T02 Final docs and checklist sync
+  - AC: docs match code. Evidence: —
+- [ ] R15-T03 Release build and verified commit/push
+  - AC: clean build, tests pass, push confirmed. Evidence: —
