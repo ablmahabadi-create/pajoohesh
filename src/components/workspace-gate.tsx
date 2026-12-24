@@ -7,9 +7,8 @@ import { tr } from "@/app/catalog";
 import { useSignedIn } from "@/lib/auth-session";
 
 /**
- * Workspace sections are gated behind an account until the workspace API
- * wiring phase. This renders the honest state for each section: a sign-in
- * invitation when signed out, and a "not synced yet" note when signed in.
+ * Gate used by legacy workspace shells: a sign-in invitation when signed out.
+ * Signed-in users are handled by the real workspace pages under /workspace.
  */
 export function WorkspaceGate({
   lang,
@@ -35,7 +34,7 @@ export function WorkspaceGate({
       {signedIn ? (
         <p className="muted">
           {t(
-            "اتصال نهایی این بخش به حساب کاربری در فاز میزکار پژوهشگر فعال می‌شود؛ داده‌های آزمایشی محلی در همین مرورگر باقی می‌مانند.|This section connects to your account in the researcher-workspace phase; local demo data stays in this browser.",
+            "برای استفاده از این بخش وارد حساب کاربری خود شوید.|Sign in to use this section.",
           )}
         </p>
       ) : (

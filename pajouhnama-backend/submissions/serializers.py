@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from common.validators import validate_public_url, validate_public_url_list
 
-from .models import ContactMessage, CorrectionRequest, OpportunitySuggestion
+from .models import ContactMessage, CorrectionRequest, OpportunitySuggestion, RecordSuggestion
 
 
 class OpportunitySuggestionSerializer(serializers.ModelSerializer):
@@ -65,6 +65,45 @@ class CorrectionStatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = CorrectionRequest
         fields = ["tracking_id", "report_type", "status", "created_at", "resolution"]
+
+
+class RecordSuggestionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RecordSuggestion
+        fields = [
+            "id", "tracking_id", "kind", "title", "url", "description", "details",
+            "evidence_url", "submitter_name", "submitter_email", "consent", "status", "created_at",
+        ]
+        read_only_fields = ["id", "tracking_id", "status", "created_at"]
+
+    def validate_consent(self, value):
+        if not value:
+            raise serializers.ValidationError("Consent is required to submit this suggestion.")
+        return value
+
+    def validate_url(self, value):
+        return validate_public_url(value) if value else value
+
+    def validate_evidence_url(self, value):
+        return validate_public_url(value) if value else value
+
+    def validate_title(self, value):
+        value = value.strip()
+        if len(value) < 3:
+            raise serializers.ValidationError("Title is too short.")
+        return value
+
+    def validate_description(self, value):
+        value = value.strip()
+        if len(value) < 10:
+            raise serializers.ValidationError("Description is too short.")
+        return value
+
+
+class RecordSuggestionStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RecordSuggestion
+        fields = ["tracking_id", "kind", "title", "status", "created_at"]
 
 
 class ContactMessageSerializer(serializers.ModelSerializer):

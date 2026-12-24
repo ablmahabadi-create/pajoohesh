@@ -36,4 +36,5 @@ export const legacyRedirects: Record<string, string> = {
   field: "/atlas/disciplines",
   program: "/atlas/programs",
   local: "/",
+  guide: "/help",
 };

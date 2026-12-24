@@ -1,50 +1,35 @@
 # PajouhNama — Project Status
 
 - **Current Cycle**: Development Cycle 2
-- **Current Phase**: R08 — Scientific Conferences Module — DONE
-- **Current Task**: R08 (backend `conferences` Django app + public/editorial APIs + frontend list/detail/calendar + product connections)
-- **Last Verified Phase**: R08 (`python manage.py check` PASS; `python manage.py test` PASS — 175 tests; `npm run typecheck` PASS; `npx eslint .` PASS — 0 errors, 6 pre-existing warnings; `npm run build` PASS; live SSR smoke against a temporary SQLite backend: `/fa/conferences`, `/en/conferences`, `/fa/conferences/calendar`, `/fa/conferences/{id}` (fa/en), `/fa`, `/en`, `/fa/search?q=AI`, `/en/search?q=Data`, `/fa/workspace/saved` all HTTP 200)
+- **Current Phase**: R09 — Public Website Completion & API Consistency — DONE
+- **Current Task**: R09 (public content pages, contribution forms, data-connection audit, link/404/footer cleanup)
+- **Last Verified Phase**: R09 — `python manage.py check` PASS; `python manage.py test` PASS (180 tests); `npm run typecheck` PASS; `npx eslint .` PASS (0 errors, 6 pre-existing warnings); `npm run build` PASS; built server with temporary SQLite backend: all 10 content pages, `/sources`, `/coverage`, `/contact`, `/corrections`, `/submit` and the four `/submit/[kind]` forms returned HTTP 200 in fa/en; unknown routes and missing records returned real HTTP 404; real POSTs through the Next proxy returned 201 with tracking IDs and public tracking GET returned 200
 - **Completed Tasks**:
-  - R01-T01..T07 Frontend recovery and verified audit (broken duplicate routes removed, search page completed, login modes, docs baseline)
-  - R02-T01..T03 Design tokens, CSS consolidation, 29 before/after screenshots
-  - R03-T01 Homepage data: real `GET /opportunities/?page_size=3` through `server-api.ts` with honest states; mock catalog removed from production paths; real filter links and live atlas count
-  - R03-T02 Navigation: six-item menu, dropdowns, mobile drawer/accordion, focus trap, footer real links, language switch keeps path/query
-  - R03-T03 QA screenshots 375–1920, fa/en, no horizontal overflow
-  - R04-T01 Opportunities list/detail/advanced: filters, pagination, URL state, skeletons, error/retry and real 404 with live backend
-  - R04-T02 Facets/suggestions/eligibility: real `/search/suggestions/`, `/search/facets/`, `/opportunities/` facets, save/compare/share actions, save search, `POST /eligibility/check/`
-  - R04-T03 Bilingual search `/[lang]/search` with real API, mixed cards, related concepts, view toggle
-  - R04 proxy: same-origin `/api/v1/*` rewrite in `next.config.ts`, `/api` excluded from locale rewrite, trailing slashes preserved for Django
-  - R05 Atlas & Research Discovery: real globe engine with country search/selection/hover/zoom/reset/fullscreen/touch; atlas lists and country/organization/need detail pages on real API; ResearchNeed type aligned
-  - R06 Authentication & Backend Stabilization: dev quick-login routes removed; Django check passes; email/username login; backend tests green; frontend session via `/auth/me/`; profile/settings/security/verification/reset connected
-  - R07 Researcher Workspace: all 15 workspace routes on real `/me/*` APIs behind `WorkspaceShell`; typed contracts in `workspace-types.ts`; dashboard, saved, folders, compare, notes, planner, calendar (Jalali/Gregorian + ICS), watchlist, alerts, saved searches, notifications, history; mutations use real API with honest bilingual errors
-  - R08 Scientific Conferences:
-    - Backend `conferences` Django app: `Conference` (bilingual titles, acronym, round, event type, national/international scope, in-person/online/hybrid, poster, introduction, organizers, sponsors, country/city/venue, disciplines, scientific topics, languages, fees, contact info, files, official/registration/submission links, sources, publication status, last validated time), 9 independent timezone-aware dates, independent derived paper-acceptance / registration / event statuses, `is_extended`, `version`, review fields.
-    - `ConferenceIndexing` separates organizer claim from independently verified indexing (verification requires evidence URL); no fabricated ranking or academic credit.
-    - `ConferenceDeadlineExtension` records each extension (field, old value, new value, reason, actor); paper deadline extension sets `is_extended`.
-    - `ConferenceRevision` + editorial workflow mirrors opportunities: draft → review → publish, archive, published records edited only through revisions, `If-Match`/version 409 conflict, audit logs.
-    - Public API: `/api/v1/conferences/` (published only, search, filters, ordering, pagination, facets), `/conferences/{id}/`, `/conferences/facets/`, `/conferences/calendar/` (month or start/end range), `/conferences/{id}/ics/`; collections national/international/open_paper/closing_soon/upcoming/archive; filters country, discipline, organization, index, verified_index, accepting, is_extended.
-    - Editorial API: `/api/v1/editorial/conferences/` (CRUD, review, publish, archive, extend-deadline, revisions + review/publish), `/api/v1/editorial/conference-indexings/` (+ verify).
-    - Workspace migrations (non-destructive): `UserConferenceState` + `/me/saved-conferences/`; nullable `conference` links on `FolderItem` (opportunity now nullable), `PersonalNote`, `PlannerTask`, `CalendarEvent` (new kinds `conference_deadline`, `conference_event`), `Reminder`; `CorrectionRequest.conference` for error reports.
-    - Search integration: `/search/` and `/search/facets/` and `/search/suggestions/` include published conferences; `collection_type=conferences`; frontend search renders conference hits.
-    - Frontend: `/[lang]/conferences` (search, advanced filters, poster cards, list/grid view, national/international, open paper, closing soon, upcoming, archive tabs, active filter chips, pagination, honest error/empty states); `/[lang]/conferences/[id]` (large poster, introduction, topics, timeline + extension history, fees, contact, indexing with verified/claim separation, submission conditions, organizers/sponsors, files/sources, official links, similar conferences, workspace actions, error report form); `/[lang]/conferences/calendar` (real monthly calendar with deadline/registration/event/result chips, day details and ICS links).
-    - Product connections: homepage shows up to 3 upcoming published conferences; atlas page + country/organization detail pages show conference links/cards; disciplines page links to conferences by discipline; workspace detail actions (save, reminder, task, note, folder, calendar, ICS); workspace saved page lists saved conferences; workspace calendar/planner/folders/notes render conference links.
-    - Tests: 21 new backend tests covering national, international, online, in-person, extended, expired, drafts; only published public; filters/collections; independent statuses; ordering/search; facets; calendar; ICS; search integration; correction report; editorial permissions/workflow/revision/archive; extension history and validation; indexing claim vs verification; workspace saved/folder/task/note/calendar/reminder/ICS.
-    - Docs: OpenAPI `schema.yaml` regenerated; API contracts, ERD, API coverage, routes, feature matrix, checklist, backend changelog/status updated.
+  - R01–R08 are complete (details in `DEVELOPMENT-CHECKLIST.md`): frontend recovery, design tokens, homepage/nav, discovery/search, atlas, authentication/backend stabilization, workspace, scientific conferences.
+  - R09 Public Website & API Completion:
+    - Public pages on a shared readable layout (`ContentPage`: intro, sticky table of contents, prose): `/[lang]/about`, `/[lang]/help`, `/[lang]/faq`, `/[lang]/methodology`, `/[lang]/sources`, `/[lang]/coverage`, `/[lang]/privacy`, `/[lang]/terms`, `/[lang]/accessibility` — bilingual FA/EN.
+    - `sources` reads only public sources from `GET /sources/` with search, pagination and real error/empty states. `coverage` reads live counts from the public APIs (opportunities, needs, conferences, organizations, countries, disciplines, programs, sources) and shows "Unavailable" when a count fails; no invented numbers.
+    - Legal/accessibility pages carry a visible "پیش‌نویس — بازبینی حقوقی‌نشده / Draft — not legally reviewed" notice. About/contact copy does not invent phone, address, email, licenses, partners or credentials.
+    - Forms: `/[lang]/submit` hub; `/[lang]/submit/opportunity` (4 steps + preview, POST `/submissions/opportunity-suggestions/`); `/[lang]/submit/need|conference|source` (3 steps + preview, POST `/submissions/record-suggestions/`); `/[lang]/corrections` (error report and correction request tabs, optional opportunity/conference target, 4 steps + preview, POST `/corrections/`); `/[lang]/contact` (2 steps + preview, POST `/contact/`). All have field validation, consent, disabled-while-sending, duplicate-submit guard after success, real API error/offline messages, tracking code plus public status lookup where the API returns one.
+    - Backend: new `RecordSuggestion` model + migration `submissions/0003_recordsuggestion.py`; public create + tracking endpoints; reviewer-only editorial list/approve/reject; 5 new tests (total 180).
+    - Navigation/footer: public-links row (`PUBLIC_LINKS`, 12 links) in main `Footer` and legacy `SiteShell`; legacy `/guide` redirects to `/help`; dead nested button in admin users replaced with a styled link; stale "local demo data" copy in `WorkspaceGate` removed.
+    - Audit: `docs/FRONTEND-COVERAGE.md` created with page-by-page data source, API, rendering, cache, error, empty and auth columns plus legacy file audit (`catalog.ts`, `state.tsx`, `previews.tsx`, `demo/page.tsx`, `routes.ts`, `api.ts`, `server-api.ts`; `panel.tsx`/`discovery.tsx` do not exist; no mock data shown when API fails).
+    - Docs updated: `docs/FRONTEND-COVERAGE.md`, `docs/ROUTES.md`, `docs/API-COVERAGE.md`, `docs/FEATURE-MATRIX.md`, `DEVELOPMENT-CHECKLIST.md`, backend `API-CONTRACTS.md`, `DATABASE-ERD.md`, `CHANGELOG.md`, `PROJECT-STATUS.md`, regenerated `schema.yaml`.
 - **Partially Implemented**:
-  - Browser QA for the workspace and conferences was done against the built server without a running backend for auth flows: signed-out gate and SSR HTML are verified; signed-in client mutations follow the tested backend contracts but a live signed-in browser walkthrough still needs Chrome and a running API.
-  - `npm run test:browser` still BLOCKED: no Chrome/Chromium in VM and `CHROME_PATH` unset.
-  - UI/UX Pro Max skill is not available in this environment; R08 design follows `docs/DESIGN-SYSTEM.md` tokens and the existing CSS system (reported explicitly per development rules).
-  - Next.js same-origin `/api/v1/*` proxy target is resolved at build time from `API_BASE_URL`; a smoke build without the env var still targets port 8000 (existing deployment configuration, not changed in R08). Direct backend API verified 200.
+  - Browser-driven interaction (multi-step clicks, live validation, preview and tracking UI) and visual layout were not exercised in a real browser; only SSR HTML, real HTTP status codes, and form POST/GET contracts through the Next proxy were verified.
+  - `npm run test:browser` is BLOCKED: no Chrome/Chromium in the VM and `CHROME_PATH` unset.
+  - UI/UX Pro Max skill is not available in this environment; R09 design uses `docs/DESIGN-SYSTEM.md` tokens and the existing shell.
 - **Blockers**:
-  - Browser E2E script needs a Chrome binary and a running backend/API.
+  - Browser E2E requires a Chrome binary and a running backend/API.
 - **Known Issues**:
-  - Conferences enable ordering/search/filters server-side; workspace lists still use client-side search/sort because `/me/*` viewsets expose no filter backends.
-  - Workspace data export/import (`data_transfer.py`) does not yet include saved conferences or conference-linked folder/note/task/calendar rows (R09+ if required).
-  - Frontend search filter panel collection options do not yet show a dedicated conferences-only choice (search results include conferences and backend supports `collection_type=conferences`).
-  - `SiteShell` (login, needs list, opportunity detail) keeps its own 4-link header, separate from the main Header.
-  - Public pages and submission forms are not built and not linked: `/submit`, `/about`, `/help`, `/faq`, `/privacy`, `/terms`, `/accessibility` (R09).
-  - Admin console still has emoji icon (password eye) and hardcoded colors (R10).
+  - A route-level `[lang]/loading.tsx` was tried and removed: it streamed `notFound()` pages with HTTP 200. Loading states remain as in-page skeletons/spinners; real 404 statuses are preserved.
+  - Workspace data export/import does not yet include saved conferences or conference-linked rows, and now does not include pending R09 form submissions (these are editorial-queue records, not user workspace data).
+  - Workspace `/me/*` viewsets still expose no filter backends; workspace lists filter/sort client-side.
+  - Search filter panel has no conferences-only collection option (search results include conferences; backend supports `collection_type=conferences`).
+  - `SiteShell` (login, needs list, legacy shells) keeps its own 4-link header; its footer now carries the same public-links row.
+  - Public content pages are static copy; legal texts need qualified legal review before being treated as final.
+  - Admin console still has emoji icon and hardcoded colors (R10).
 - **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-24)
-- **Last Verified Tests**: `python manage.py test` — 175 tests OK (SQLite, 2026-12-24) · `npm run typecheck` exit 0 · `npx eslint .` exit 0 (0 errors, 6 warnings) · `npm run build` exit 0 · SSR smoke: 10 routes HTTP 200 with published conference data; draft hidden; scope filter and conference search verified
-- **Last Verified Commit**: see `git log -1` (R08 commits)
-- **Next Action**: R09 — Public Pages & API Completion (wait for explicit instruction; do not start automatically)
+- **Last Verified Tests**: `python manage.py test` — 180 tests OK (SQLite, 2026-12-24) · `npm run typecheck` exit 0 · `npx eslint .` exit 0 (0 errors, 6 warnings) · `npm run build` exit 0 · SSR/HTTP smoke: all R09 routes HTTP 200 in fa/en, 404 checks return 404, real form POSTs 201 + tracking GET 200
+- **Last Verified Commit**: see `git log -1` (R09 commit)
+- **Next Action**: R10 — Admin Visual Redesign (wait for explicit instruction; do not start automatically)

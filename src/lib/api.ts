@@ -388,9 +388,21 @@ export type ResearchProgram = {
 export type Source = {
   id: number;
   name: string;
+  owner?: string;
+  short_name?: string;
   name_fa?: string;
+  country?: number | null;
+  country_name_fa?: string;
+  country_name_en?: string;
+  language?: string;
   base_url?: string;
+  listing_url?: string;
+  data_category?: string;
+  opportunity_types?: string[];
+  coverage_status?: string;
   description?: string;
+  last_successful_check_at?: string | null;
+  last_failed_check_at?: string | null;
   status?: string;
   last_checked_at?: string | null;
 };
@@ -1069,6 +1081,16 @@ export const api = {
     suggestionStatus: (trackingId: string) =>
       apiRequest<Record<string, unknown>>(
         `/submissions/${encodeURIComponent(trackingId)}/`,
+        { token: null },
+      ),
+    suggestRecord: (body: Record<string, unknown>) =>
+      apiRequest<{ tracking_id: string }>(
+        "/submissions/record-suggestions/",
+        { method: "POST", body, token: null },
+      ),
+    recordSuggestionStatus: (trackingId: string) =>
+      apiRequest<Record<string, unknown>>(
+        `/submissions/record-suggestions/${encodeURIComponent(trackingId)}/`,
         { token: null },
       ),
     correction: (body: Record<string, unknown>) =>

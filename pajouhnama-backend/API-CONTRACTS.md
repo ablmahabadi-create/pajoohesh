@@ -178,3 +178,11 @@ Workspace conference connections (authenticated, owner-scoped):
 - `conference` (UUID) is accepted alongside existing fields on `/me/folder-items/` (one of `opportunity` or `conference` required), `/me/notes/`, `/me/tasks/`, `/me/calendar/` (new kinds `conference_deadline`, `conference_event`), `/me/reminders/` (not both opportunity and conference on a reminder).
 - `POST /corrections/` accepts `conference` (nullable FK) so conference error reports enter the editorial corrections queue.
 - Search (`/search/`, `/search/facets/`, `/search/suggestions/`) includes published conferences with `record_type=conference`; `collection_type=conferences` restricts to conferences.
+
+
+## Submissions R09 additions
+
+- `POST /submissions/record-suggestions/` (AllowAny, throttled `submission`): body `kind` (`research_need` \| `conference` \| `source`), `title` (min 3 chars), `description` (min 10 chars), optional `url`, `details`, `evidence_url` (public http/https URLs only), `submitter_name`, `submitter_email`, and required `consent: true`. Returns `201` with `tracking_id` and `status: "received"`.
+- `GET /submissions/record-suggestions/{tracking_id}/` (AllowAny): public status `tracking_id`, `kind`, `title`, `status`, `created_at`; never exposes submitter email or internal review notes. Unknown code → `404`.
+- `/editorial/record-suggestions/` (Reviewer/Editor/Admin): list, retrieve, `POST {id}/approve/`, `POST {id}/reject/` with optional `reason` (stored in `review_notes`).
+- Existing endpoints reused by R09 forms: `POST /submissions/opportunity-suggestions/` + `GET /submissions/{tracking_id}/`, `POST /corrections/` + `GET /corrections/{tracking_id}/`, `POST /contact/`.

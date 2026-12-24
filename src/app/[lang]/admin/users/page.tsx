@@ -92,8 +92,8 @@ export default function UsersPage() {
                     <td>{user.roles.join(", ")}</td>
                     <td>{user.is_active ? "فعال" : "غیرفعال"}</td>
                     <td>
-                      <Link href={`/fa/admin/users/${user.id}`}>
-                        <button className={styles.btn}>جزئیات</button>
+                      <Link className={styles.btn} href={`/fa/admin/users/${user.id}`}>
+                        جزئیات
                       </Link>
                     </td>
                   </tr>

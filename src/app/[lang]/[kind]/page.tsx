@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { Search, ClipboardCheck, BookMarked, ExternalLink } from "lucide-react";
+import { Search } from "lucide-react";
 import { Atlas } from "../../state";
 import { Header, Finder, Footer } from "../../navigation";
 import { flags, goals, tr } from "../../catalog";
@@ -24,7 +24,7 @@ export default async function Section({ params, searchParams }: PageProps<"/[lan
   // Panels and directories that gained real multi-page routes in Phase 2.
   const moved = legacyRedirects[kind];
   if (moved) redirect(`/${lang}${moved === "/" ? "" : moved}`);
-  if (!["search", "guide"].includes(kind)) notFound();
+  if (kind !== "search") notFound();
   const now = new Date();
   const today = now.toLocaleDateString("sv-SE", { timeZone: "Asia/Tehran" });
   return (
@@ -35,50 +35,6 @@ export default async function Section({ params, searchParams }: PageProps<"/[lan
         {kind === "search" && (
           <div className="hero"><div className="wrap pitch"><Finder /></div></div>
         )}
-        <div className="wrap">
-          {kind === "guide" && (<>
-          <section id="guide">
-            <h2>{t("پژوه‌نما چگونه کار می‌کند؟|How does PajouhNama work?")}</h2>
-            <div className="steps">
-              {[Search, ClipboardCheck, BookMarked, ExternalLink].map(
-                (Icon, i) => (
-                  <div key={i}>
-                    <Icon />
-                    {t(
-                      [
-                        "فرصت مناسب را جست‌وجو کنید.|Find an opportunity.",
-                        "شرایط و مدارک را بررسی کنید.|Check the requirements.",
-                        "فرصت‌ها را مقایسه و ذخیره کنید.|Compare and save.",
-                        "از طریق مرجع رسمی اقدام کنید.|Apply at the official source.",
-                      ][i],
-                    )}
-                  </div>
-                ),
-              )}
-            </div>
-          </section>
-          <section id="method">
-            <h2>
-              {t(
-                "اطلاعات پژوه‌نما چگونه گردآوری می‌شوند؟|How is information collected?",
-              )}
-            </h2>
-            <p>
-              {t(
-                "فرصت‌ها، نیازها و اطلاعات اطلس از API پژوه‌نما دریافت می‌شوند. ملاک نهایی تصمیم‌گیری، متن فراخوان در مرجع رسمی است.|Opportunities, needs and atlas records come from the PajouhNama API. Always rely on the original official call for the final decision.",
-              )}
-            </p>
-            <div className="actions">
-              <Link className="outline" href={`/${lang}/opportunities`}>
-                {t("فرصت‌های پژوهشی|Research opportunities")}
-              </Link>
-              <Link className="outline" href={`/${lang}/needs`}>
-                {t("نیازهای پژوهشی|Research needs")}
-              </Link>
-            </div>
-          </section>
-          </>)}
-        </div>
       </main>
       <Footer />
     </Atlas>

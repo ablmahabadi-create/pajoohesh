@@ -2587,6 +2587,139 @@ paths:
               schema:
                 $ref: '#/components/schemas/OpportunityList'
           description: ''
+  /api/v1/editorial/record-suggestions/:
+    get:
+      operationId: api_v1_editorial_record_suggestions_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: تعداد نتایج برای نمایش در هر صفحه.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: یک عبارت جستجو.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRecordSuggestionList'
+          description: ''
+  /api/v1/editorial/record-suggestions/{id}/:
+    get:
+      operationId: api_v1_editorial_record_suggestions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این record suggestion را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordSuggestion'
+          description: ''
+  /api/v1/editorial/record-suggestions/{id}/approve/:
+    post:
+      operationId: api_v1_editorial_record_suggestions_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این record suggestion را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordSuggestion'
+          description: ''
+  /api/v1/editorial/record-suggestions/{id}/reject/:
+    post:
+      operationId: api_v1_editorial_record_suggestions_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این record suggestion را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordSuggestion'
+          description: ''
   /api/v1/editorial/sources/:
     get:
       operationId: api_v1_editorial_sources_list
@@ -6411,6 +6544,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/OpportunitySuggestion'
           description: ''
+  /api/v1/submissions/record-suggestions/:
+    post:
+      operationId: api_v1_submissions_record_suggestions_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecordSuggestionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordSuggestion'
+          description: ''
+  /api/v1/submissions/record-suggestions/{tracking_id}/:
+    get:
+      operationId: api_v1_submissions_record_suggestions_retrieve
+      parameters:
+      - in: path
+        name: tracking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - submissions
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordSuggestionStatus'
+          description: ''
   /health/:
     get:
       operationId: health_retrieve
@@ -8965,6 +9148,16 @@ components:
         * `isc` - ISC
         * `civilica` - Civilica
         * `other` - Other
+    KindEnum:
+      enum:
+      - research_need
+      - conference
+      - source
+      type: string
+      description: |-
+        * `research_need` - Research need
+        * `conference` - Conference
+        * `source` - Source
     ModeEnum:
       enum:
       - merge
@@ -11636,6 +11829,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecommendationFeedback'
+    PaginatedRecordSuggestionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordSuggestion'
     PaginatedReminderList:
       type: object
       required:
@@ -13336,6 +13552,115 @@ components:
       required:
       - feedback_type
       - opportunity
+    RecordSuggestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tracking_id:
+          type: string
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        title:
+          type: string
+          maxLength: 400
+        url:
+          type: string
+          format: uri
+          maxLength: 200
+        description:
+          type: string
+        details:
+          type: string
+        evidence_url:
+          type: string
+          format: uri
+          maxLength: 200
+        submitter_name:
+          type: string
+          maxLength: 200
+        submitter_email:
+          type: string
+          format: email
+          maxLength: 254
+        consent:
+          type: boolean
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SubmissionStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - description
+      - id
+      - kind
+      - status
+      - title
+      - tracking_id
+    RecordSuggestionRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 400
+        url:
+          type: string
+          format: uri
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+        details:
+          type: string
+        evidence_url:
+          type: string
+          format: uri
+          maxLength: 200
+        submitter_name:
+          type: string
+          maxLength: 200
+        submitter_email:
+          type: string
+          format: email
+          maxLength: 254
+        consent:
+          type: boolean
+      required:
+      - description
+      - kind
+      - title
+    RecordSuggestionStatus:
+      type: object
+      properties:
+        tracking_id:
+          type: string
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        title:
+          type: string
+          maxLength: 400
+        status:
+          $ref: '#/components/schemas/SubmissionStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - kind
+      - title
+      - tracking_id
     RecordTypeEnum:
       enum:
       - opportunity

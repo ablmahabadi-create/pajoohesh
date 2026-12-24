@@ -108,3 +108,14 @@ CorrectionRequest *---1 Conference (nullable)
 - `Conference` uses UUID pk, `publication_status` from `PublishableModel`, `search_text` from `SearchableModel`, and `version`/review fields for the editorial workflow.
 - `CalendarEvent.EVENT_KIND_CHOICES` gained `conference_deadline` and `conference_event`.
 - Migration note: `conferences/0001_initial.py` is additive; `workspace/0002_*` only adds nullable columns/models and relaxes `FolderItem.opportunity` to nullable (existing rows unchanged); `submissions/0002_*` adds a nullable `conference` FK.
+
+
+## Submissions R09 addition
+
+```
+User 1---* RecordSuggestion             (tracking_id unique, kind: research_need | conference | source,
+                                          title, url, description, details, evidence_url, consent,
+                                          status, review_notes, reviewed_by, reviewed_at)
+```
+
+- `RecordSuggestion` is additive (migration `submissions/0003_recordsuggestion.py`); existing tables are unchanged.

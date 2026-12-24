@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-24 — R09 Public Website & Submissions
+
+### Added
+- `RecordSuggestion` model and migration `submissions/0003_recordsuggestion.py`
+  for research need, conference and source suggestions.
+- Public `POST /api/v1/submissions/record-suggestions/` and tracking
+  `GET /api/v1/submissions/record-suggestions/{tracking_id}/`.
+- Editorial `/api/v1/editorial/record-suggestions/` list/retrieve plus
+  `approve/` and `reject/` actions for reviewers.
+- 5 new submission tests (validation, consent, URL safety, tracking privacy,
+  reviewer permissions, generic correction request and contact).
+
 ## 2026-12-24 — R08 Scientific Conferences
 
 ### Added

@@ -1,4 +1,4 @@
-# PajouhNama — Routes (updated in R08)
+# PajouhNama — Routes (updated in R09)
 
 All routes are bilingual: `/<lang>` where `<lang>` is `fa` (RTL) or `en` (LTR).
 Language-less URLs are rewritten to `/fa/...` by `src/proxy.ts`.
@@ -25,7 +25,7 @@ Header extras: notifications bell → `/[lang]/workspace/notifications`; primary
 | میزکار / Workspace | نمای کلی, ذخیره‌ها, تقویم, برنامه‌ریز, اعلان‌ها |
 | حساب و جست‌وجو / Account & search | ورود `/login`, ثبت‌نام `/login?mode=register`, بازیابی رمز `/login?mode=reset`, جست‌وجوی پیشرفته `/opportunities/advanced` |
 
-No footer link points to a missing route. Public pages and submission forms (`/submit`, `/about`, `/help`, `/faq`, `/privacy`, `/terms`, `/accessibility`) are **not linked** until R09 builds them.
+All footer links point to existing routes. R09 added a public-links row under the footer groups (rendered by both `Footer` in `navigation.tsx` and `SiteShell.tsx` via `PUBLIC_LINKS` in `src/lib/content.ts`): درباره پژوه‌نما `/about`, راهنما `/help`, پرسش‌های متداول `/faq`, روش‌شناسی `/methodology`, منابع `/sources`, پوشش داده‌ها `/coverage`, مشارکت `/submit`, گزارش خطا `/corrections`, تماس `/contact`, حریم خصوصی `/privacy`, شرایط استفاده `/terms`, دسترس‌پذیری `/accessibility`.
 
 ## Implemented page routes
 
@@ -47,6 +47,16 @@ No footer link points to a missing route. Public pages and submission forms (`/s
 | `/[lang]/atlas/programs` | `GET /programs/` | Support programs |
 | `/[lang]/login` | `POST /auth/login/` | Modes: login, register (`?mode=register`), reset (`?mode=reset`) |
 | `/[lang]/workspace` (+ `saved`, `folders`, `compare`, `notes`, `planner`, `calendar`, `watchlist`, `searches`, `notifications`, `alerts`, `history`, `profile`, `settings`, `security`) | `/api/v1/me/*` | R07 real workspace: dashboard, saved, folders, compare, notes, planner, calendar (+ICS), watchlist, alerts, searches, notifications, history, profile/settings/security; R08 saved conferences section + conference links on calendar/planner/folders/notes |
+| `/[lang]/about`, `/[lang]/help`, `/[lang]/methodology` | Static bilingual content (`src/lib/content.ts`) | R09 readable content layout (`ContentPage`): intro, sticky table of contents, prose sections; no invented statistics or contact details. |
+| `/[lang]/faq` | Static FAQ data (`FAQ_ITEMS`) | R09 native `<details>` accordion with 7 bilingual questions and links to contact/help/methodology. |
+| `/[lang]/sources` | `GET /sources/?search=&page=&page_size=18` (public visibility only) | R09 server page: search, source cards (owner, category, country, coverage, last check, website/listing links), real error/empty states, pagination. |
+| `/[lang]/coverage` | Live counts from `/opportunities/`, `/needs/`, `/conferences/`, `/organizations/`, `/countries/`, `/disciplines/`, `/programs/`, `/sources/` | R09 server page: live public counts, per-card `Unavailable` on API failure, explanation of counting rules and cache windows. |
+| `/[lang]/privacy`, `/[lang]/terms`, `/[lang]/accessibility` | Static draft text (`src/lib/content.ts`) | R09 draft legal/accessibility pages with a visible "Draft — not legally reviewed" notice. |
+| `/[lang]/submit` | Static hub | R09 contribution hub linking all forms plus process explanation. |
+| `/[lang]/submit/[kind]` (`opportunity`, `need`, `conference`, `source`) | `POST /submissions/opportunity-suggestions/` or `POST /submissions/record-suggestions/`; tracking `GET /submissions/{code}/` / `GET /submissions/record-suggestions/{code}/` | R09 multi-step client forms (validation, preview, consent, busy/duplicate guard, real server result, tracking code + status lookup). SSG shell with `generateStaticParams`; unknown kind → real 404. |
+| `/[lang]/corrections` | `POST /corrections/` (error report or correction request, optional `?opportunity=`/`?conference=` UUID target); tracking `GET /corrections/{code}/` | R09 mode tabs (گزارش خطا / درخواست اصلاح), 4-step form with preview, field/server/offline errors, tracking result and status lookup. |
+| `/[lang]/contact` | `POST /contact/` | R09 support message form (2 steps with preview), real success panel; page states honestly that no public phone, postal address or email is published. |
+| `/[lang]/[kind]` legacy | `legacyRedirects` in `src/app/routes.ts` | `guide` now redirects to `/[lang]/help`; unknown kinds return real HTTP 404. |
 | `/[lang]/atlas-count?country=XX` | `GET /opportunities/?country=XX&page_size=1` | JSON count for the globe dialog |
 | `/[lang]/admin/*` | admin endpoints | Admin console (redesign R10) |
 | `/_not-found` | — | Branded bilingual 404 |
@@ -56,6 +66,7 @@ No footer link points to a missing route. Public pages and submission forms (`/s
 | Old path | New destination |
 |---|---|
 | `/[lang]/demo` | `/[lang]` (mock showcase retired in R03) |
+| `/[lang]/guide` | `/[lang]/help` (R09) |
 | `/[lang]/country/[id]`, `/[lang]/field/[id]`, `/[lang]/org/[id]` | `/[lang]/atlas/countries`, `/atlas/disciplines`, `/atlas/organizations` |
 | `/[lang]/saved`, `/watch`, `/folder`, `/searches`, `/planner`, `/calendar`, `/alerts`, `/history`, `/profile`, `/settings`, `/compare` | matching `/workspace/*` route (`src/app/routes.ts`) |
 | `/[lang]/directory`, `/org`, `/country`, `/field`, `/program`, `/local` | matching atlas page or home |

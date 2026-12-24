@@ -1,3 +1,13 @@
+# Project status - 2026-12-24 (R09 update)
+
+## R09 update (2026-12-24)
+
+- Added `RecordSuggestion` (`submissions/0003_recordsuggestion.py`) with public
+  create + tracking endpoints and reviewer-only editorial list/approve/reject.
+- Backend suite: **180 tests pass** on SQLite; `schema.yaml` regenerated
+  (0 errors, 3 non-blocking warnings).
+- See the R09 notes in `docs/FRONTEND-COVERAGE.md` and `PROJECT-STATUS.md`.
+
 # Project status - 2026-12-24 (R08 update)
 
 # Project status - 2026-12-21

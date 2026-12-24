@@ -14,13 +14,13 @@ Master progress tracker for **Development Cycle 2**. Status: `[ ]` todo · `[~]`
 - R06 Authentication & Backend Stabilization — DONE (5 tasks)
 - R07 Researcher Workspace — DONE (16 tasks)
 - R08 Scientific Conferences Module — DONE (12 tasks)
-- R09 Public Pages & API Completion — TODO
+- R09 Public Pages & API Completion — DONE (4 tasks)
 - R10 Admin Visual Redesign — TODO
 - R11 Admin Content Management — TODO
 - R12 Editorial Workflow & Data Management — TODO
 - R13 Users, Permissions & Analytics — TODO
 
-Verification at end of R08 (2026-12-24): `npm run typecheck` PASS · `npx eslint .` PASS (0 errors) · `npm run build` PASS · `python manage.py check` PASS · `python manage.py test` 175 tests PASS. Browser E2E blocked (no Chrome; `CHROME_PATH` unset). UI/UX Pro Max skill unavailable in this environment; R08 followed `docs/DESIGN-SYSTEM.md`.
+Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `npm run typecheck` / `npx eslint .` / `npm run build` PASS · built-server SSR + real form POST smoke PASS · `python manage.py test` at R08: 175 PASS; previous R08 verification: `npm run typecheck` PASS · `npx eslint .` PASS (0 errors) · `npm run build` PASS · `python manage.py check` PASS · `python manage.py test` 175 tests PASS. Browser E2E blocked (no Chrome; `CHROME_PATH` unset). UI/UX Pro Max skill unavailable in this environment; R08 followed `docs/DESIGN-SYSTEM.md`.
 
 ## R01 — Frontend Recovery & Verified Audit
 
@@ -110,9 +110,12 @@ Verification at end of R08 (2026-12-24): `npm run typecheck` PASS · `npx eslint
 
 ## R09 — Public Pages & API Completion
 
-- [ ] R09-T01 Build public pages (about, help, FAQ, sources, methodology, privacy, terms, accessibility)
-- [ ] R09-T02 Build submissions/corrections/contact forms wired to API
-- [ ] R09-T03 Remove or fix links to missing routes
+- [x] R09-T01 Public pages: `/[lang]/about`, `help`, `faq`, `methodology`, `sources`, `coverage`, `privacy`, `terms`, `accessibility` on shared `ContentPage` layout; legal pages flagged as unreviewed drafts; no invented contact details, statistics, licenses or partners
+- [x] R09-T02 Contribution forms: `/[lang]/submit` hub + `/[lang]/submit/[kind]` (opportunity, need, conference, source), `/[lang]/corrections` (error report + correction request), `/[lang]/contact`; multi-step validation, preview, consent, duplicate guard, real server errors, tracking code and status lookup; new `RecordSuggestion` backend model + `/submissions/record-suggestions/` + tracking + editorial review (migration `0003`)
+- [x] R09-T03 Footer/navigation public links in main header/footer and `SiteShell`; legacy `/guide` → `/help`; dead nested button in admin users replaced; stale demo copy in `WorkspaceGate` fixed; real HTTP 404 verified for unknown routes and missing records
+- [x] R09-T04 Data-connection audit and docs: `docs/FRONTEND-COVERAGE.md` created; `FEATURE-MATRIX`, `API-COVERAGE`, `ROUTES`, backend contracts/ERD/changelog/status, `schema.yaml` updated
+  - Evidence: `python manage.py check` PASS; `python manage.py test` 180 PASS (6 submissions tests including 5 new); `npm run typecheck` PASS; `npx eslint .` PASS (0 errors, 6 pre-existing warnings); `npm run build` PASS; live built server with temporary SQLite: all 10 content pages, sources, coverage, contact, corrections, submit hub and four forms HTTP 200 in fa/en; 404 checks (`/fa/totally-unknown`, `/fa/privacy-policy`, `/fa/submit/bad`, missing conference/opportunity) return 404; public sources only; coverage counts match seed; real POSTs through Next proxy 201 + tracking GET 200 for contact, opportunity suggestion, record suggestion and correction
+  - Notes: UI/UX Pro Max skill unavailable in this environment (reported); browser interaction and visual QA not run (no Chrome, `CHROME_PATH` unset)
 
 ## R10 — Admin Visual Redesign
 

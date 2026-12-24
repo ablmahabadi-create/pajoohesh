@@ -120,6 +120,45 @@ class CorrectionRequest(UUIDModel, TimeStampedModel):
         return f"{self.tracking_id}: {self.get_report_type_display()}"
 
 
+class RecordSuggestionKind(models.TextChoices):
+    RESEARCH_NEED = "research_need", "Research need"
+    CONFERENCE = "conference", "Conference"
+    SOURCE = "source", "Source"
+
+
+class RecordSuggestion(UUIDModel, TimeStampedModel):
+    """User-submitted suggestion for a research need, conference or source. Never published without review."""
+
+    tracking_id = models.CharField(max_length=20, unique=True, default=generate_tracking_id, editable=False)
+    submitted_by = models.ForeignKey(
+        "auth.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="record_suggestions"
+    )
+    submitter_name = models.CharField(max_length=200, blank=True)
+    submitter_email = models.EmailField(blank=True)
+    kind = models.CharField(max_length=30, choices=RecordSuggestionKind.choices, db_index=True)
+    title = models.CharField(max_length=400)
+    url = models.URLField(blank=True)
+    description = models.TextField()
+    details = models.TextField(blank=True)
+    evidence_url = models.URLField(blank=True)
+    consent = models.BooleanField(default=False)
+    status = models.CharField(
+        max_length=30, choices=SubmissionStatus.choices, default=SubmissionStatus.RECEIVED, db_index=True
+    )
+    review_notes = models.TextField(blank=True)
+    reviewed_by = models.ForeignKey(
+        "auth.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="reviewed_record_suggestions"
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["kind", "status", "-created_at"])]
+
+    def __str__(self):
+        return f"{self.tracking_id}: {self.title}"
+
+
 class ContactMessage(UUIDModel, TimeStampedModel):
     name = models.CharField(max_length=200)
     email = models.EmailField()

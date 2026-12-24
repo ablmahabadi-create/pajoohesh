@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useSignedIn } from "@/lib/auth-session";
+import { PUBLIC_LINKS } from "@/lib/content";
 
 const nav = [
   { href: "", icon: Compass, fa: "خانه", en: "Home" },
@@ -220,6 +221,13 @@ export function SiteShell({
             </span>
           </div>
         </div>
+        <nav className="wrap site-foot-public" aria-label={en ? "Public pages" : "صفحات عمومی"}>
+          {PUBLIC_LINKS.map((item) => (
+            <Link key={item.href} href={`/${lang}${item.href}`}>
+              {en ? item.label.en : item.label.fa}
+            </Link>
+          ))}
+        </nav>
         <div className="wrap site-foot-bottom">
           <span>© {new Date().getFullYear()} {en ? "PajouhNama" : "پژوه‌نما"}</span>
           <span>{en ? "Research discovery platform" : "سامانه کشف و مدیریت فرصت‌های پژوهشی"}</span>

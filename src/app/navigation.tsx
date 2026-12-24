@@ -28,6 +28,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { NAV, FOOTER_GROUPS, BOTTOM_LINKS, type NavItem } from "./menu";
+import { PUBLIC_LINKS } from "@/lib/content";
 import { useAtlas } from "./state";
 
 const BOTTOM_ICONS = [House, Search, Bookmark, CalendarDays, UserRound];
@@ -795,6 +796,13 @@ export function Footer() {
             </div>
           ))}
         </div>
+        <nav className="foot-public" aria-label={t("صفحات عمومی|Public pages")}>
+          {PUBLIC_LINKS.map((item) => (
+            <Link key={item.href} href={`/${lang}${item.href}`}>
+              {t(`${item.label.fa}|${item.label.en}`)}
+            </Link>
+          ))}
+        </nav>
         <div className="line">
           <small>
             ©{" "}
