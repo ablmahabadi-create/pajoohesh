@@ -51,6 +51,32 @@ class UserOpportunityState(TimeStampedModel):
         self.last_viewed_at = at
 
 
+class UserConferenceState(TimeStampedModel):
+    """R08: per-user saved state for a scientific conference."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="conference_states")
+    conference = models.ForeignKey(
+        "conferences.Conference", on_delete=models.CASCADE, related_name="user_states"
+    )
+    is_saved = models.BooleanField(default=False, db_index=True)
+    personal_status = models.CharField(
+        max_length=40, choices=PersonalStatus.choices, default=PersonalStatus.SAVED, db_index=True
+    )
+    personal_notes = models.TextField(blank=True)
+    next_action = models.CharField(max_length=300, blank=True)
+    internal_deadline = models.DateTimeField(null=True, blank=True)
+    saved_at = models.DateTimeField(null=True, blank=True)
+    personal_tags = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        unique_together = [("user", "conference")]
+        ordering = ["-updated_at"]
+        indexes = [models.Index(fields=["user", "is_saved"])]
+
+    def __str__(self):
+        return f"{self.user_id} -> conference {self.conference_id}"
+
+
 class Folder(UUIDModel, TimeStampedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="folders")
     name = models.CharField(max_length=200)
@@ -69,11 +95,14 @@ class Folder(UUIDModel, TimeStampedModel):
 class FolderItem(TimeStampedModel):
     folder = models.ForeignKey(Folder, on_delete=models.CASCADE, related_name="items")
     opportunity = models.ForeignKey(
-        "opportunities.Opportunity", on_delete=models.CASCADE, related_name="folder_items"
+        "opportunities.Opportunity", null=True, blank=True, on_delete=models.CASCADE, related_name="folder_items"
+    )
+    conference = models.ForeignKey(
+        "conferences.Conference", null=True, blank=True, on_delete=models.CASCADE, related_name="folder_items"
     )
 
     class Meta:
-        unique_together = [("folder", "opportunity")]
+        unique_together = [("folder", "opportunity"), ("folder", "conference")]
         ordering = ["-created_at"]
 
 
@@ -81,6 +110,9 @@ class PersonalNote(UUIDModel, TimeStampedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notes")
     opportunity = models.ForeignKey(
         "opportunities.Opportunity", null=True, blank=True, on_delete=models.CASCADE, related_name="notes"
+    )
+    conference = models.ForeignKey(
+        "conferences.Conference", null=True, blank=True, on_delete=models.CASCADE, related_name="notes"
     )
     title = models.CharField(max_length=250)
     body = models.TextField(blank=True)
@@ -99,6 +131,9 @@ class PlannerTask(UUIDModel, TimeStampedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tasks")
     opportunity = models.ForeignKey(
         "opportunities.Opportunity", null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks"
+    )
+    conference = models.ForeignKey(
+        "conferences.Conference", null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks"
     )
     title = models.CharField(max_length=300)
     description = models.TextField(blank=True)
@@ -124,11 +159,16 @@ class CalendarEvent(UUIDModel, TimeStampedModel):
         ("research_task", "Research Task"),
         ("personal_reminder", "Personal Reminder"),
         ("internal_university_deadline", "Internal University Deadline"),
+        ("conference_deadline", "Conference Deadline"),
+        ("conference_event", "Conference Event"),
     ]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="calendar_events")
     opportunity = models.ForeignKey(
         "opportunities.Opportunity", null=True, blank=True, on_delete=models.SET_NULL, related_name="calendar_events"
+    )
+    conference = models.ForeignKey(
+        "conferences.Conference", null=True, blank=True, on_delete=models.SET_NULL, related_name="calendar_events"
     )
     task = models.ForeignKey(
         PlannerTask, null=True, blank=True, on_delete=models.SET_NULL, related_name="calendar_events"
@@ -154,6 +194,9 @@ class Reminder(UUIDModel, TimeStampedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reminders")
     opportunity = models.ForeignKey(
         "opportunities.Opportunity", null=True, blank=True, on_delete=models.CASCADE, related_name="reminders"
+    )
+    conference = models.ForeignKey(
+        "conferences.Conference", null=True, blank=True, on_delete=models.CASCADE, related_name="reminders"
     )
     calendar_event = models.ForeignKey(
         CalendarEvent, null=True, blank=True, on_delete=models.CASCADE, related_name="reminders"

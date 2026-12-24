@@ -58,6 +58,8 @@ export const EVENT_KIND_LABELS: Record<EventKind, string> = {
   research_task: "وظیفه پژوهشی|Research task",
   personal_reminder: "یادآور شخصی|Personal reminder",
   internal_university_deadline: "مهلت داخلی دانشگاه|Internal university deadline",
+  conference_deadline: "مهلت همایش|Conference deadline",
+  conference_event: "رویداد همایش|Conference event",
 };
 
 export const REMINDER_TYPE_LABELS: Record<ReminderType, string> = {

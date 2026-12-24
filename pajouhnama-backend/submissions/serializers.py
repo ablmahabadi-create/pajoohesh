@@ -49,7 +49,7 @@ class CorrectionRequestSerializer(serializers.ModelSerializer):
     class Meta:
         model = CorrectionRequest
         fields = [
-            "id", "tracking_id", "opportunity", "report_type", "field_name", "current_value",
+            "id", "tracking_id", "opportunity", "conference", "report_type", "field_name", "current_value",
             "suggested_value", "description", "evidence_url", "submitter_name", "submitter_email",
             "status", "created_at", "reviewed_at", "resolution", "resolution_reason",
         ]

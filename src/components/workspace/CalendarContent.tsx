@@ -284,7 +284,7 @@ export function CalendarContent({ lang }: { lang: string }) {
                         {dayEvents.slice(0, 2).map((event) => (
                           <span
                             key={event.id}
-                            className={`ws-cal-chip ws-cal-chip--${event.event_kind === "official_deadline" ? "deadline" : event.event_kind === "research_task" ? "task" : "reminder"}`}
+                            className={`ws-cal-chip ws-cal-chip--${event.event_kind.includes("deadline") ? "deadline" : event.event_kind === "research_task" ? "task" : event.event_kind === "conference_event" ? "task" : "reminder"}`}
                           >
                             {event.title}
                           </span>
@@ -330,6 +330,13 @@ export function CalendarContent({ lang }: { lang: string }) {
                               <li>
                                 <a href={`/${lang}/opportunities/${event.opportunity}`}>
                                   {t("فرصت مرتبط", "Linked opportunity")}
+                                </a>
+                              </li>
+                            )}
+                            {event.conference && (
+                              <li>
+                                <a href={`/${lang}/conferences/${event.conference}`}>
+                                  {t("همایش مرتبط", "Linked conference")}
                                 </a>
                               </li>
                             )}

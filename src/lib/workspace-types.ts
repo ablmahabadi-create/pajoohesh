@@ -52,6 +52,8 @@ export const EVENT_KINDS = [
   "research_task",
   "personal_reminder",
   "internal_university_deadline",
+  "conference_deadline",
+  "conference_event",
 ] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
@@ -144,6 +146,37 @@ export type SavedOpportunityInput = {
 
 export type SavedOpportunityPatch = Partial<SavedOpportunityInput>;
 
+/** R08: GET/POST/PATCH /me/saved-conferences/ — workspace.UserConferenceState */
+export type SavedConference = {
+  id: number;
+  user: number;
+  conference: string;
+  conference_title: string;
+  conference_title_fa: string;
+  conference_title_en: string;
+  conference_slug: string;
+  is_saved: boolean;
+  personal_status: PersonalStatus;
+  personal_notes: string;
+  next_action: string;
+  internal_deadline: string | null;
+  saved_at: string | null;
+  personal_tags: string[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type SavedConferenceInput = {
+  conference: string;
+  personal_status?: PersonalStatus;
+  personal_notes?: string;
+  next_action?: string;
+  internal_deadline?: string | null;
+  personal_tags?: string[];
+};
+
+export type SavedConferencePatch = Partial<SavedConferenceInput>;
+
 /** GET/POST/PATCH /me/folders/ — workspace.Folder (UUID pk) */
 export type Folder = {
   id: string;
@@ -167,7 +200,9 @@ export type FolderInput = {
 export type FolderItem = {
   id: string;
   folder: string;
-  opportunity: string;
+  opportunity: string | null;
+  /** R08: conferences can also be stored in folders. */
+  conference: string | null;
   created_at: string;
 };
 
@@ -176,6 +211,7 @@ export type PersonalNote = {
   id: string;
   user: number;
   opportunity: string | null;
+  conference: string | null;
   title: string;
   body: string;
   tag: string;
@@ -192,6 +228,7 @@ export type PersonalNoteInput = {
   importance?: Importance;
   next_action?: string;
   opportunity?: string | null;
+  conference?: string | null;
 };
 
 /** GET/POST/PATCH /me/tasks/ — workspace.PlannerTask (UUID pk) */
@@ -199,6 +236,7 @@ export type PlannerTask = {
   id: string;
   user: number;
   opportunity: string | null;
+  conference: string | null;
   title: string;
   description: string;
   priority: TaskPriority;
@@ -220,6 +258,7 @@ export type PlannerTaskInput = {
   reminder_date?: string | null;
   notes?: string;
   opportunity?: string | null;
+  conference?: string | null;
 };
 
 /** GET/POST/PATCH /me/calendar/ — workspace.CalendarEvent (UUID pk) */
@@ -227,6 +266,7 @@ export type CalendarEvent = {
   id: string;
   user: number;
   opportunity: string | null;
+  conference: string | null;
   task: string | null;
   event_kind: EventKind;
   title: string;
@@ -249,6 +289,7 @@ export type CalendarEventInput = {
   all_day?: boolean;
   timezone?: string;
   opportunity?: string | null;
+  conference?: string | null;
 };
 
 /** GET/POST/PATCH /me/reminders/ — workspace.Reminder (UUID pk) */
@@ -256,6 +297,7 @@ export type Reminder = {
   id: string;
   user: number;
   opportunity: string | null;
+  conference: string | null;
   calendar_event: string | null;
   reminder_type: ReminderType;
   custom_offset_minutes: number | null;
@@ -280,6 +322,7 @@ export type ReminderInput = {
   is_active?: boolean;
   notes?: string;
   opportunity?: string | null;
+  conference?: string | null;
   calendar_event?: string | null;
 };
 

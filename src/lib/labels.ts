@@ -60,6 +60,7 @@ export const COLLECTION_TYPES: Record<string, string> = {
   rolling: "بدون مهلت ثابت|Rolling calls",
   closed: "بسته‌شده|Closed calls",
   archived: "آرشیو|Archived",
+  conferences: "همایش‌های علمی|Scientific conferences",
   all: "همه|All",
 };
 
@@ -181,6 +182,7 @@ export const SEARCH_MODES: Record<string, string> = {
 export const RECORD_TYPES: Record<string, string> = {
   opportunity: "فرصت پژوهشی|Research opportunity",
   research_need: "نیاز پژوهشی|Research need",
+  conference: "همایش علمی|Scientific conference",
   research_program: "برنامه حمایتی|Research program",
   funded_project: "پروژه بودجه‌دار|Funded project",
 };

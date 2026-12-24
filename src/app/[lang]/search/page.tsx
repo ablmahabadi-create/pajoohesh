@@ -25,6 +25,7 @@ import {
   buildQuery,
   listResults,
   localizeTitle,
+  type ConferenceListItem,
   type Country,
   type Discipline,
   type FacetsResponse,
@@ -39,6 +40,8 @@ import { serverFetch, type ServerResult } from "@/lib/server-api";
 import { deadlineInfo, activeFilterCount, makeT } from "@/lib/discovery";
 import { formatDateDual, tehranToday } from "@/lib/format";
 import { RECORD_TYPES, label } from "@/lib/labels";
+import { ConferenceCard } from "@/components/conferences/conference-card";
+import { confTitle } from "@/lib/conferences";
 import {
   pageUrl,
   parseQuery,
@@ -311,21 +314,28 @@ export default async function SearchPage({
                       </p>
                       <ul className="related-list">
                         {related.map((hit) => {
-                          const item = hit.data as OpportunityListItem & ResearchNeed;
+                          const item = hit.data as OpportunityListItem & ResearchNeed & ConferenceListItem;
                           const isOpportunity = hit.record_type === "opportunity";
+                          const isConference = hit.record_type === "conference";
                           const href = isOpportunity
                             ? `/${lang}/opportunities/${hit.id}/${item.slug || "detail"}`
-                            : `/${lang}/needs/${hit.id}`;
+                            : isConference
+                              ? `/${lang}/conferences/${hit.id}`
+                              : `/${lang}/needs/${hit.id}`;
                           return (
                             <li key={`related-${hit.record_type}-${hit.id}`}>
                               <span
                                 className={`badge badge--${
-                                  isOpportunity ? "info" : "neutral"
+                                  isOpportunity || isConference ? "info" : "neutral"
                                 }`}
                               >
-                                {label(RECORD_TYPES, isOpportunity ? "opportunity" : "research_need", en)}
+                                {label(RECORD_TYPES, hit.record_type, en)}
                               </span>
-                              <Link href={href}>{localizeTitle(item, lang)}</Link>
+                              <Link href={href}>
+                                {isConference
+                                  ? confTitle(item, lang)
+                                  : localizeTitle(item, lang)}
+                              </Link>
                             </li>
                           );
                         })}
@@ -364,6 +374,16 @@ function SearchHitCard({
         item={hit.data as OpportunityListItem}
         lang={lang}
         view={view}
+      />
+    );
+  }
+  if (hit.record_type === "conference") {
+    return (
+      <ConferenceCard
+        item={hit.data as ConferenceListItem}
+        lang={lang}
+        view={view}
+        today={today}
       />
     );
   }

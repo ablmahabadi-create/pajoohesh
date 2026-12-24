@@ -397,6 +397,13 @@ export function PlannerContent({ lang }: { lang: string }) {
                               </a>
                             </li>
                           )}
+                          {task.conference && (
+                            <li>
+                              <a href={`/${lang}/conferences/${task.conference}`}>
+                                {t("همایش مرتبط", "Linked conference")}
+                              </a>
+                            </li>
+                          )}
                         </ul>
                       </div>
                       <div className="ws-row__actions">
@@ -473,6 +480,13 @@ export function PlannerContent({ lang }: { lang: string }) {
                           <a href={`/${lang}/opportunities/${reminder.opportunity}`}>
                             {data.savedTitles.get(reminder.opportunity) ||
                               t("فرصت مرتبط", "Linked opportunity")}
+                          </a>
+                        </li>
+                      )}
+                      {reminder.conference && (
+                        <li>
+                          <a href={`/${lang}/conferences/${reminder.conference}`}>
+                            {t("همایش مرتبط", "Linked conference")}
                           </a>
                         </li>
                       )}

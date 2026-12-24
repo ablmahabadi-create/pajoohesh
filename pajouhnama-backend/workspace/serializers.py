@@ -15,6 +15,7 @@ from .models import (
     Reminder,
     SavedSearch,
     SearchHistory,
+    UserConferenceState,
     UserOpportunityState,
     Watchlist,
 )
@@ -29,6 +30,18 @@ class UserOpportunityStateSerializer(serializers.ModelSerializer):
         read_only_fields = ["user", "viewed_at", "last_viewed_at", "saved_at"]
 
 
+class UserConferenceStateSerializer(serializers.ModelSerializer):
+    conference_title = serializers.CharField(source="conference.title_fa", read_only=True)
+    conference_title_fa = serializers.CharField(source="conference.title_fa", read_only=True)
+    conference_title_en = serializers.CharField(source="conference.title_en", read_only=True)
+    conference_slug = serializers.CharField(source="conference.slug", read_only=True)
+
+    class Meta:
+        model = UserConferenceState
+        fields = "__all__"
+        read_only_fields = ["user", "saved_at"]
+
+
 class FolderSerializer(serializers.ModelSerializer):
     item_count = serializers.IntegerField(source="items.count", read_only=True)
 
@@ -41,13 +54,22 @@ class FolderSerializer(serializers.ModelSerializer):
 class FolderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = FolderItem
-        fields = ["id", "folder", "opportunity", "created_at"]
+        fields = ["id", "folder", "opportunity", "conference", "created_at"]
         read_only_fields = ["created_at"]
 
     def validate_folder(self, value):
         if value.user_id != self.context["request"].user.id:
             raise serializers.ValidationError("Invalid folder.")
         return value
+
+    def validate(self, attrs):
+        opportunity = attrs.get("opportunity", getattr(self.instance, "opportunity", None))
+        conference = attrs.get("conference", getattr(self.instance, "conference", None))
+        if not opportunity and not conference:
+            raise serializers.ValidationError("Provide either an opportunity or a conference.")
+        if opportunity and conference:
+            raise serializers.ValidationError("Provide only one of opportunity or conference.")
+        return attrs
 
 
 class PersonalNoteSerializer(serializers.ModelSerializer):
@@ -81,6 +103,13 @@ class ReminderSerializer(serializers.ModelSerializer):
         model = Reminder
         fields = "__all__"
         read_only_fields = ["user", "last_triggered_at"]
+
+    def validate(self, attrs):
+        opportunity = attrs.get("opportunity", getattr(self.instance, "opportunity", None))
+        conference = attrs.get("conference", getattr(self.instance, "conference", None))
+        if opportunity and conference:
+            raise serializers.ValidationError("Link a reminder to either an opportunity or a conference, not both.")
+        return attrs
 
     def validate_calendar_event(self, value):
         if value and value.user_id != self.context["request"].user.id:

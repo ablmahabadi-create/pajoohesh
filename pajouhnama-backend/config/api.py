@@ -2,6 +2,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path("", include("opportunities.api_urls")),
+    path("", include("conferences.api_urls")),
     path("", include("research_needs.api_urls")),
     path("", include("programs.api_urls")),
     path("", include("organizations.api_urls")),

@@ -7,10 +7,11 @@ from rest_framework.exceptions import ValidationError
 
 from common.pagination import StandardPagination
 from opportunities.filters import OpportunityFilter
+from conferences.serializers import ConferenceListSerializer
 from opportunities.serializers import OpportunityListSerializer
 from research_needs.serializers import ResearchNeedSerializer
 
-from .engine import SearchEngine, parse_query, published_needs, published_opportunities
+from .engine import SearchEngine, parse_query, published_conferences, published_needs, published_opportunities
 from .glossary import build_maps
 from .models import GlossaryTerm
 
@@ -23,6 +24,8 @@ def _engine() -> SearchEngine:
 def _serialize_hit(record_type, record_id, matched_field, obj, tier=None):
     if record_type == "opportunity":
         payload = OpportunityListSerializer(obj).data
+    elif record_type == "conference":
+        payload = ConferenceListSerializer(obj).data
     else:
         payload = ResearchNeedSerializer(obj).data
     result = {
@@ -48,12 +51,18 @@ def _search(params):
         raise ValidationError(filterset.errors)
     opportunities = filterset.qs.distinct()
     needs = published_needs()
+    conferences = published_conferences()
     collection = params.get("collection_type")
     if collection == "needs":
         opportunities = opportunities.none()
+        conferences = conferences.none()
+    elif collection == "conferences":
+        opportunities = opportunities.none()
+        needs = needs.none()
     elif collection and collection != "all":
         needs = needs.none()
-    return query, _engine().search(query, opportunities, needs)
+        conferences = conferences.none()
+    return query, _engine().search(query, opportunities, needs, conferences=conferences)
 
 
 class SearchView(APIView):
@@ -114,6 +123,11 @@ class SearchFacetsView(APIView):
             rows = queryset.values(field).annotate(count=Count("id", distinct=True)).order_by("-count")
             return [{"value": r[field], "count": r["count"]} for r in rows if r[field] not in (None, "")]
 
+        record_type_counts: dict[str, int] = {}
+        for hit in hits:
+            kind = hit.record_type if hasattr(hit, "record_type") else hit["record_type"]
+            record_type_counts[kind] = record_type_counts.get(kind, 0) + 1
+
         discipline_rows = (
             queryset.values("disciplines__name_fa")
             .annotate(count=Count("id", distinct=True))
@@ -123,6 +137,7 @@ class SearchFacetsView(APIView):
             {
                 "count": len(hits),
                 "facets": {
+                    "record_type": [{"value": key, "count": value} for key, value in record_type_counts.items()],
                     "opportunity_type": counts("opportunity_type"),
                     "acceptance_status": counts("acceptance_status"),
                     "currency": counts("currency"),
@@ -152,4 +167,6 @@ class SearchSuggestionsView(APIView):
                 suggestions.append({"type": "glossary", "term": term.term, "language": term.language})
             for op in published_opportunities().filter(search_text__contains=normalized)[:limit]:
                 suggestions.append({"type": "opportunity", "id": str(op.pk), "title": op.original_title})
+            for conf in published_conferences().filter(search_text__contains=normalized)[:limit]:
+                suggestions.append({"type": "conference", "id": str(conf.pk), "title": conf.title_en or conf.title_fa})
         return Response({"results": suggestions[: limit * 2]})

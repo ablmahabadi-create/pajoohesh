@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-24 — R08 Scientific Conferences
+
+### Added
+- New `conferences` Django app: `Conference`, `ConferenceIndexing`,
+  `ConferenceDeadlineExtension`, `ConferenceRevision`.
+- Public API `/api/v1/conferences/` (list, detail, facets, calendar, ICS) with
+  search, filters, ordering and pagination; only published records are public.
+- Editorial API `/api/v1/editorial/conferences/` (draft, review, publish,
+  archive, extend-deadline, revision workflow) and
+  `/api/v1/editorial/conference-indexings/` (claim vs independent verification).
+- `UserConferenceState` + `/api/v1/me/saved-conferences/`.
+- Nullable `conference` relations on workspace folder items, notes, planner
+  tasks, calendar events and reminders; new calendar event kinds
+  `conference_deadline` and `conference_event`.
+- `CorrectionRequest.conference` for conference error reports.
+- Search includes published conferences (`record_type=conference`,
+  `collection_type=conferences`).
+- 21 conference tests (public visibility, filters, collections, independent
+  statuses, calendar, ICS, search, editorial workflow, extensions, indexing
+  claims, workspace integration).
+
 ## 2026-12-21
 
 ### Added

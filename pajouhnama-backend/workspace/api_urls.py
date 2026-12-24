@@ -17,6 +17,7 @@ from .views import (
     PlannerTaskViewSet,
     RecommendationFeedbackViewSet,
     ReminderViewSet,
+    SavedConferenceViewSet,
     SavedOpportunityViewSet,
     SavedSearchViewSet,
     SearchHistoryViewSet,
@@ -25,6 +26,7 @@ from .views import (
 
 router = DefaultRouter()
 router.register("me/saved-opportunities", SavedOpportunityViewSet, basename="saved-opportunity")
+router.register("me/saved-conferences", SavedConferenceViewSet, basename="saved-conference")
 router.register("me/folders", FolderViewSet, basename="folder")
 router.register("me/folder-items", FolderItemViewSet, basename="folder-item")
 router.register("me/notes", PersonalNoteViewSet, basename="note")

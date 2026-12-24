@@ -128,12 +128,23 @@ class SearchEngine:
         short_title = getattr(obj, "short_title", "")
         if short_title:
             values.append(short_title)
+        acronym = getattr(obj, "acronym", "")
+        if acronym:
+            values.append(acronym)
         return values
 
     @staticmethod
     def _keyword_text(obj) -> str:
         if obj.__class__.__name__ == "Opportunity":
             keywords = [keyword.keyword for keyword in obj.keywords.all()]
+        elif obj.__class__.__name__ == "Conference":
+            topics = []
+            for topic in getattr(obj, "scientific_topics", []) or []:
+                if isinstance(topic, dict):
+                    topics.extend(str(value) for value in topic.values())
+                else:
+                    topics.append(str(topic))
+            keywords = topics + [getattr(obj, "acronym", "")]
         else:
             keywords = getattr(obj, "keywords", []) or []
         return " ".join(str(k) for k in keywords)
@@ -143,6 +154,8 @@ class SearchEngine:
         parts = [
             getattr(obj, "original_title", ""),
             getattr(obj, "title", ""),
+            getattr(obj, "title_fa", ""),
+            getattr(obj, "title_en", ""),
             (getattr(obj, "localized_titles", {}) or {}).get("fa", ""),
             (getattr(obj, "localized_titles", {}) or {}).get("en", ""),
         ]
@@ -161,6 +174,8 @@ class SearchEngine:
                     getattr(obj, "summary", ""),
                     getattr(obj, "problem_statement", ""),
                     getattr(obj, "main_objective", ""),
+                    getattr(obj, "introduction_fa", ""),
+                    getattr(obj, "introduction_en", ""),
                 ]
             )
         )
@@ -222,7 +237,7 @@ class SearchEngine:
 
     @staticmethod
     def _hit(obj, record_type, tier, field_name, terms) -> SearchHit:
-        published = getattr(obj, "publication_date", None)
+        published = getattr(obj, "publication_date", None) or getattr(obj, "published_at", None)
         sort_key = (tier, -_timestamp(published), str(obj.pk))
         return SearchHit(
             record_type=record_type,
@@ -235,11 +250,13 @@ class SearchEngine:
         )
 
     # -- public API ----------------------------------------------------------
-    def search(self, query: ParsedQuery, opportunities, needs, limit: int | None = None) -> dict:
+    def search(self, query: ParsedQuery, opportunities, needs, conferences=None, limit: int | None = None) -> dict:
         opportunities = self._candidates(opportunities, query)
         needs = self._candidates(needs, query)
+        conferences = self._candidates(conferences if conferences is not None else [], query)
         opportunities = list(opportunities if limit is None else opportunities[:limit])
         needs = list(needs if limit is None else needs[:limit])
+        conferences = list(conferences if limit is None else conferences[:limit])
         hits: list[SearchHit] = []
         for obj in opportunities:
             hit = self._rank(obj, "opportunity", query)
@@ -249,13 +266,17 @@ class SearchEngine:
             hit = self._rank(obj, "research_need", query)
             if hit:
                 hits.append(hit)
+        for obj in conferences:
+            hit = self._rank(obj, "conference", query)
+            if hit:
+                hits.append(hit)
         hits.sort(key=lambda h: h.sort_key)
 
         related: list[dict] = []
         related_terms = self.related_terms(query)
         if related_terms:
             seen = {h.record_id for h in hits}
-            for obj in opportunities + needs:
+            for obj in opportunities + needs + conferences:
                 if str(obj.pk) in seen:
                     continue
                 hit = next((candidate for term in related_terms
@@ -282,7 +303,7 @@ class SearchEngine:
             if terms:
                 condition = reduce(or_, (Q(search_text__contains=term) for term in terms))
                 queryset = queryset.filter(condition | Q(search_text=""))
-        if query.tokens:
+        if query.tokens and getattr(getattr(queryset, "model", None), "__name__", "") in {"Opportunity", "ResearchNeed"}:
             queryset = self._order_by_db_tier(queryset, query)
         return queryset
 
@@ -321,7 +342,12 @@ class SearchEngine:
 
 
 def _record_type(obj) -> str:
-    return "opportunity" if obj.__class__.__name__ == "Opportunity" else "research_need"
+    name = obj.__class__.__name__
+    if name == "Opportunity":
+        return "opportunity"
+    if name == "Conference":
+        return "conference"
+    return "research_need"
 
 
 def _timestamp(value):
@@ -345,3 +371,11 @@ def published_needs():
     from research_needs.models import ResearchNeed
 
     return ResearchNeed.objects.filter(publication_status=PublicationStatus.PUBLISHED)
+
+
+def published_conferences():
+    from conferences.models import Conference
+
+    return Conference.objects.filter(publication_status=PublicationStatus.PUBLISHED).prefetch_related(
+        "disciplines", "organizers", "sponsors", "indexings"
+    )

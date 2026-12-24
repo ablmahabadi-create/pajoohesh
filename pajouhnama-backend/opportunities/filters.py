@@ -8,6 +8,7 @@ from .models import EligibilityCondition, Opportunity
 COLLECTION_CHOICES = (
     ("open", "Open Opportunities"),
     ("needs", "Research Needs"),
+    ("conferences", "Scientific Conferences"),
     ("upcoming", "Upcoming Calls"),
     ("rolling", "Rolling Calls"),
     ("closed", "Closed Calls"),
@@ -59,7 +60,7 @@ class OpportunityFilter(df.FilterSet):
             return queryset.filter(acceptance_status=AcceptanceStatus.CLOSED, is_archived=False)
         if value == "archived":
             return queryset.filter(is_archived=True)
-        if value == "needs":
+        if value in {"needs", "conferences"}:
             return queryset.none()
         return queryset
 

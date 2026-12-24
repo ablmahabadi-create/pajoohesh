@@ -689,6 +689,281 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/conferences/:
+    get:
+      operationId: api_v1_conferences_list
+      parameters:
+      - in: query
+        name: accepting
+        schema:
+          type: string
+      - in: query
+        name: attendance_mode
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - hybrid
+            - in_person
+            - online
+        description: |-
+          * `in_person` - In person
+          * `online` - Online
+          * `hybrid` - Hybrid
+        explode: true
+        style: form
+      - in: query
+        name: collection
+        schema:
+          type: string
+          enum:
+          - all
+          - archive
+          - closing_soon
+          - international
+          - national
+          - open_paper
+          - upcoming
+        description: |-
+          * `all` - All conferences
+          * `national` - National conferences
+          * `international` - International conferences
+          * `open_paper` - Accepting papers
+          * `closing_soon` - Closing soon (14 days)
+          * `upcoming` - Upcoming conferences
+          * `archive` - Past / archive
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: query
+        name: deadline_after
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: deadline_before
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: discipline
+        schema:
+          type: integer
+      - in: query
+        name: event_type
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - colloquium
+            - conference
+            - congress
+            - forum
+            - other
+            - seminar
+            - symposium
+            - workshop
+        description: |-
+          * `conference` - Conference
+          * `congress` - Congress
+          * `symposium` - Symposium
+          * `workshop` - Workshop
+          * `seminar` - Seminar
+          * `forum` - Forum
+          * `colloquium` - Colloquium
+          * `other` - Other
+        explode: true
+        style: form
+      - in: query
+        name: index
+        schema:
+          type: string
+          enum:
+          - civilica
+          - isc
+          - other
+          - scopus
+          - web_of_science
+        description: |-
+          * `scopus` - Scopus
+          * `web_of_science` - Web of Science
+          * `isc` - ISC
+          * `civilica` - Civilica
+          * `other` - Other
+      - in: query
+        name: is_extended
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود.
+        schema:
+          type: string
+      - in: query
+        name: organization
+        schema:
+          type: number
+      - name: page
+        required: false
+        in: query
+        description: یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: تعداد نتایج برای نمایش در هر صفحه.
+        schema:
+          type: integer
+      - in: query
+        name: scope
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - international
+            - national
+        description: |-
+          * `national` - National
+          * `international` - International
+        explode: true
+        style: form
+      - name: search
+        required: false
+        in: query
+        description: یک عبارت جستجو.
+        schema:
+          type: string
+      - in: query
+        name: start_after
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: start_before
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: verified_index
+        schema:
+          type: boolean
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConferenceListList'
+          description: ''
+  /api/v1/conferences/{id}/:
+    get:
+      operationId: api_v1_conferences_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceDetail'
+          description: ''
+  /api/v1/conferences/{id}/ics/:
+    get:
+      operationId: api_v1_conferences_ics_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - conferences
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: ''
+  /api/v1/conferences/calendar/:
+    get:
+      operationId: api_v1_conferences_calendar_retrieve
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: YYYY-MM; defaults to the current month
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - conferences
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/conferences/facets/:
+    get:
+      operationId: api_v1_conferences_facets_retrieve
+      tags:
+      - conferences
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/contact/:
     post:
       operationId: api_v1_contact_create
@@ -964,6 +1239,674 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /api/v1/editorial/conference-indexings/:
+    get:
+      operationId: api_v1_editorial_conference_indexings_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: تعداد نتایج برای نمایش در هر صفحه.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: یک عبارت جستجو.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConferenceIndexingList'
+          description: ''
+    post:
+      operationId: api_v1_editorial_conference_indexings_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceIndexing'
+          description: ''
+  /api/v1/editorial/conference-indexings/{id}/:
+    get:
+      operationId: api_v1_editorial_conference_indexings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این conference indexing را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceIndexing'
+          description: ''
+    put:
+      operationId: api_v1_editorial_conference_indexings_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این conference indexing را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceIndexing'
+          description: ''
+    patch:
+      operationId: api_v1_editorial_conference_indexings_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این conference indexing را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConferenceIndexingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedConferenceIndexingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedConferenceIndexingRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceIndexing'
+          description: ''
+    delete:
+      operationId: api_v1_editorial_conference_indexings_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این conference indexing را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/editorial/conference-indexings/{id}/verify/:
+    post:
+      operationId: api_v1_editorial_conference_indexings_verify_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این conference indexing را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceIndexingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceIndexing'
+          description: ''
+  /api/v1/editorial/conferences/:
+    get:
+      operationId: api_v1_editorial_conferences_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: تعداد نتایج برای نمایش در هر صفحه.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: یک عبارت جستجو.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConferenceListList'
+          description: ''
+    post:
+      operationId: api_v1_editorial_conferences_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceWrite'
+          description: ''
+  /api/v1/editorial/conferences/{id}/:
+    get:
+      operationId: api_v1_editorial_conferences_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceDetail'
+          description: ''
+    put:
+      operationId: api_v1_editorial_conferences_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceWrite'
+          description: ''
+    patch:
+      operationId: api_v1_editorial_conferences_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConferenceWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedConferenceWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedConferenceWriteRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceWrite'
+          description: ''
+  /api/v1/editorial/conferences/{id}/archive/:
+    post:
+      operationId: api_v1_editorial_conferences_archive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceList'
+          description: ''
+  /api/v1/editorial/conferences/{id}/extend-deadline/:
+    post:
+      operationId: api_v1_editorial_conferences_extend_deadline_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - editorial
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceDeadlineExtension'
+          description: ''
+  /api/v1/editorial/conferences/{id}/publish/:
+    post:
+      operationId: api_v1_editorial_conferences_publish_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceList'
+          description: ''
+  /api/v1/editorial/conferences/{id}/review/:
+    post:
+      operationId: api_v1_editorial_conferences_review_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceListRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceList'
+          description: ''
+  /api/v1/editorial/conferences/{id}/revisions/:
+    get:
+      operationId: api_v1_editorial_conferences_revisions_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: تعداد نتایج برای نمایش در هر صفحه.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: یک عبارت جستجو.
+        schema:
+          type: string
+      tags:
+      - editorial
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConferenceRevisionList'
+          description: ''
+    post:
+      operationId: api_v1_editorial_conferences_revisions_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - editorial
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConferenceRevisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConferenceRevisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConferenceRevisionRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceRevision'
+          description: ''
+  /api/v1/editorial/conferences/{id}/revisions/{revision_id}/publish/:
+    post:
+      operationId: api_v1_editorial_conferences_revisions_publish_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      - in: path
+        name: revision_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - editorial
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceList'
+          description: ''
+  /api/v1/editorial/conferences/{id}/revisions/{revision_id}/review/:
+    post:
+      operationId: api_v1_editorial_conferences_revisions_review_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      - in: path
+        name: revision_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - editorial
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceRevision'
           description: ''
   /api/v1/editorial/corrections/:
     get:
@@ -3882,6 +4825,176 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/saved-conferences/:
+    get:
+      operationId: api_v1_me_saved_conferences_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: تعداد نتایج برای نمایش در هر صفحه.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: یک عبارت جستجو.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserConferenceStateList'
+          description: ''
+    post:
+      operationId: api_v1_me_saved_conferences_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserConferenceStateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserConferenceStateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserConferenceStateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserConferenceState'
+          description: ''
+  /api/v1/me/saved-conferences/{id}/:
+    get:
+      operationId: api_v1_me_saved_conferences_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این user conference state را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserConferenceState'
+          description: ''
+    put:
+      operationId: api_v1_me_saved_conferences_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این user conference state را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserConferenceStateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserConferenceStateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserConferenceStateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserConferenceState'
+          description: ''
+    patch:
+      operationId: api_v1_me_saved_conferences_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این user conference state را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserConferenceStateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserConferenceStateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserConferenceStateRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserConferenceState'
+          description: ''
+    delete:
+      operationId: api_v1_me_saved_conferences_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این user conference state را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/me/saved-opportunities/:
     get:
       operationId: api_v1_me_saved_opportunities_list
@@ -4729,6 +5842,7 @@ paths:
           - all
           - archived
           - closed
+          - conferences
           - needs
           - open
           - rolling
@@ -4736,6 +5850,7 @@ paths:
         description: |-
           * `open` - Open Opportunities
           * `needs` - Research Needs
+          * `conferences` - Scientific Conferences
           * `upcoming` - Upcoming Calls
           * `rolling` - Rolling Calls
           * `closed` - Closed Calls
@@ -5567,6 +6682,16 @@ components:
         * `legal_entity` - Legal Entity
         * `other` - Other
         * `unknown` - Unknown
+    AttendanceModeEnum:
+      enum:
+      - in_person
+      - online
+      - hybrid
+      type: string
+      description: |-
+        * `in_person` - In person
+        * `online` - Online
+        * `hybrid` - Hybrid
     AuditLog:
       type: object
       properties:
@@ -5660,6 +6785,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
         task:
           type: string
           format: uuid
@@ -5700,6 +6829,10 @@ components:
           type: string
           maxLength: 200
         opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
           type: string
           format: uuid
           nullable: true
@@ -5817,6 +6950,1020 @@ components:
             format: uuid
       required:
       - opportunities
+    ConferenceDeadlineExtension:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        conference:
+          type: string
+          format: uuid
+          readOnly: true
+        field_name:
+          type: string
+          readOnly: true
+        field_display:
+          type: string
+          readOnly: true
+        old_value:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        new_value:
+          type: string
+          format: date-time
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        extended_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - conference
+      - created_at
+      - extended_by
+      - field_display
+      - field_name
+      - id
+      - new_value
+      - old_value
+      - reason
+    ConferenceDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 320
+          pattern: ^[-a-zA-Z0-9_]+$
+        title_fa:
+          type: string
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        title_localized:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        country:
+          type: integer
+          nullable: true
+        country_name_fa:
+          type: string
+          readOnly: true
+        country_name_en:
+          type: string
+          readOnly: true
+        country_iso:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        is_extended:
+          type: boolean
+        paper_acceptance_status:
+          type: string
+          readOnly: true
+        registration_status:
+          type: string
+          readOnly: true
+        event_status:
+          type: string
+          readOnly: true
+        verified_indexes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        claimed_indexes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        discipline_names:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        organizer_names:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        scientific_topics: {}
+        languages: {}
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        introduction_fa:
+          type: string
+        introduction_en:
+          type: string
+        submission_conditions_fa:
+          type: string
+        submission_conditions_en:
+          type: string
+        fees: {}
+        contact_information: {}
+        files: {}
+        registration_url:
+          type: string
+          format: uri
+          maxLength: 200
+        paper_submission_url:
+          type: string
+          format: uri
+          maxLength: 200
+        organizers:
+          type: array
+          items:
+            type: integer
+        sponsors:
+          type: array
+          items:
+            type: integer
+        disciplines:
+          type: array
+          items:
+            type: integer
+        sources:
+          type: array
+          items:
+            type: integer
+        primary_source:
+          type: integer
+          nullable: true
+        primary_source_name:
+          type: string
+          readOnly: true
+        indexings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConferenceIndexing'
+          readOnly: true
+        deadline_extensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConferenceDeadlineExtension'
+          readOnly: true
+        organizers_detail:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        sponsors_detail:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        sources_detail:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        timeline:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        review_status:
+          type: string
+          maxLength: 60
+        last_reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        publication_status:
+          $ref: '#/components/schemas/PublicationStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - claimed_indexes
+      - country_iso
+      - country_name_en
+      - country_name_fa
+      - created_at
+      - deadline_extensions
+      - discipline_names
+      - event_status
+      - id
+      - indexings
+      - organizer_names
+      - organizers_detail
+      - paper_acceptance_status
+      - primary_source_name
+      - registration_status
+      - sources_detail
+      - sponsors_detail
+      - timeline
+      - title_fa
+      - title_localized
+      - updated_at
+      - verified_indexes
+    ConferenceIndexing:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        conference:
+          type: string
+          format: uuid
+        index_name:
+          $ref: '#/components/schemas/IndexNameEnum'
+        other_index_name:
+          type: string
+          maxLength: 160
+        index_display:
+          type: string
+          readOnly: true
+        verification_status:
+          $ref: '#/components/schemas/ConferenceIndexingVerificationStatusEnum'
+        verification_display:
+          type: string
+          readOnly: true
+        is_verified:
+          type: boolean
+          readOnly: true
+        evidence_url:
+          type: string
+          format: uri
+          maxLength: 200
+        verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        verified_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - conference
+      - created_at
+      - id
+      - index_display
+      - index_name
+      - is_verified
+      - updated_at
+      - verification_display
+      - verified_at
+      - verified_by
+    ConferenceIndexingRequest:
+      type: object
+      properties:
+        conference:
+          type: string
+          format: uuid
+        index_name:
+          $ref: '#/components/schemas/IndexNameEnum'
+        other_index_name:
+          type: string
+          maxLength: 160
+        verification_status:
+          $ref: '#/components/schemas/ConferenceIndexingVerificationStatusEnum'
+        evidence_url:
+          type: string
+          format: uri
+          maxLength: 200
+        notes:
+          type: string
+      required:
+      - conference
+      - index_name
+    ConferenceIndexingVerificationStatusEnum:
+      enum:
+      - organizer_claim
+      - independently_verified
+      - rejected
+      - unknown
+      type: string
+      description: |-
+        * `organizer_claim` - Claimed by organizer (not verified)
+        * `independently_verified` - Independently verified
+        * `rejected` - Claim rejected
+        * `unknown` - Unknown
+    ConferenceList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 320
+          pattern: ^[-a-zA-Z0-9_]+$
+        title_fa:
+          type: string
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        title_localized:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        country:
+          type: integer
+          nullable: true
+        country_name_fa:
+          type: string
+          readOnly: true
+        country_name_en:
+          type: string
+          readOnly: true
+        country_iso:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        is_extended:
+          type: boolean
+        paper_acceptance_status:
+          type: string
+          readOnly: true
+        registration_status:
+          type: string
+          readOnly: true
+        event_status:
+          type: string
+          readOnly: true
+        verified_indexes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        claimed_indexes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        discipline_names:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        organizer_names:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        scientific_topics: {}
+        languages: {}
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - claimed_indexes
+      - country_iso
+      - country_name_en
+      - country_name_fa
+      - discipline_names
+      - event_status
+      - id
+      - organizer_names
+      - paper_acceptance_status
+      - registration_status
+      - title_fa
+      - title_localized
+      - verified_indexes
+    ConferenceListRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 320
+          pattern: ^[-a-zA-Z0-9_]+$
+        title_fa:
+          type: string
+          minLength: 1
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        country:
+          type: integer
+          nullable: true
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        is_extended:
+          type: boolean
+        scientific_topics: {}
+        languages: {}
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - title_fa
+    ConferenceRevision:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        conference:
+          type: string
+          format: uuid
+          readOnly: true
+        payload: {}
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status2d4Enum'
+          readOnly: true
+        base_version:
+          type: integer
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        reviewed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        review_notes:
+          type: string
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - base_version
+      - conference
+      - created_at
+      - created_by
+      - id
+      - published_at
+      - review_notes
+      - reviewed_at
+      - reviewed_by
+      - status
+      - updated_at
+    ConferenceRevisionRequest:
+      type: object
+      properties:
+        payload: {}
+    ConferenceWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        publication_status:
+          allOf:
+          - $ref: '#/components/schemas/PublicationStatusEnum'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title_fa:
+          type: string
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        introduction_fa:
+          type: string
+        introduction_en:
+          type: string
+        submission_conditions_fa:
+          type: string
+        submission_conditions_en:
+          type: string
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        scientific_topics: {}
+        languages: {}
+        fees: {}
+        contact_information: {}
+        files: {}
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        registration_url:
+          type: string
+          format: uri
+          maxLength: 200
+        paper_submission_url:
+          type: string
+          format: uri
+          maxLength: 200
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        is_extended:
+          type: boolean
+          readOnly: true
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        review_status:
+          type: string
+          readOnly: true
+        review_notes:
+          type: string
+          readOnly: true
+        reviewer_reference:
+          type: string
+          readOnly: true
+        last_reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        version:
+          type: integer
+          readOnly: true
+        country:
+          type: integer
+          nullable: true
+        primary_source:
+          type: integer
+          nullable: true
+        organizers:
+          type: array
+          items:
+            type: integer
+        sponsors:
+          type: array
+          items:
+            type: integer
+        disciplines:
+          type: array
+          items:
+            type: integer
+        sources:
+          type: array
+          items:
+            type: integer
+      required:
+      - created_at
+      - id
+      - is_extended
+      - last_reviewed_at
+      - publication_status
+      - published_at
+      - review_notes
+      - review_status
+      - reviewer_reference
+      - slug
+      - title_fa
+      - updated_at
+      - version
+    ConferenceWriteRequest:
+      type: object
+      properties:
+        title_fa:
+          type: string
+          minLength: 1
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        introduction_fa:
+          type: string
+        introduction_en:
+          type: string
+        submission_conditions_fa:
+          type: string
+        submission_conditions_en:
+          type: string
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        scientific_topics: {}
+        languages: {}
+        fees: {}
+        contact_information: {}
+        files: {}
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        registration_url:
+          type: string
+          format: uri
+          maxLength: 200
+        paper_submission_url:
+          type: string
+          format: uri
+          maxLength: 200
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        country:
+          type: integer
+          nullable: true
+        primary_source:
+          type: integer
+          nullable: true
+        organizers:
+          type: array
+          items:
+            type: integer
+        sponsors:
+          type: array
+          items:
+            type: integer
+        disciplines:
+          type: array
+          items:
+            type: integer
+        sources:
+          type: array
+          items:
+            type: integer
+      required:
+      - title_fa
     ContactMessage:
       type: object
       properties:
@@ -5912,6 +8059,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
         report_type:
           $ref: '#/components/schemas/ReportTypeEnum'
         field_name:
@@ -5966,6 +8117,10 @@ components:
       type: object
       properties:
         opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
           type: string
           format: uuid
           nullable: true
@@ -6262,6 +8417,8 @@ components:
       - research_task
       - personal_reminder
       - internal_university_deadline
+      - conference_deadline
+      - conference_event
       type: string
       description: |-
         * `official_deadline` - Official Call Deadline
@@ -6269,6 +8426,28 @@ components:
         * `research_task` - Research Task
         * `personal_reminder` - Personal Reminder
         * `internal_university_deadline` - Internal University Deadline
+        * `conference_deadline` - Conference Deadline
+        * `conference_event` - Conference Event
+    EventType698Enum:
+      enum:
+      - conference
+      - congress
+      - symposium
+      - workshop
+      - seminar
+      - forum
+      - colloquium
+      - other
+      type: string
+      description: |-
+        * `conference` - Conference
+        * `congress` - Congress
+        * `symposium` - Symposium
+        * `workshop` - Workshop
+        * `seminar` - Seminar
+        * `forum` - Forum
+        * `colloquium` - Colloquium
+        * `other` - Other
     EvidenceItem:
       type: object
       properties:
@@ -6494,6 +8673,11 @@ components:
         opportunity:
           type: string
           format: uuid
+          nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -6502,7 +8686,6 @@ components:
       - created_at
       - folder
       - id
-      - opportunity
     FolderItemRequest:
       type: object
       properties:
@@ -6512,9 +8695,13 @@ components:
         opportunity:
           type: string
           format: uuid
+          nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - folder
-      - opportunity
     FolderRequest:
       type: object
       properties:
@@ -6764,6 +8951,20 @@ components:
       required:
       - id
       - title
+    IndexNameEnum:
+      enum:
+      - scopus
+      - web_of_science
+      - isc
+      - civilica
+      - other
+      type: string
+      description: |-
+        * `scopus` - Scopus
+        * `web_of_science` - Web of Science
+        * `isc` - ISC
+        * `civilica` - Civilica
+        * `other` - Other
     ModeEnum:
       enum:
       - merge
@@ -7633,7 +9834,7 @@ components:
         payload: {}
         status:
           allOf:
-          - $ref: '#/components/schemas/OpportunityRevisionStatusEnum'
+          - $ref: '#/components/schemas/Status2d4Enum'
           readOnly: true
         base_version:
           type: integer
@@ -7683,20 +9884,6 @@ components:
       type: object
       properties:
         payload: {}
-    OpportunityRevisionStatusEnum:
-      enum:
-      - draft
-      - approved
-      - rejected
-      - published
-      - superseded
-      type: string
-      description: |-
-        * `draft` - Draft
-        * `approved` - Approved
-        * `rejected` - Rejected
-        * `published` - Published
-        * `superseded` - Superseded
     OpportunitySuggestion:
       type: object
       properties:
@@ -9104,6 +11291,75 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ComparisonState'
+    PaginatedConferenceIndexingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConferenceIndexing'
+    PaginatedConferenceListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConferenceList'
+    PaginatedConferenceRevisionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConferenceRevision'
     PaginatedCorrectionRequestList:
       type: object
       required:
@@ -9541,6 +11797,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SourcePublic'
+    PaginatedUserConferenceStateList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserConferenceState'
     PaginatedUserOpportunityStateList:
       type: object
       required:
@@ -9679,6 +11958,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
         task:
           type: string
           format: uuid
@@ -9694,6 +11977,144 @@ components:
           items:
             type: string
             format: uuid
+    PatchedConferenceIndexingRequest:
+      type: object
+      properties:
+        conference:
+          type: string
+          format: uuid
+        index_name:
+          $ref: '#/components/schemas/IndexNameEnum'
+        other_index_name:
+          type: string
+          maxLength: 160
+        verification_status:
+          $ref: '#/components/schemas/ConferenceIndexingVerificationStatusEnum'
+        evidence_url:
+          type: string
+          format: uri
+          maxLength: 200
+        notes:
+          type: string
+    PatchedConferenceWriteRequest:
+      type: object
+      properties:
+        title_fa:
+          type: string
+          minLength: 1
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        introduction_fa:
+          type: string
+        introduction_en:
+          type: string
+        submission_conditions_fa:
+          type: string
+        submission_conditions_en:
+          type: string
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        scientific_topics: {}
+        languages: {}
+        fees: {}
+        contact_information: {}
+        files: {}
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        registration_url:
+          type: string
+          format: uri
+          maxLength: 200
+        paper_submission_url:
+          type: string
+          format: uri
+          maxLength: 200
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        country:
+          type: integer
+          nullable: true
+        primary_source:
+          type: integer
+          nullable: true
+        organizers:
+          type: array
+          items:
+            type: integer
+        sponsors:
+          type: array
+          items:
+            type: integer
+        disciplines:
+          type: array
+          items:
+            type: integer
+        sources:
+          type: array
+          items:
+            type: integer
     PatchedFolderItemRequest:
       type: object
       properties:
@@ -9703,6 +12124,11 @@ components:
         opportunity:
           type: string
           format: uuid
+          nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
     PatchedFolderRequest:
       type: object
       properties:
@@ -10168,6 +12594,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
     PatchedPlannerTaskRequest:
       type: object
       properties:
@@ -10192,6 +12622,10 @@ components:
         notes:
           type: string
         opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
           type: string
           format: uuid
           nullable: true
@@ -10241,6 +12675,10 @@ components:
         notes:
           type: string
         opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
           type: string
           format: uuid
           nullable: true
@@ -10352,6 +12790,26 @@ components:
         country:
           type: integer
           nullable: true
+    PatchedUserConferenceStateRequest:
+      type: object
+      properties:
+        is_saved:
+          type: boolean
+        personal_status:
+          $ref: '#/components/schemas/PersonalStatusEnum'
+        personal_notes:
+          type: string
+        next_action:
+          type: string
+          maxLength: 300
+        internal_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        personal_tags: {}
+        conference:
+          type: string
+          format: uuid
     PatchedUserOpportunityStateRequest:
       type: object
       properties:
@@ -10544,6 +13002,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - created_at
       - id
@@ -10568,6 +13030,10 @@ components:
           type: string
           maxLength: 300
         opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
           type: string
           format: uuid
           nullable: true
@@ -10647,6 +13113,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - completed_at
       - created_at
@@ -10678,6 +13148,10 @@ components:
         notes:
           type: string
         opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
           type: string
           format: uuid
           nullable: true
@@ -10955,6 +13429,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
         calendar_event:
           type: string
           format: uuid
@@ -10996,6 +13474,10 @@ components:
         notes:
           type: string
         opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
           type: string
           format: uuid
           nullable: true
@@ -11381,6 +13863,14 @@ components:
           type: boolean
       required:
       - name
+    ScopeEnum:
+      enum:
+      - national
+      - international
+      type: string
+      description: |-
+        * `national` - National
+        * `international` - International
     SearchHistory:
       type: object
       properties:
@@ -11669,6 +14159,20 @@ components:
         * `license_required` - License Required
         * `limited_coverage` - Limited Coverage
         * `unknown` - Unknown
+    Status2d4Enum:
+      enum:
+      - draft
+      - approved
+      - rejected
+      - published
+      - superseded
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `published` - Published
+        * `superseded` - Superseded
     SubmissionStatusEnum:
       enum:
       - received
@@ -11763,6 +14267,90 @@ components:
       - preferences
       - profile
       - username
+    UserConferenceState:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        conference_title:
+          type: string
+          readOnly: true
+        conference_title_fa:
+          type: string
+          readOnly: true
+        conference_title_en:
+          type: string
+          readOnly: true
+        conference_slug:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        is_saved:
+          type: boolean
+        personal_status:
+          $ref: '#/components/schemas/PersonalStatusEnum'
+        personal_notes:
+          type: string
+        next_action:
+          type: string
+          maxLength: 300
+        internal_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        saved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        personal_tags: {}
+        user:
+          type: integer
+          readOnly: true
+        conference:
+          type: string
+          format: uuid
+      required:
+      - conference
+      - conference_slug
+      - conference_title
+      - conference_title_en
+      - conference_title_fa
+      - created_at
+      - id
+      - saved_at
+      - updated_at
+      - user
+    UserConferenceStateRequest:
+      type: object
+      properties:
+        is_saved:
+          type: boolean
+        personal_status:
+          $ref: '#/components/schemas/PersonalStatusEnum'
+        personal_notes:
+          type: string
+        next_action:
+          type: string
+          maxLength: 300
+        internal_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        personal_tags: {}
+        conference:
+          type: string
+          format: uuid
+      required:
+      - conference
     UserOpportunityState:
       type: object
       properties:

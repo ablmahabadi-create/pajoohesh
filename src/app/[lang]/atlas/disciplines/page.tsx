@@ -105,6 +105,13 @@ export default async function DisciplinesPage({ params, searchParams }: PageProp
                   <Link href={`/${lang}/opportunities?discipline=${root.id}`}>
                     {en ? root.name_en : root.name_fa}
                   </Link>
+                  <Link
+                    className="outline sm"
+                    href={`/${lang}/conferences?discipline=${root.id}`}
+                    style={{ marginInlineStart: "auto" }}
+                  >
+                    {t("همایش‌های این رشته|Conferences")}
+                  </Link>
                 </h2>
                 {children.length > 0 && (
                   <div className="chip-wrap">

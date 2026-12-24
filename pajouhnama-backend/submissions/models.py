@@ -88,6 +88,9 @@ class CorrectionRequest(UUIDModel, TimeStampedModel):
     opportunity = models.ForeignKey(
         "opportunities.Opportunity", null=True, blank=True, on_delete=models.SET_NULL, related_name="corrections"
     )
+    conference = models.ForeignKey(
+        "conferences.Conference", null=True, blank=True, on_delete=models.SET_NULL, related_name="corrections"
+    )
     submitted_by = models.ForeignKey(
         "auth.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="correction_requests"
     )

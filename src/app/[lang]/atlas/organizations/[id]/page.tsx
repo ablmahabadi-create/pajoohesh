@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Building2, ExternalLink, MapPin } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
 import { serverFetch } from "@/lib/server-api";
-import { Organization, localizedName } from "@/lib/api";
+import { buildQuery, Organization, localizedName, type ConferenceListItem, type Paginated } from "@/lib/api";
+import { ConferenceCard } from "@/components/conferences/conference-card";
 import { tr } from "../../../../catalog";
 
 interface PageProps {
@@ -15,12 +16,23 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
   const en = lang === "en";
   const t = tr(en);
 
-  const res = await serverFetch<Organization>(`/organizations/${id}/`);
+  const [res, conferencesRes] = await Promise.all([
+    serverFetch<Organization>(`/organizations/${id}/`),
+    serverFetch<Paginated<ConferenceListItem>>(
+      `/conferences/${buildQuery({ organization: id, page_size: 3, ordering: "start_date" })}`,
+      { revalidate: 120 },
+    ),
+  ]);
   if (!res.ok || !res.data) {
     notFound();
   }
   const org = res.data;
   const name = localizedName(org, lang);
+  const conferences = !conferencesRes.ok
+    ? []
+    : conferencesRes.data.results.filter((item) =>
+        item.organizer_names.some((row) => String(row.id) === String(org.id)),
+      );
 
   return (
     <PageShell lang={lang} crumbs={[
@@ -113,9 +125,31 @@ export default async function OrganizationDetailPage({ params }: PageProps) {
             >
               {t("فرصت‌های فعال این سازمان|Active opportunities from this organization")}
             </Link>
+            <Link
+              href={`/${lang}/conferences?organization=${org.id}`}
+              className="outline"
+              style={{ marginTop: "var(--space-3)" }}
+            >
+              {t("همایش‌های این سازمان|Conferences from this organization")}
+            </Link>
           </div>
         </aside>
       </div>
+      {conferences.length > 0 && (
+        <section className="conf-similar" aria-labelledby="org-conferences-heading">
+          <div className="line">
+            <h2 id="org-conferences-heading">{t("همایش‌های علمی این سازمان|Scientific conferences by this organization")}</h2>
+            <Link className="more" href={`/${lang}/conferences?organization=${org.id}`}>
+              {t("مشاهده همه|View all")}
+            </Link>
+          </div>
+          <div className="conf-grid conf-grid--compact">
+            {conferences.map((item) => (
+              <ConferenceCard key={item.id} item={item} lang={lang} compact />
+            ))}
+          </div>
+        </section>
+      )}
     </PageShell>
   );
 }

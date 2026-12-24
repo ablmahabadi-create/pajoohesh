@@ -1,10 +1,25 @@
+# Project status - 2026-12-24 (R08 update)
+
 # Project status - 2026-12-21
 
 This backend is feature-complete for the master specification's backend scope
 (A1-A36) except for the explicitly deferred items listed in
 `DEFERRED-FEATURES.md` and the honest gaps below.
 
-## Verified locally
+## R08 update (2026-12-24)
+
+- New `conferences` app added (models, migrations, serializers, filters, public
+  and editorial viewsets, admin, 21 tests). Django check passes and the full
+  backend suite is now **175 automated tests, all passing** on SQLite.
+- `schema.yaml` regenerated with OpenAPI 3 contracts for conferences
+  (`python manage.py spectacular`; 0 errors, 3 non-blocking warnings).
+- Workspace migrations are non-destructive: adds `UserConferenceState`,
+  nullable `conference` links on folder items/notes/tasks/calendar/reminders,
+  new calendar event kinds, and `CorrectionRequest.conference`.
+- Existing statements below describe the pre-R08 snapshot (154 tests) and are
+  kept for history.
+
+## Verified locally (pre-R08 snapshot)
 
 - Django checks and **154 automated tests pass** on PostgreSQL 17, SQLite and
   inside the Docker Compose `web` container. All migrations are applied to the

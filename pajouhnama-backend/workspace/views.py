@@ -30,6 +30,7 @@ from .models import (
     Reminder,
     SavedSearch,
     SearchHistory,
+    UserConferenceState,
     UserOpportunityState,
     Watchlist,
 )
@@ -46,6 +47,7 @@ from .serializers import (
     ReminderSerializer,
     SavedSearchSerializer,
     SearchHistorySerializer,
+    UserConferenceStateSerializer,
     UserOpportunityStateSerializer,
     WatchlistSerializer,
     WorkspaceImportSerializer,
@@ -73,6 +75,26 @@ class SavedOpportunityViewSet(OwnerModelViewSet):
         state, _ = UserOpportunityState.objects.update_or_create(
             user=self.request.user,
             opportunity=serializer.validated_data["opportunity"],
+            defaults={
+                "is_saved": True,
+                "saved_at": clock_now(),
+                "personal_status": serializer.validated_data.get("personal_status", "saved"),
+            },
+        )
+        serializer.instance = state
+
+
+class SavedConferenceViewSet(OwnerModelViewSet):
+    queryset = UserConferenceState.objects.select_related("conference")
+    serializer_class = UserConferenceStateSerializer
+
+    def get_queryset(self):
+        return super().get_queryset().filter(is_saved=True)
+
+    def perform_create(self, serializer):
+        state, _ = UserConferenceState.objects.update_or_create(
+            user=self.request.user,
+            conference=serializer.validated_data["conference"],
             defaults={
                 "is_saved": True,
                 "saved_at": clock_now(),

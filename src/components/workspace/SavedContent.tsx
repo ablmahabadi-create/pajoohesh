@@ -18,6 +18,7 @@ import {
 import { formatDateDual, tehranToday } from "@/lib/format";
 import { deadlineInfo, makeT } from "@/lib/discovery";
 import { PERSONAL_STATUS_LABELS, choiceLabel } from "./labels";
+import { SavedConferences } from "./SavedConferences";
 import {
   ConfirmDialog,
   FormFeedback,
@@ -444,6 +445,8 @@ export function SavedContent({ lang }: { lang: string }) {
           )
         }
       />
+
+      <SavedConferences lang={lang} />
 
       <ConfirmDialog
         open={removeTarget !== null}

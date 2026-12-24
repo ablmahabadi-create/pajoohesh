@@ -82,6 +82,29 @@ User 1---* AuditLog (actor, nullable)
 - `Notification` has a unique constraint on `(user, deduplication_key)`.
 - `UserOpportunityState` has a unique constraint on `(user, opportunity)`.
 - `Folder` has a unique constraint on `(user, name)`.
-- `FolderItem` has a unique constraint on `(folder, opportunity)`.
+- `FolderItem` has unique constraints on `(folder, opportunity)` and `(folder, conference)` (R08).
 - `OpportunityCountry`, `OpportunityOrganization` include a `role` in their
   uniqueness constraints.
+
+
+## Conferences (R08)
+
+```
+Country 1---* Conference *---* Organization (organizers)
+Conference *---* Organization (sponsors)
+Conference *---* Discipline
+Conference *---* Source (sources) / *---1 Source (primary_source, nullable)
+Conference 1---* ConferenceIndexing          (index_name, verification_status, evidence_url, verified_by)
+Conference 1---* ConferenceDeadlineExtension (field_name, old_value, new_value, reason, extended_by)
+Conference 1---* ConferenceRevision          (payload, status, base_version, created_by, reviewed_by)
+User 1---* UserConferenceState *---1 Conference   unique(user, conference)
+FolderItem *---1 Conference (nullable; opportunity is now nullable too; one target required)
+PersonalNote / PlannerTask / CalendarEvent / Reminder *---1 Conference (nullable)
+CorrectionRequest *---1 Conference (nullable)
+```
+
+- Independent timezone-aware date fields: `acceptance_start`, `abstract_deadline`, `paper_deadline`, `result_announcement`, `final_version_deadline`, `early_registration_deadline`, `registration_deadline`, `start_date`, `end_date`. Derived statuses are computed, not stored.
+- `ConferenceIndexing` has a unique constraint on `(conference, index_name)`.
+- `Conference` uses UUID pk, `publication_status` from `PublishableModel`, `search_text` from `SearchableModel`, and `version`/review fields for the editorial workflow.
+- `CalendarEvent.EVENT_KIND_CHOICES` gained `conference_deadline` and `conference_event`.
+- Migration note: `conferences/0001_initial.py` is additive; `workspace/0002_*` only adds nullable columns/models and relaxes `FolderItem.opportunity` to nullable (existing rows unchanged); `submissions/0002_*` adds a nullable `conference` FK.

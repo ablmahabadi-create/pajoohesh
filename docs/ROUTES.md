@@ -1,4 +1,4 @@
-# PajouhNama — Routes (updated in R04)
+# PajouhNama — Routes (updated in R08)
 
 All routes are bilingual: `/<lang>` where `<lang>` is `fa` (RTL) or `en` (LTR).
 Language-less URLs are rewritten to `/fa/...` by `src/proxy.ts`.
@@ -31,22 +31,22 @@ No footer link points to a missing route. Public pages and submission forms (`/s
 
 | Route | Data source | Notes |
 |---|---|---|
-| `/[lang]` | `GET /opportunities/?page_size=3` (server) | Homepage: Header, Hero + 3D globe, Goals (real filter links), max 3 featured opportunities, max 3 upcoming conferences (not-implemented state until R08), Footer. No mock data. |
+| `/[lang]` | `GET /opportunities/?page_size=3` + `GET /conferences/?collection=upcoming&page_size=3` (server) | Homepage: Header, Hero + 3D globe, Goals (real filter links), max 3 featured opportunities, max 3 upcoming conferences (R08 real cards with honest states), Footer. No mock data. |
 | `/[lang]/opportunities` | `GET /opportunities/` + `/countries/` + `/disciplines/` + `/organizations/` | R04 filters, facets, active chips, grid/list, sort, pagination, skeletons, errors; query params: `q`, `type`, `collection`, `status`, `country`, `discipline`, `organization`, `currency`, `deadline_from`, `deadline_to`, `amount_min`, `amount_max`, `career_stage`, `academic_degree`, `co_funding`, `validity`, `ordering`, `page`, `view` |
 | `/[lang]/opportunities/[id]/[slug]` | `GET /opportunities/{id}/` | Full detail, sticky sidebar, eligibility checker, similar opportunities; real HTTP 404 on missing; bilingual + Gregorian dates |
 | `/[lang]/opportunities/advanced` | `GET /opportunities/` | Full filter set as above; drawer on mobile |
-| `/[lang]/search` | `GET /search/` + `GET /search/facets/` + `GET /search/suggestions/` | Bilingual search, mixed opportunity/need cards, related concepts, save search, view toggle; query params: `q`, `mode`, `title_only`, filters, `page`, `view` |
+| `/[lang]/search` | `GET /search/` + `GET /search/facets/` + `GET /search/suggestions/` | Bilingual search, mixed opportunity/need/conference cards (R08), related concepts, save search, view toggle; query params: `q`, `mode`, `title_only`, filters, `page`, `view` |
 | `/[lang]/needs` and `/[lang]/needs/[id]` | `GET /needs/`, `/needs/{id}/` | List + detail |
-| `/[lang]/conferences` | — | Honest “module not active yet” state (backend in R08); filters parse `scope`, `accepting` |
-| `/[lang]/conferences/[id]` | — | Honest state until R08 |
-| `/[lang]/conferences/calendar` | — | Month grid, no events until R08 |
-| `/[lang]/atlas` | `GET /countries/`, `/disciplines/`, `/organizations/`, `/programs/` | Atlas overview |
-| `/[lang]/atlas/countries` (+ `/[id]`) | `GET /countries/` | Countries |
-| `/[lang]/atlas/organizations` (+ `/[id]`) | `GET /organizations/` | Organizations |
-| `/[lang]/atlas/disciplines` | `GET /disciplines/` | Disciplines |
+| `/[lang]/conferences` | `GET /conferences/` (+ `/countries/`, `/disciplines/`) | R08 list: search, filters, poster cards, grid/list view, category tabs (national, international, open_paper, closing_soon, upcoming, archive), active chips, pagination; query params: `q`, `collection`, `scope`, `attendance_mode`, `event_type`, `country`, `discipline`, `organization`, `index`, `is_extended`, `accepting`, `ordering`, `page`, `view` |
+| `/[lang]/conferences/[id]` | `GET /conferences/{id}/` + similar conferences | R08 detail: large poster, intro, topics, timeline + extension history, fees, contact, indexing (verified vs organizer claim), submission conditions, organizers/sponsors, files/sources, official links, similar conferences, workspace actions, error report form; real 404 when not published/missing; ICS at `/api/v1/conferences/{id}/ics/` |
+| `/[lang]/conferences/calendar` | `GET /conferences/calendar/?month=YYYY-MM` | R08 real monthly calendar: deadlines/registration/event/result chips, month navigation (`?m=`), day details, ICS links per conference |
+| `/[lang]/atlas` | `GET /countries/`, `/disciplines/`, `/organizations/`, `/programs/`, `/conferences/?page_size=1` | Atlas overview including conferences section (R08) |
+| `/[lang]/atlas/countries` (+ `/[id]`) | `GET /countries/` (+ `GET /conferences/?country=ISO`) | Countries; detail page shows conference links/cards (R08) |
+| `/[lang]/atlas/organizations` (+ `/[id]`) | `GET /organizations/` (+ `GET /conferences/?organization=ID`) | Organizations; detail page shows conference links/cards (R08) |
+| `/[lang]/atlas/disciplines` | `GET /disciplines/` | Disciplines; each row links to `/[lang]/conferences?discipline=ID` (R08) |
 | `/[lang]/atlas/programs` | `GET /programs/` | Support programs |
 | `/[lang]/login` | `POST /auth/login/` | Modes: login, register (`?mode=register`), reset (`?mode=reset`) |
-| `/[lang]/workspace` (+ `saved`, `folders`, `compare`, `notes`, `planner`, `calendar`, `watchlist`, `searches`, `notifications`, `alerts`, `history`, `profile`, `settings`) | — | Static shells + sign-in gate; API wiring in R07 |
+| `/[lang]/workspace` (+ `saved`, `folders`, `compare`, `notes`, `planner`, `calendar`, `watchlist`, `searches`, `notifications`, `alerts`, `history`, `profile`, `settings`, `security`) | `/api/v1/me/*` | R07 real workspace: dashboard, saved, folders, compare, notes, planner, calendar (+ICS), watchlist, alerts, searches, notifications, history, profile/settings/security; R08 saved conferences section + conference links on calendar/planner/folders/notes |
 | `/[lang]/atlas-count?country=XX` | `GET /opportunities/?country=XX&page_size=1` | JSON count for the globe dialog |
 | `/[lang]/admin/*` | admin endpoints | Admin console (redesign R10) |
 | `/_not-found` | — | Branded bilingual 404 |

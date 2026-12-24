@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "organizations",
     "sources",
     "opportunities",
+    "conferences",
     "research_needs",
     "programs",
     "workspace",

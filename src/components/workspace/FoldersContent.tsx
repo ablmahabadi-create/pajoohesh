@@ -55,7 +55,9 @@ async function loadFolders(signal: AbortSignal): Promise<FoldersData> {
   ]);
   let details = new Map<string, OpportunityDetail>();
   let detailsFailed = false;
-  const opportunityIds = itemList.results.map((item) => item.opportunity);
+  const opportunityIds = itemList.results
+    .map((item) => item.opportunity)
+    .filter((value): value is string => Boolean(value));
   if (opportunityIds.length > 0) {
     try {
       details = await fetchOpportunityDetails(opportunityIds, signal);
@@ -123,11 +125,16 @@ export function FoldersContent({ lang }: { lang: string }) {
     return data.items
       .filter((item) => !selectedFolder || item.folder === selectedFolder)
       .map((item) => {
-        const detail = data.details.get(item.opportunity);
+        const detail = item.opportunity ? data.details.get(item.opportunity) : undefined;
         return {
           ...item,
           detail,
-          title: detail ? localizeTitle(detail, lang) : item.opportunity,
+          title: detail
+            ? localizeTitle(detail, lang)
+            : item.opportunity ??
+              (item.conference
+                ? t("همایش ذخیره‌شده", "Saved conference")
+                : t("بدون عنوان", "Untitled")),
         };
       });
   }, [data, selectedFolder, lang]);
@@ -364,7 +371,13 @@ export function FoldersContent({ lang }: { lang: string }) {
                       <li className="ws-row" key={item.id}>
                         <div className="ws-row__main">
                           <p className="ws-row__title">
-                            <a href={`/${lang}/opportunities/${item.opportunity}`}>
+                            <a
+                              href={
+                                item.opportunity
+                                  ? `/${lang}/opportunities/${item.opportunity}`
+                                  : `/${lang}/conferences/${item.conference}`
+                              }
+                            >
                               <bdi>{item.title}</bdi>
                             </a>
                           </p>

@@ -395,12 +395,141 @@ export type Source = {
   last_checked_at?: string | null;
 };
 
+
+// ── R08 Conferences ────────────────────────────────────────────────────────
+export type ConferenceIndexing = {
+  id: number;
+  conference: string;
+  index_name: string;
+  other_index_name?: string;
+  index_display?: string;
+  verification_status: string;
+  verification_display?: string;
+  is_verified: boolean;
+  evidence_url?: string;
+  verified_at?: string | null;
+  verified_by?: number | null;
+  notes?: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type ConferenceDeadlineExtension = {
+  id: number;
+  conference: string;
+  field_name: string;
+  field_display?: string;
+  old_value: string | null;
+  new_value: string;
+  reason: string;
+  extended_by?: number | null;
+  created_at: string;
+};
+
+export type ConferenceListItem = {
+  id: string;
+  slug: string;
+  title_fa: string;
+  title_en: string;
+  title_localized?: { fa?: string; en?: string };
+  acronym: string;
+  round: string;
+  event_type: string;
+  scope: string;
+  attendance_mode: string;
+  poster_url?: string;
+  website_url?: string;
+  country?: number | null;
+  country_name_fa?: string;
+  country_name_en?: string;
+  country_iso?: string;
+  city: string;
+  venue?: string;
+  start_date: string | null;
+  end_date: string | null;
+  acceptance_start: string | null;
+  abstract_deadline: string | null;
+  paper_deadline: string | null;
+  result_announcement?: string | null;
+  final_version_deadline?: string | null;
+  early_registration_deadline: string | null;
+  registration_deadline: string | null;
+  is_extended: boolean;
+  paper_acceptance_status: "open" | "upcoming" | "closed" | "unknown" | string;
+  registration_status: "open" | "closed" | "unknown" | string;
+  event_status: "upcoming" | "ongoing" | "finished" | "unknown" | string;
+  verified_indexes: string[];
+  claimed_indexes: string[];
+  discipline_names: Array<{ id?: number; code: string; name_fa: string; name_en: string }>;
+  organizer_names: Array<{ id: number; name: string; name_fa?: string; name_en?: string }>;
+  scientific_topics?: unknown[];
+  languages?: string[];
+  last_validated_at?: string | null;
+  published_at?: string | null;
+  version?: number;
+};
+
+export type ConferenceDetail = ConferenceListItem & {
+  introduction_fa?: string;
+  introduction_en?: string;
+  submission_conditions_fa?: string;
+  submission_conditions_en?: string;
+  fees?: Record<string, unknown>;
+  contact_information?: Record<string, unknown>;
+  files?: Array<Record<string, unknown>>;
+  website_url?: string;
+  registration_url?: string;
+  paper_submission_url?: string;
+  primary_source?: number | null;
+  primary_source_name?: string;
+  indexings?: ConferenceIndexing[];
+  deadline_extensions?: ConferenceDeadlineExtension[];
+  organizers_detail?: Array<{
+    id: number;
+    name: string;
+    name_fa?: string;
+    name_en?: string;
+    official_website?: string;
+    country_name_fa?: string;
+    country_name_en?: string;
+  }>;
+  sponsors_detail?: Array<{
+    id: number;
+    name: string;
+    name_fa?: string;
+    name_en?: string;
+    official_website?: string;
+  }>;
+  sources_detail?: Array<{ id: number; name: string; base_url?: string }>;
+  timeline?: Array<{ field: string; label: string; date: string }>;
+};
+
+export type ConferenceCalendarEntry = {
+  conference_id: string;
+  slug: string;
+  acronym: string;
+  title_fa: string;
+  title_en: string;
+  kind: string;
+  label: string;
+  date: string;
+  url: string;
+};
+
+export type ConferenceCalendarResponse = {
+  month: string;
+  start: string;
+  end: string;
+  count: number;
+  results: ConferenceCalendarEntry[];
+};
+
 export type SearchHit = {
-  record_type: "opportunity" | "need" | string;
+  record_type: "opportunity" | "need" | "conference" | string;
   id: string;
   matched_field?: string;
   rank_tier?: number;
-  data: OpportunityListItem | ResearchNeed;
+  data: OpportunityListItem | ResearchNeed | ConferenceListItem;
 };
 
 export type SearchResponse = Paginated<SearchHit> & {
@@ -442,6 +571,9 @@ export type {
   SavedOpportunity,
   SavedOpportunityInput,
   SavedOpportunityPatch,
+  SavedConference,
+  SavedConferenceInput,
+  SavedConferencePatch,
   Folder,
   FolderInput,
   FolderItem,
@@ -481,6 +613,9 @@ import type {
   SavedOpportunity,
   SavedOpportunityInput,
   SavedOpportunityPatch,
+  SavedConference,
+  SavedConferenceInput,
+  SavedConferencePatch,
   Folder,
   FolderInput,
   FolderItem,
@@ -646,6 +781,7 @@ type QueryParams = Record<
 
 export type WorkspaceResource =
   | "saved-opportunities"
+  | "saved-conferences"
   | "folders"
   | "folder-items"
   | "notes"
@@ -718,6 +854,22 @@ export const api = {
   sources: {
     list: (params: QueryParams = {}) =>
       apiRequest<Paginated<Source>>(`/sources/${buildQuery(params)}`),
+  },
+  conferences: {
+    list: (params: QueryParams = {}) =>
+      apiRequest<Paginated<ConferenceListItem>>(
+        `/conferences/${buildQuery(params)}`,
+      ),
+    detail: (id: string) =>
+      apiRequest<ConferenceDetail>(`/conferences/${id}/`),
+    facets: (params: QueryParams = {}) =>
+      apiRequest<FacetsResponse>(`/conferences/facets/${buildQuery(params)}`),
+    calendar: (params: QueryParams = {}) =>
+      apiRequest<ConferenceCalendarResponse>(
+        `/conferences/calendar/${buildQuery(params)}`,
+      ),
+    /** Public ICS export URL; usable as a direct link without auth. */
+    icsUrl: (id: string) => `${API_BASE_URL}/conferences/${id}/ics/`,
   },
   search: {
     query: (params: QueryParams) =>
@@ -840,10 +992,16 @@ export const api = {
       SavedOpportunityInput,
       SavedOpportunityPatch
     >("saved-opportunities"),
+    savedConferences: workspaceResource<
+      SavedConference,
+      SavedConferenceInput,
+      SavedConferencePatch
+    >("saved-conferences"),
     folders: workspaceResource<Folder, FolderInput>("folders"),
-    folderItems: workspaceResource<FolderItem, { folder: string; opportunity: string }>(
-      "folder-items",
-    ),
+    folderItems: workspaceResource<
+      FolderItem,
+      { folder: string; opportunity?: string; conference?: string }
+    >("folder-items"),
     notes: workspaceResource<PersonalNote, PersonalNoteInput>("notes"),
     tasks: workspaceResource<PlannerTask, PlannerTaskInput>("tasks"),
     reminders: workspaceResource<Reminder, ReminderInput>("reminders"),
@@ -1009,6 +1167,18 @@ export function listResults<T>(data: Paginated<T> | T[] | null | undefined): T[]
 export function listCount<T>(data: Paginated<T> | T[] | null | undefined): number {
   if (!data) return 0;
   return Array.isArray(data) ? data.length : data.count;
+}
+
+export function conferenceTitle(
+  conf: { title_fa?: string; title_en?: string; title_localized?: { fa?: string; en?: string } },
+  lang: string,
+): string {
+  const key = lang === "en" ? "en" : "fa";
+  return (
+    conf.title_localized?.[key] ||
+    (lang === "en" ? conf.title_en || conf.title_fa : conf.title_fa || conf.title_en) ||
+    "—"
+  );
 }
 
 export function localizeTitle(  item: { original_title?: string; localized_titles?: LocalizedTitles },

@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PageShell, PageHead } from "@/components/PageShell";
 import { serverFetch } from "@/lib/server-api";
-import { Country, localizedName } from "@/lib/api";
+import { buildQuery, Country, localizedName, type ConferenceListItem, type Paginated } from "@/lib/api";
+import { ConferenceCard } from "@/components/conferences/conference-card";
 import { tr } from "../../../../catalog";
 
 interface PageProps {
@@ -20,6 +21,11 @@ export default async function CountryDetailPage({ params }: PageProps) {
   }
   const country = res.data;
   const name = localizedName(country, lang);
+  const conferencesRes = await serverFetch<Paginated<ConferenceListItem>>(
+    `/conferences/${buildQuery({ country: country.iso_code, page_size: 3, ordering: "start_date" })}`,
+    { revalidate: 120 },
+  );
+  const conferences = conferencesRes.ok ? conferencesRes.data.results : [];
 
   return (
     <PageShell lang={lang} crumbs={[
@@ -82,9 +88,31 @@ export default async function CountryDetailPage({ params }: PageProps) {
             >
               {t("سازمان‌های مرتبط|Related organizations")}
             </Link>
+            <Link
+              href={`/${lang}/conferences?country=${encodeURIComponent(country.iso_code)}`}
+              className="outline"
+              style={{ marginTop: "var(--space-3)" }}
+            >
+              {t("همایش‌های این کشور|Conferences in this country")}
+            </Link>
           </div>
         </aside>
       </div>
+      {conferences.length > 0 && (
+        <section className="conf-similar" aria-labelledby="country-conferences-heading">
+          <div className="line">
+            <h2 id="country-conferences-heading">{t("همایش‌های علمی این کشور|Scientific conferences in this country")}</h2>
+            <Link className="more" href={`/${lang}/conferences?country=${encodeURIComponent(country.iso_code)}`}>
+              {t("مشاهده همه|View all")}
+            </Link>
+          </div>
+          <div className="conf-grid conf-grid--compact">
+            {conferences.map((item) => (
+              <ConferenceCard key={item.id} item={item} lang={lang} compact />
+            ))}
+          </div>
+        </section>
+      )}
     </PageShell>
   );
 }

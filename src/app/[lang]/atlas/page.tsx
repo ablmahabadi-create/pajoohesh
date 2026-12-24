@@ -9,6 +9,7 @@ import {
   Landmark,
   MapPin,
   Search,
+  Telescope,
 } from "lucide-react";
 import { PageShell, PageHead } from "@/components/PageShell";
 import { Atlas } from "../../state";
@@ -27,11 +28,12 @@ export default async function AtlasPage({ params }: PageProps<"/[lang]/atlas">) 
   const t = tr(en);
   const Arrow = en ? ArrowRight : ArrowLeft;
 
-  const [countriesRes, disciplinesRes, orgsRes, programsRes] = await Promise.all([
+  const [countriesRes, disciplinesRes, orgsRes, programsRes, conferencesRes] = await Promise.all([
     serverFetch<Country[] | { count: number }>("/countries/?page_size=1", { revalidate: 600 }),
     serverFetch<Discipline[] | { count: number }>("/disciplines/?page_size=1", { revalidate: 600 }),
     serverFetch<{ count: number }>("/organizations/?page_size=1", { revalidate: 600 }),
     serverFetch<{ count: number }>("/programs/?page_size=1", { revalidate: 600 }),
+    serverFetch<{ count: number }>("/conferences/?page_size=1", { revalidate: 600 }),
   ]);
   // /countries and /disciplines return plain arrays; the rest are paginated.
   const count = (data: unknown) =>
@@ -64,6 +66,13 @@ export default async function AtlasPage({ params }: PageProps<"/[lang]/atlas">) 
       label: t("برنامه‌های حمایتی|Support programs"),
       desc: t("برنامه‌های چندساله حمایت پژوهشی|Multi-year research support programs"),
       value: programsRes.ok ? count(programsRes.data) : null,
+    },
+    {
+      href: `/${lang}/conferences`,
+      Icon: Telescope,
+      label: t("همایش‌های علمی|Scientific conferences"),
+      desc: t("همایش‌های ملی و بین‌المللی با مهلت‌ها و تقویم|National and international conferences with deadlines and calendar"),
+      value: conferencesRes.ok ? count(conferencesRes.data) : null,
     },
   ];
 

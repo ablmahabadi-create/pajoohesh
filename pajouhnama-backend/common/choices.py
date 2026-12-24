@@ -350,3 +350,40 @@ class Importance(models.TextChoices):
     NORMAL = "normal", "Normal"
     HIGH = "high", "High"
     URGENT = "urgent", "Urgent"
+
+
+class ConferenceEventType(models.TextChoices):
+    CONFERENCE = "conference", "Conference"
+    CONGRESS = "congress", "Congress"
+    SYMPOSIUM = "symposium", "Symposium"
+    WORKSHOP = "workshop", "Workshop"
+    SEMINAR = "seminar", "Seminar"
+    FORUM = "forum", "Forum"
+    COLLOQUIUM = "colloquium", "Colloquium"
+    OTHER = "other", "Other"
+
+
+class ConferenceScope(models.TextChoices):
+    NATIONAL = "national", "National"
+    INTERNATIONAL = "international", "International"
+
+
+class AttendanceMode(models.TextChoices):
+    IN_PERSON = "in_person", "In person"
+    ONLINE = "online", "Online"
+    HYBRID = "hybrid", "Hybrid"
+
+
+class ConferenceIndexName(models.TextChoices):
+    SCOPUS = "scopus", "Scopus"
+    WEB_OF_SCIENCE = "web_of_science", "Web of Science"
+    ISC = "isc", "ISC"
+    CIVILICA = "civilica", "Civilica"
+    OTHER = "other", "Other"
+
+
+class IndexVerificationStatus(models.TextChoices):
+    ORGANIZER_CLAIM = "organizer_claim", "Claimed by organizer (not verified)"
+    INDEPENDENTLY_VERIFIED = "independently_verified", "Independently verified"
+    REJECTED = "rejected", "Claim rejected"
+    UNKNOWN = "unknown", "Unknown"

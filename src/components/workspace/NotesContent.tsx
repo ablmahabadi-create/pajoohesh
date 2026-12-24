@@ -251,6 +251,13 @@ export function NotesContent({ lang }: { lang: string }) {
                           </Link>
                         </li>
                       )}
+                      {note.conference && (
+                        <li>
+                          <Link href={`/${lang}/conferences/${note.conference}`}>
+                            {t("پیوند به همایش", "Linked conference")}
+                          </Link>
+                        </li>
+                      )}
                     </ul>
                   </div>
                   <div className="ws-row__actions">
