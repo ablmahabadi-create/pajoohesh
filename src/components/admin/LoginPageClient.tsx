@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { setTokens, checkAdminAccess, clearTokens } from "@/lib/admin-session";
+import { setTokens, fetchStaffIdentity, clearTokens } from "@/lib/admin-session";
 import { usePathname } from "next/navigation";
 import styles from "@/app/[lang]/admin/admin.module.css";
 
@@ -48,10 +48,10 @@ export function LoginPageClient() {
       }
       const data = await res.json();
       setTokens(data.access, data.refresh);
-      const access = await checkAdminAccess();
-      if (!access.allowed) {
+      const identity = await fetchStaffIdentity();
+      if (!identity.allowed) {
         clearTokens();
-        setError(isEnglish ? "Admin access not available." : "دسترسی مدیر موجود نیست.");
+        setError(isEnglish ? "Your account does not have access to the admin panel." : "حساب شما به پنل مدیریت دسترسی ندارد.");
         return;
       }
       router.push(isEnglish ? "/en/admin" : "/fa/admin");
@@ -72,22 +72,25 @@ export function LoginPageClient() {
       const res = await fetch(`${base}/auth/login/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ username: email, password }),
       });
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || "نام کاربری یا رمز عبور اشتباه است");
+        const serverMessage = errData?.error?.details?.username?.[0] || errData?.error?.message || errData?.detail;
+        throw new Error(res.status === 400 || res.status === 401
+          ? (isEnglish ? "Wrong email or password." : "ایمیل یا رمز عبور اشتباه است.")
+          : serverMessage || (isEnglish ? "Unable to sign in." : "ورود ناموفق بود."));
       }
 
       const data = await res.json();
       setTokens(data.access, data.refresh);
-      const access = await checkAdminAccess();
-      if (!access.allowed) {
+      const identity = await fetchStaffIdentity();
+      if (!identity.allowed) {
         clearTokens();
         setError(isEnglish
-          ? (access.status === 403 ? "Your account does not have administrator access." : "Unable to verify administrator access. Please sign in again.")
-          : (access.status === 403 ? "حساب شما دسترسی مدیر ندارد." : "تأیید دسترسی مدیر ممکن نشد؛ دوباره وارد شوید."));
+          ? (identity.status === 403 ? "Your account does not have access to the admin panel." : "Unable to verify admin panel access. Please sign in again.")
+          : (identity.status === 403 ? "حساب شما به پنل مدیریت دسترسی ندارد." : "تأیید دسترسی پنل مدیریت ممکن نشد؛ دوباره وارد شوید."));
         return;
       }
       router.push(isEnglish ? "/en/admin" : "/fa/admin");

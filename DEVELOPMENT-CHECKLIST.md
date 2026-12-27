@@ -2,7 +2,7 @@
 
 Master progress tracker for **Development Cycle 2**. Status: `[ ]` todo · `[~]` in progress · `[x]` done & tested · `[!]` blocked.
 
-> Cycle 1 (P00–P13) was superseded by the Development Cycle 2 roadmap (R01–R13). The old Phase 3/4 homepage redesign was reverted per user request; the approved original homepage is preserved. Details of P00–P13 remain in git history and `docs/IMPLEMENTATION-AUDIT.md`.
+> Cycle 1 (P00–P13) was superseded by the Development Cycle 2 roadmap (R01–R14). The old Phase 3/4 homepage redesign was reverted per user request; the approved original homepage is preserved. Details of P00–P13 remain in git history and `docs/IMPLEMENTATION-AUDIT.md`.
 
 ## Summary
 
@@ -19,6 +19,7 @@ Master progress tracker for **Development Cycle 2**. Status: `[ ]` todo · `[~]`
 - R11 Admin Content Management — DONE
 - R12 Editorial Workflow & Data Management — DONE
 - R13 Users, Permissions & Analytics — DONE
+- R14 Role-Based Admin Access & End-to-End Verification — DONE
 
 Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `npm run typecheck` / `npx eslint .` / `npm run build` PASS · built-server SSR + real form POST smoke PASS · `python manage.py test` at R08: 175 PASS; previous R08 verification: `npm run typecheck` PASS · `npx eslint .` PASS (0 errors) · `npm run build` PASS · `python manage.py check` PASS · `python manage.py test` 175 tests PASS. Browser E2E blocked (no Chrome; `CHROME_PATH` unset). UI/UX Pro Max skill unavailable in this environment; R08 followed `docs/DESIGN-SYSTEM.md`.
 
@@ -143,3 +144,10 @@ Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `np
 - [x] R13-T01 User management and role controls
 - [x] R13-T02 Audit log filtering and export
 - [x] R13-T03 Dashboard analytics from real data
+
+## R14 — Role-Based Admin Access & End-to-End Verification
+
+- [x] R14-T01 Role-aware admin entry, navigation and capability-based controls
+- [x] R14-T02 Real browser E2E for admin mutations and role permissions
+- [x] R14-T03 Final regression checks and documentation
+  - Evidence (2026-12-27): `/auth/me/` now returns `roles` and `is_superuser`; the admin shell admits all staff roles (Super Admin, Admin, Editor, Reviewer, Source Manager, Support) and redirects each role to its landing page; nav links and action buttons follow backend permissions (reviewers can review but not publish/delete drafts, editors can edit/publish/import, source managers see only sources, support sees only profile/sessions). `qa/r14/admin-mutations.mjs` passed every flow in real Chrome against the local dev servers: user create/edit/roles/status, conference create → approve → publish → revision approve + publish → archive, import preview/apply/rollback, correction triage, audit log event, and role/denial checks; temporary records were removed by `qa/r14/e2e_setup.py cleanup`. Also fixed the admin email login payload (`username` field) and the audit filter request race. Full backend suite: 212 tests OK (`qa/r14/backend-tests.log`). Remaining gap: PostgreSQL concurrency still not tested (Docker daemon unavailable).

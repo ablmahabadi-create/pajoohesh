@@ -29,13 +29,19 @@ class UserPreferencesSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     profile = UserProfileSerializer(read_only=True)
     preferences = UserPreferencesSerializer(read_only=True)
+    roles = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             "id", "username", "email", "first_name", "last_name", "date_joined",
-            "profile", "preferences",
+            "profile", "preferences", "roles", "is_superuser",
         ]
+        read_only_fields = ["roles", "is_superuser"]
+
+    @extend_schema_field(serializers.ListField(child=serializers.CharField()))
+    def get_roles(self, obj):
+        return sorted(obj.groups.values_list("name", flat=True))
 
 
 class RegisterSerializer(serializers.Serializer):

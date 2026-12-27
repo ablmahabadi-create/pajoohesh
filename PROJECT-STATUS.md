@@ -1,9 +1,9 @@
 # PajouhNama — Project Status
 
-- **Current Cycle**: Development Cycle 2 — R01–R13 all DONE
-- **Current Phase**: R13 — DONE (R10–R12 completed 2026-12-27)
-- **Current Task**: No open phase; see `qa/r12/REPORT.md` for the final admin verification and remaining gaps.
-- **Last Verified Phase**: R13 with R10–R12 completion (2026-12-27) — `python manage.py check` PASS; `python manage.py test` PASS (211 tests, SQLite); `python manage.py spectacular` 0 errors; `npm run typecheck` PASS; ESLint on changed admin files PASS; `npm run build` PASS; real Chrome browser smoke (`qa/r12/admin-smoke.mjs`) PASS on fa/1280, fa/390 and en/1280: dev login, dashboard, theme switch, all admin routes, content form load, audit date filters, CSV/JSON export HTTP 200; no page errors and no horizontal overflow.
+- **Current Cycle**: Development Cycle 2 — R01–R14 all DONE
+- **Current Phase**: R14 — DONE (Role-Based Admin Access & End-to-End Verification, 2026-12-27)
+- **Current Task**: No open phase; see `qa/r14/REPORT.md` for the end-to-end verification and remaining gaps.
+- **Last Verified Phase**: R14 (2026-12-27) — `python manage.py check` PASS; `python manage.py test` PASS (212 tests, SQLite); `python manage.py spectacular` 0 errors; `npm run typecheck` PASS; ESLint on changed admin files PASS; `npm run build` PASS; real Chrome E2E (`qa/r14/admin-mutations.mjs`) PASS for admin mutations and Editor/Reviewer/Source Manager/Support/plain-user access; `qa/r12/admin-smoke.mjs` PASS on fa/1280, fa/390 (mobile menu) and en/1280 with no page errors and no horizontal overflow.
 - **Completed Tasks**:
   - R01–R08 are complete (details in `DEVELOPMENT-CHECKLIST.md`): frontend recovery, design tokens, homepage/nav, discovery/search, atlas, authentication/backend stabilization, workspace, scientific conferences.
   - R09 Public Website & API Completion:

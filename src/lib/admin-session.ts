@@ -76,18 +76,27 @@ export async function verifySession(): Promise<boolean> {
   }
 }
 
-export async function checkAdminAccess(): Promise<{ allowed: boolean; status?: number }> {
-  if (!isAuthenticated()) return { allowed: false, status: 401 };
+const STAFF_ROLES = ["Super Admin", "Admin", "Editor", "Reviewer", "Source Manager", "Support"];
+
+export type StaffIdentity = { allowed: boolean; status?: number; roles: string[]; isSuperuser: boolean };
+
+export async function fetchStaffIdentity(): Promise<StaffIdentity> {
+  if (!isAuthenticated()) return { allowed: false, status: 401, roles: [], isSuperuser: false };
   try {
-    const res = await adminFetch("/admin/users/?page_size=1");
-    if (res.status === 403) return { allowed: false, status: 403 };
+    const res = await adminFetch("/auth/me/");
     if (res.status === 401) {
       clearTokens();
-      return { allowed: false, status: 401 };
+      return { allowed: false, status: 401, roles: [], isSuperuser: false };
     }
-    return { allowed: res.ok };
+    if (!res.ok) return { allowed: false, status: res.status, roles: [], isSuperuser: false };
+    const data = await res.json();
+    const roles: string[] = Array.isArray(data.roles) ? data.roles.filter((role: unknown): role is string => typeof role === "string") : [];
+    const isSuperuser = Boolean(data.is_superuser);
+    const allowed = isSuperuser || roles.some(role => STAFF_ROLES.includes(role));
+    if (!allowed) return { allowed: false, status: 403, roles, isSuperuser };
+    return { allowed: true, roles, isSuperuser };
   } catch {
-    return { allowed: false };
+    return { allowed: false, roles: [], isSuperuser: false };
   }
 }
 

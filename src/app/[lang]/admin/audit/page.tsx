@@ -1,6 +1,6 @@
 "use client";
 
-import React, { startTransition, useCallback, useEffect, useState } from "react";
+import React, { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { adminFetch } from "@/lib/admin-session";
 import { usePathname } from 'next/navigation';
 import styles from "../admin.module.css";
@@ -38,7 +38,9 @@ export default function AuditPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [exporting, setExporting] = useState<'csv' | 'json' | null>(null);
 
+  const requestId = useRef(0);
   const fetchLogs = useCallback(async () => {
+    const current = ++requestId.current;
     try {
       const params = filterParams(filter);
       params.append("page", page.toString());
@@ -47,15 +49,16 @@ export default function AuditPage() {
       const res = await adminFetch(`/editorial/audit-logs/?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch logs");
       const data = await res.json();
+      if (current !== requestId.current) return;
       setLogs(Array.isArray(data) ? data : (data.results || []));
       const pages = Array.isArray(data) ? 1 : Math.max(1, Math.ceil((data.count || 0) / 10));
       setTotalPages(pages);
       if (page > pages) setPage(pages);
       setError(null);
     } catch {
-      setError(en ? 'Could not load the audit log.' : 'خطا در دریافت لاگ‌ها');
+      if (current === requestId.current) setError(en ? 'Could not load the audit log.' : 'خطا در دریافت لاگ‌ها');
     } finally {
-      setLoading(false);
+      if (current === requestId.current) setLoading(false);
     }
   }, [page, filter, en]);
 

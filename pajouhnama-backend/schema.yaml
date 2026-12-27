@@ -15137,10 +15137,23 @@ components:
           allOf:
           - $ref: '#/components/schemas/UserPreferences'
           readOnly: true
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_superuser:
+          type: boolean
+          readOnly: true
+          title: ابرکاربر
+          description: نشان می‌دهد که این کاربر همهٔ اجازه‌ها را دارد بدون آنکه به
+            صراحت به او اختصاص داده شده باشد.
       required:
       - id
+      - is_superuser
       - preferences
       - profile
+      - roles
       - username
     UserConferenceState:
       type: object

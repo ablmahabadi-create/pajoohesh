@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {adminFetch,checkAdminAccess} from '@/lib/admin-session';
+import {adminFetch} from '@/lib/admin-session';
 import s from '@/app/[lang]/admin/admin.module.css';
 
 export type Row = Record<string,unknown> & {id:string|number;version?:number;status?:string;publication_status?:string;review_status?:string};
@@ -20,7 +20,6 @@ function describeError(status:number,data:unknown,t:Translate):string{
 
 export async function request<T>(path:string,method='GET',body?:unknown,version?:number):Promise<T>{
  const t:Translate=(fa,en)=>en;
- if(method!=='GET' && !(await checkAdminAccess()).allowed)throw Error(`403 — ${t('دسترسی مدیریت تأیید نشد.','Admin access not verified.')}`);
  const response=await adminFetch('/editorial/'+path,{method,headers:version==null?{}:{'If-Match':`"${version}"`},body:body===undefined?undefined:JSON.stringify(body)});
  const data=response.status===204?null:await response.json().catch(()=>null);
  if(!response.ok)throw Error(describeError(response.status,data,t));

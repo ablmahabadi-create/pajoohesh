@@ -157,3 +157,18 @@ class AdminUserApiTests(APITestCase):
         self.assertEqual(
             self.client.get(reverse("admin-user-list")).status_code, status.HTTP_401_UNAUTHORIZED
         )
+
+    def test_me_exposes_roles_for_admin_panel_gate(self):
+        self.client.force_authenticate(self.admin)
+        response = self.client.get(reverse("auth-me"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["roles"], ["Admin"])
+        self.assertFalse(response.data["is_superuser"])
+
+        self.client.force_authenticate(self.super_admin)
+        response = self.client.get(reverse("auth-me"))
+        self.assertIn("Super Admin", response.data["roles"])
+
+        self.client.force_authenticate(self.plain_user)
+        response = self.client.get(reverse("auth-me"))
+        self.assertEqual(response.data["roles"], [])
