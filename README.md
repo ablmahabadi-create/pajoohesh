@@ -58,12 +58,3 @@ $env:DB_ENGINE = "sqlite"
 
 API docs: `/api/docs/` (Swagger), `/api/schema/` (OpenAPI).
 Django Admin: `/admin/`. Dedicated Next.js management panel (`/[lang]/management`) is planned.
-
-## Project docs
-
-- `DEVELOPMENT-CHECKLIST.md` — master progress tracker
-- `docs/IMPLEMENTATION-AUDIT.md` — Phase 0 audit
-- `docs/DESIGN-SYSTEM.md` — design tokens & palette
-- `docs/ROUTES.md` — route map
-- `docs/QA-REPORT.md` — verification results
-- `pajouhnama-backend/` — backend docs (`API-CONTRACTS.md`, `ARCHITECTURE.md`, …)
