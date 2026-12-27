@@ -1,4 +1,4 @@
-# PajouhNama | پژوه‌نما
+# Gitira | گیتیرا
 
 Bilingual (FA/EN) research discovery platform. Next.js 16 frontend + Django REST backend.
 
