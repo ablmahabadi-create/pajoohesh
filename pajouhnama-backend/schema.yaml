@@ -4,10 +4,33 @@ info:
   version: 1.0.0
   description: PajouhNama research opportunity backend API
 paths:
+  /api/v1/admin/dashboard/analytics/:
+    get:
+      operationId: api_v1_admin_dashboard_analytics_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardAnalytics'
+          description: ''
   /api/v1/admin/users/:
     get:
       operationId: api_v1_admin_users_list
       parameters:
+      - in: query
+        name: groups__name
+        schema:
+          type: string
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
       - name: ordering
         required: false
         in: query
@@ -43,6 +66,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminUserList'
+          description: ''
+    post:
+      operationId: api_v1_admin_users_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminUserCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminUserCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserCreate'
           description: ''
   /api/v1/admin/users/{id}/:
     get:
@@ -1240,6 +1289,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuditLog'
           description: ''
+  /api/v1/editorial/audit-logs/export/:
+    get:
+      operationId: api_v1_editorial_audit_logs_export_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
   /api/v1/editorial/conference-indexings/:
     get:
       operationId: api_v1_editorial_conference_indexings_list
@@ -1410,6 +1474,28 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/editorial/conference-indexings/{id}/edit-data/:
+    get:
+      operationId: api_v1_editorial_conference_indexings_edit_data_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این conference indexing را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceIndexing'
+          description: ''
   /api/v1/editorial/conference-indexings/{id}/verify/:
     post:
       operationId: api_v1_editorial_conference_indexings_verify_create
@@ -1444,9 +1530,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/ConferenceIndexing'
           description: ''
+  /api/v1/editorial/conference-indexings/form-fields/:
+    get:
+      operationId: api_v1_editorial_conference_indexings_form_fields_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConferenceIndexing'
+          description: ''
   /api/v1/editorial/conferences/:
     get:
       operationId: api_v1_editorial_conferences_list
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - name: ordering
         required: false
@@ -1482,10 +1585,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedConferenceListList'
+                $ref: '#/components/schemas/PaginatedEditorialListList'
           description: ''
     post:
       operationId: api_v1_editorial_conferences_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       tags:
       - api
       requestBody:
@@ -1513,6 +1618,8 @@ paths:
   /api/v1/editorial/conferences/{id}/:
     get:
       operationId: api_v1_editorial_conferences_retrieve
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1535,6 +1642,8 @@ paths:
           description: ''
     put:
       operationId: api_v1_editorial_conferences_update
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1569,6 +1678,8 @@ paths:
           description: ''
     patch:
       operationId: api_v1_editorial_conferences_partial_update
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1603,6 +1714,8 @@ paths:
   /api/v1/editorial/conferences/{id}/archive/:
     post:
       operationId: api_v1_editorial_conferences_archive_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1617,13 +1730,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1633,11 +1746,59 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConferenceList'
+                $ref: '#/components/schemas/EditorialList'
+          description: ''
+  /api/v1/editorial/conferences/{id}/draft/:
+    delete:
+      operationId: api_v1_editorial_conferences_draft_destroy
+      description: Lock before checking the version, including revision and workflow
+        actions.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/editorial/conferences/{id}/edit-data/:
+    get:
+      operationId: api_v1_editorial_conferences_edit_data_retrieve
+      description: Lock before checking the version, including revision and workflow
+        actions.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این conference را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/conferences/{id}/extend-deadline/:
     post:
       operationId: api_v1_editorial_conferences_extend_deadline_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1675,6 +1836,8 @@ paths:
   /api/v1/editorial/conferences/{id}/publish/:
     post:
       operationId: api_v1_editorial_conferences_publish_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1689,13 +1852,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1705,11 +1868,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConferenceList'
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/conferences/{id}/review/:
     post:
       operationId: api_v1_editorial_conferences_review_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1724,13 +1889,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ConferenceListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -1740,11 +1905,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConferenceList'
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/conferences/{id}/revisions/:
     get:
       operationId: api_v1_editorial_conferences_revisions_list
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1791,6 +1958,8 @@ paths:
           description: ''
     post:
       operationId: api_v1_editorial_conferences_revisions_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1825,6 +1994,8 @@ paths:
   /api/v1/editorial/conferences/{id}/revisions/{revision_id}/publish/:
     post:
       operationId: api_v1_editorial_conferences_revisions_publish_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1868,6 +2039,8 @@ paths:
   /api/v1/editorial/conferences/{id}/revisions/{revision_id}/review/:
     post:
       operationId: api_v1_editorial_conferences_revisions_review_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -1907,6 +2080,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConferenceRevision'
+          description: ''
+  /api/v1/editorial/conferences/form-fields/:
+    get:
+      operationId: api_v1_editorial_conferences_form_fields_retrieve
+      description: Lock before checking the version, including revision and workflow
+        actions.
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/corrections/:
     get:
@@ -2093,6 +2283,8 @@ paths:
   /api/v1/editorial/opportunities/:
     get:
       operationId: api_v1_editorial_opportunities_list
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - name: ordering
         required: false
@@ -2128,10 +2320,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedOpportunityListList'
+                $ref: '#/components/schemas/PaginatedEditorialListList'
           description: ''
     post:
       operationId: api_v1_editorial_opportunities_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       tags:
       - api
       requestBody:
@@ -2159,6 +2353,8 @@ paths:
   /api/v1/editorial/opportunities/{id}/:
     get:
       operationId: api_v1_editorial_opportunities_retrieve
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2181,6 +2377,8 @@ paths:
           description: ''
     put:
       operationId: api_v1_editorial_opportunities_update
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2215,6 +2413,8 @@ paths:
           description: ''
     patch:
       operationId: api_v1_editorial_opportunities_partial_update
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2249,6 +2449,8 @@ paths:
   /api/v1/editorial/opportunities/{id}/archive/:
     post:
       operationId: api_v1_editorial_opportunities_archive_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2263,13 +2465,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2279,11 +2481,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpportunityList'
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/opportunities/{id}/cancel/:
     post:
       operationId: api_v1_editorial_opportunities_cancel_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2298,13 +2502,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2314,11 +2518,59 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpportunityList'
+                $ref: '#/components/schemas/EditorialList'
+          description: ''
+  /api/v1/editorial/opportunities/{id}/draft/:
+    delete:
+      operationId: api_v1_editorial_opportunities_draft_destroy
+      description: Lock before checking the version, including revision and workflow
+        actions.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این opportunity را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/editorial/opportunities/{id}/edit-data/:
+    get:
+      operationId: api_v1_editorial_opportunities_edit_data_retrieve
+      description: Lock before checking the version, including revision and workflow
+        actions.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این opportunity را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/opportunities/{id}/publish/:
     post:
       operationId: api_v1_editorial_opportunities_publish_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2333,13 +2585,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2349,11 +2601,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpportunityList'
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/opportunities/{id}/review/:
     post:
       operationId: api_v1_editorial_opportunities_review_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2368,13 +2622,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2384,11 +2638,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpportunityList'
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/opportunities/{id}/revisions/:
     get:
       operationId: api_v1_editorial_opportunities_revisions_list
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2435,6 +2691,8 @@ paths:
           description: ''
     post:
       operationId: api_v1_editorial_opportunities_revisions_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2469,6 +2727,8 @@ paths:
   /api/v1/editorial/opportunities/{id}/revisions/{revision_id}/publish/:
     post:
       operationId: api_v1_editorial_opportunities_revisions_publish_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2512,6 +2772,8 @@ paths:
   /api/v1/editorial/opportunities/{id}/revisions/{revision_id}/review/:
     post:
       operationId: api_v1_editorial_opportunities_revisions_review_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2555,6 +2817,8 @@ paths:
   /api/v1/editorial/opportunities/{id}/suspend/:
     post:
       operationId: api_v1_editorial_opportunities_suspend_create
+      description: Lock before checking the version, including revision and workflow
+        actions.
       parameters:
       - in: path
         name: id
@@ -2569,13 +2833,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/OpportunityListRequest'
+              $ref: '#/components/schemas/EditorialListRequest'
         required: true
       security:
       - jwtAuth: []
@@ -2585,7 +2849,24 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpportunityList'
+                $ref: '#/components/schemas/EditorialList'
+          description: ''
+  /api/v1/editorial/opportunities/form-fields/:
+    get:
+      operationId: api_v1_editorial_opportunities_form_fields_retrieve
+      description: Lock before checking the version, including revision and workflow
+        actions.
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorialList'
           description: ''
   /api/v1/editorial/record-suggestions/:
     get:
@@ -2863,6 +3144,61 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedSourceEditorialRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceEditorial'
+          description: ''
+  /api/v1/editorial/sources/{id}/candidate/:
+    delete:
+      operationId: api_v1_editorial_sources_candidate_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این source را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/editorial/sources/{id}/edit-data/:
+    get:
+      operationId: api_v1_editorial_sources_edit_data_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: یک مقداد عدد یکتا که این source را شناسایی میکند.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceEditorial'
+          description: ''
+  /api/v1/editorial/sources/form-fields/:
+    get:
+      operationId: api_v1_editorial_sources_form_fields_retrieve
+      tags:
+      - api
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -6645,6 +6981,28 @@ components:
         * `closed` - Closed
         * `suspended` - Suspended
         * `cancelled` - Cancelled
+    AdminDashboardAnalytics:
+      type: object
+      properties:
+        counts:
+          $ref: '#/components/schemas/AnalyticsCounts'
+        users:
+          type: object
+          additionalProperties:
+            type: integer
+        content:
+          type: object
+          additionalProperties:
+            type: integer
+        audit:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - audit
+      - content
+      - counts
+      - users
     AdminUser:
       type: object
       properties:
@@ -6711,6 +7069,82 @@ components:
       - is_superuser
       - last_login
       - roles
+      - username
+    AdminUserCreate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          title: نام کاربری
+          description: الزامی. 150 کاراکتر یا کمتر. فقط شامل حروف، اعداد، و علامات
+            @/./+/-/_
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: آدرس ایمیل
+          maxLength: 254
+        first_name:
+          type: string
+          title: نام
+          maxLength: 150
+        last_name:
+          type: string
+          title: نام خانوادگی
+          maxLength: 150
+        is_active:
+          type: boolean
+          title: فعال
+          description: نشان می‌دهد که آیا این کاربر اجازهٔ فعالیت دارد یا خیر. به
+            جای حذف کاربر این تیک را بردارید.
+      required:
+      - id
+      - username
+    AdminUserCreateRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: نام کاربری
+          description: الزامی. 150 کاراکتر یا کمتر. فقط شامل حروف، اعداد، و علامات
+            @/./+/-/_
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: آدرس ایمیل
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        first_name:
+          type: string
+          title: نام
+          maxLength: 150
+        last_name:
+          type: string
+          title: نام خانوادگی
+          maxLength: 150
+        is_active:
+          type: boolean
+          title: فعال
+          description: نشان می‌دهد که آیا این کاربر اجازهٔ فعالیت دارد یا خیر. به
+            جای حذف کاربر این تیک را بردارید.
+        roles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          writeOnly: true
+      required:
+      - password
       - username
     AdminUserRequest:
       type: object
@@ -6823,6 +7257,31 @@ components:
       required:
       - id
       - title
+    AnalyticsCounts:
+      type: object
+      properties:
+        users:
+          type: integer
+        active_users:
+          type: integer
+        opportunities:
+          type: integer
+        conferences:
+          type: integer
+        research_needs:
+          type: integer
+        organizations:
+          type: integer
+        audit_logs:
+          type: integer
+      required:
+      - active_users
+      - audit_logs
+      - conferences
+      - opportunities
+      - organizations
+      - research_needs
+      - users
     ApplicantTypeEnum:
       enum:
       - individual
@@ -7687,104 +8146,6 @@ components:
       - title_fa
       - title_localized
       - verified_indexes
-    ConferenceListRequest:
-      type: object
-      properties:
-        slug:
-          type: string
-          maxLength: 320
-          pattern: ^[-a-zA-Z0-9_]+$
-        title_fa:
-          type: string
-          minLength: 1
-          maxLength: 500
-        title_en:
-          type: string
-          maxLength: 500
-        acronym:
-          type: string
-          maxLength: 120
-        round:
-          type: string
-          maxLength: 80
-        event_type:
-          $ref: '#/components/schemas/EventType698Enum'
-        scope:
-          $ref: '#/components/schemas/ScopeEnum'
-        attendance_mode:
-          $ref: '#/components/schemas/AttendanceModeEnum'
-        poster_url:
-          type: string
-          format: uri
-          maxLength: 200
-        website_url:
-          type: string
-          format: uri
-          maxLength: 200
-        country:
-          type: integer
-          nullable: true
-        city:
-          type: string
-          maxLength: 150
-        venue:
-          type: string
-          maxLength: 300
-        start_date:
-          type: string
-          format: date-time
-          nullable: true
-        end_date:
-          type: string
-          format: date-time
-          nullable: true
-        acceptance_start:
-          type: string
-          format: date-time
-          nullable: true
-        abstract_deadline:
-          type: string
-          format: date-time
-          nullable: true
-        paper_deadline:
-          type: string
-          format: date-time
-          nullable: true
-        result_announcement:
-          type: string
-          format: date-time
-          nullable: true
-        final_version_deadline:
-          type: string
-          format: date-time
-          nullable: true
-        early_registration_deadline:
-          type: string
-          format: date-time
-          nullable: true
-        registration_deadline:
-          type: string
-          format: date-time
-          nullable: true
-        is_extended:
-          type: boolean
-        scientific_topics: {}
-        languages: {}
-        last_validated_at:
-          type: string
-          format: date-time
-          nullable: true
-        published_at:
-          type: string
-          format: date-time
-          nullable: true
-        version:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-      required:
-      - title_fa
     ConferenceRevision:
       type: object
       properties:
@@ -8551,6 +8912,271 @@ components:
       - name_fa
       - parent_code
       - parent_name_fa
+    EditorialList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 320
+          pattern: ^[-a-zA-Z0-9_]+$
+        title_fa:
+          type: string
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        title_localized:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        country:
+          type: integer
+          nullable: true
+        country_name_fa:
+          type: string
+          readOnly: true
+        country_name_en:
+          type: string
+          readOnly: true
+        country_iso:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        is_extended:
+          type: boolean
+        paper_acceptance_status:
+          type: string
+          readOnly: true
+        registration_status:
+          type: string
+          readOnly: true
+        event_status:
+          type: string
+          readOnly: true
+        verified_indexes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        claimed_indexes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        discipline_names:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        organizer_names:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        scientific_topics: {}
+        languages: {}
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        publication_status:
+          $ref: '#/components/schemas/PublicationStatusEnum'
+        review_status:
+          type: string
+          maxLength: 60
+      required:
+      - claimed_indexes
+      - country_iso
+      - country_name_en
+      - country_name_fa
+      - discipline_names
+      - event_status
+      - id
+      - organizer_names
+      - paper_acceptance_status
+      - registration_status
+      - title_fa
+      - title_localized
+      - verified_indexes
+    EditorialListRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 320
+          pattern: ^[-a-zA-Z0-9_]+$
+        title_fa:
+          type: string
+          minLength: 1
+          maxLength: 500
+        title_en:
+          type: string
+          maxLength: 500
+        acronym:
+          type: string
+          maxLength: 120
+        round:
+          type: string
+          maxLength: 80
+        event_type:
+          $ref: '#/components/schemas/EventType698Enum'
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        attendance_mode:
+          $ref: '#/components/schemas/AttendanceModeEnum'
+        poster_url:
+          type: string
+          format: uri
+          maxLength: 200
+        website_url:
+          type: string
+          format: uri
+          maxLength: 200
+        country:
+          type: integer
+          nullable: true
+        city:
+          type: string
+          maxLength: 150
+        venue:
+          type: string
+          maxLength: 300
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        acceptance_start:
+          type: string
+          format: date-time
+          nullable: true
+        abstract_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        paper_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        result_announcement:
+          type: string
+          format: date-time
+          nullable: true
+        final_version_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        early_registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        registration_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        is_extended:
+          type: boolean
+        scientific_topics: {}
+        languages: {}
+        last_validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        publication_status:
+          $ref: '#/components/schemas/PublicationStatusEnum'
+        review_status:
+          type: string
+          maxLength: 60
+      required:
+      - title_fa
     EligibilityCheckRequest:
       type: object
       properties:
@@ -9912,105 +10538,6 @@ components:
       - next_deadline
       - opportunity_type
       - organization_names
-      - original_title
-      - slug
-    OpportunityListRequest:
-      type: object
-      properties:
-        slug:
-          type: string
-          minLength: 1
-          maxLength: 300
-          pattern: ^[-a-zA-Z0-9_]+$
-        internal_id:
-          type: string
-          minLength: 1
-          maxLength: 80
-        official_id:
-          type: string
-          maxLength: 200
-        record_type:
-          $ref: '#/components/schemas/RecordTypeEnum'
-        opportunity_type:
-          $ref: '#/components/schemas/OpportunityTypeEnum'
-        original_title:
-          type: string
-          minLength: 1
-          maxLength: 500
-        original_language:
-          type: string
-          minLength: 1
-          maxLength: 10
-        localized_titles: {}
-        short_title:
-          type: string
-          maxLength: 250
-        summary:
-          type: string
-        program_name:
-          type: string
-          maxLength: 300
-        program_round:
-          type: string
-          maxLength: 120
-        program_year:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        call_code:
-          type: string
-          maxLength: 120
-        topic_code:
-          type: string
-          maxLength: 120
-        acceptance_status:
-          $ref: '#/components/schemas/AcceptanceStatusEnum'
-        validity_status:
-          $ref: '#/components/schemas/ValidityStatusEnum'
-        is_extended:
-          type: boolean
-        has_amendment:
-          type: boolean
-        is_rolling:
-          type: boolean
-        currency:
-          type: string
-          maxLength: 20
-        minimum_amount:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
-          nullable: true
-        maximum_amount:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
-          nullable: true
-        fixed_amount:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
-          nullable: true
-        support_types: {}
-        publication_date:
-          type: string
-          format: date
-          nullable: true
-        iran_participation_status:
-          type: string
-          maxLength: 40
-        international_participation_allowed:
-          type: boolean
-        version:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-      required:
-      - internal_id
-      - opportunity_type
       - original_title
       - slug
     OpportunityRevision:
@@ -11576,6 +12103,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CorrectionRequest'
+    PaginatedEditorialListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EditorialList'
     PaginatedFolderItemList:
       type: object
       required:

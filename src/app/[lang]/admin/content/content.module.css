@@ -1,0 +1,52 @@
+.wrap {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wrap form,
+.wrap label {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.wrap :is(input, textarea, select) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+}
+.wrap [role="alert"] {
+  white-space: pre-line;
+}
+.tools,
+.entry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.entry {
+  justify-content: space-between;
+  padding-block: 0.9rem;
+}
+.entry + .entry {
+  border-block-start: 1px solid var(--line);
+}
+.entry strong {
+  flex: 1 1 14rem;
+}
+.wrap .danger {
+  border-color: currentColor;
+  color: light-dark(#ae162b, #ff9aaa);
+}
+@media (max-width: 480px) {
+  .tools button {
+    flex: 1 1 auto;
+  }
+  .entry strong {
+    flex-basis: 100%;
+  }
+}

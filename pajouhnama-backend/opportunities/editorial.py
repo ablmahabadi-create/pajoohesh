@@ -5,6 +5,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from common.choices import AcceptanceStatus
+from common.editorial import EditorialRecords
 from common.exceptions import Conflict
 from common.permissions import IsEditor, IsReviewer
 
@@ -24,22 +25,35 @@ from .services import (
 )
 
 
+class EditorialList(OpportunityListSerializer):
+    class Meta(OpportunityListSerializer.Meta):
+        fields = OpportunityListSerializer.Meta.fields + ['publication_status', 'review_status']
+
+
 class EditorialOpportunityViewSet(
+    EditorialRecords,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
+    write_serializer = OpportunityWriteSerializer
     queryset = Opportunity.objects.all().order_by("-created_at")
     permission_classes = [IsEditor]
+    read_or_review_actions = {"list", "retrieve", "form_fields", "edit_data", "review", "review_revision"}
+
+    def get_permissions(self):
+        if self.action in self.read_or_review_actions or (self.action == "revisions" and self.request.method == "GET"):
+            return [IsReviewer()]
+        return super().get_permissions()
 
     def get_serializer_class(self):
         if self.action in {"create", "update", "partial_update"}:
             return OpportunityWriteSerializer
         if self.action == "retrieve":
             return OpportunityDetailSerializer
-        return OpportunityListSerializer
+        return EditorialList
 
     def perform_update(self, serializer):
         instance = serializer.instance
