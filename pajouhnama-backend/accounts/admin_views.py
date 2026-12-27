@@ -3,14 +3,15 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from drf_spectacular.utils import OpenApiTypes, extend_schema
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, viewsets, filters
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from common.permissions import IsAdminRole
 
-from .serializers import AdminUserSerializer
+from .serializers import AdminUserSerializer, AdminUserCreateSerializer
 
 User = get_user_model()
 
@@ -35,6 +36,7 @@ def _is_super_admin(user) -> bool:
 
 
 class AdminUserViewSet(
+    mixins.CreateModelMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
@@ -43,8 +45,17 @@ class AdminUserViewSet(
     queryset = User.objects.all().prefetch_related("groups").order_by("id")
     serializer_class = AdminUserSerializer
     permission_classes = [IsAdminRole]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = {"is_active": ["exact"], "groups__name": ["exact"]}
     search_fields = ["username", "email", "first_name", "last_name"]
     ordering_fields = ["id", "username", "date_joined", "last_login"]
+
+    def get_serializer_class(self):
+        return AdminUserCreateSerializer if self.action == "create" else AdminUserSerializer
+
+    def perform_create(self, serializer):
+        user = serializer.save()
+        _audit(self.request.user, "admin:user_created", user.pk, {"username": user.username})
 
     def _guard_target(self, target):
         if target.pk == self.request.user.pk:
@@ -80,7 +91,7 @@ class AdminUserViewSet(
         return Response(AdminUserSerializer(user).data)
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=AdminUserSerializer, tags=["admin"])
-    @action(detail=True, methods=["post"], url_path="roles")
+    @action(detail=True, methods=["post"], url_path="roles", url_name="roles")
     def set_roles(self, request, pk=None):
         user = self.get_object()
         self._guard_target(user)

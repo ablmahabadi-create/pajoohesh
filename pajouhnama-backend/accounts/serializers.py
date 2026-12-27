@@ -179,3 +179,53 @@ class AdminUserSerializer(serializers.ModelSerializer):
     def get_email_verified(self, obj):
         profile = getattr(obj, "profile", None)
         return bool(profile and profile.email_verified_at)
+
+
+class AdminUserCreateSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=True, trim_whitespace=False)
+    roles = serializers.ListField(child=serializers.CharField(), required=False, write_only=True, default=list)
+
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'email', 'password', 'first_name', 'last_name', 'is_active', 'roles')
+        read_only_fields = ('id',)
+
+    def validate(self, attrs):
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        candidate = User(username=attrs.get('username', ''), email=attrs.get('email', ''),
+                         first_name=attrs.get('first_name', ''), last_name=attrs.get('last_name', ''))
+        try:
+            validate_password(attrs['password'], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({'password': list(exc.messages)}) from exc
+        if User.objects.filter(username__iexact=attrs.get('username', '')).exists():
+            raise serializers.ValidationError({'username': 'This username is already taken.'})
+        email = attrs.get('email', '')
+        if email and User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError({'email': 'This email is already registered.'})
+        return attrs
+
+    def create(self, validated_data):
+        from django.contrib.auth.models import Group
+        from django.db import transaction
+        from accounts.models import UserProfile
+        roles = validated_data.pop('roles', [])
+        password = validated_data.pop('password')
+        allowed = {'Super Admin', 'Admin', 'Editor', 'Reviewer', 'Source Manager', 'Support'}
+        if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
+            raise serializers.ValidationError({'roles': 'Provide a list of role names.'})
+        unknown = sorted(set(roles) - allowed)
+        if unknown:
+            raise serializers.ValidationError({'roles': f"Unknown roles: {', '.join(unknown)}"})
+        request = self.context.get('request')
+        is_super_admin = bool(request and (request.user.is_superuser or request.user.groups.filter(name='Super Admin').exists()))
+        if set(roles) & {'Super Admin', 'Admin'} and not is_super_admin:
+            raise serializers.ValidationError({'roles': 'Only a Super Admin can grant privileged roles.'})
+        with transaction.atomic():
+            user = User(**validated_data)
+            user.set_password(password)
+            user.save()
+            user.groups.set([Group.objects.get_or_create(name=name)[0] for name in roles])
+            UserProfile.objects.get_or_create(user=user)
+        return user
