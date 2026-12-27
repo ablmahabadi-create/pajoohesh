@@ -1,82 +1,50 @@
 "use client";
+import {useEffect,useState} from 'react';
+import Link from 'next/link';
+import {usePathname} from 'next/navigation';
+import {Users,History,Files,Inbox} from 'lucide-react';
+import {adminFetch} from '@/lib/admin-session';
+import s from './admin.module.css';
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { adminFetch, isAuthenticated, verifySession, checkAdminAccess } from "@/lib/admin-session";
-import styles from "./admin.module.css";
+type CountKey='users'|'active_users'|'opportunities'|'conferences'|'research_needs'|'organizations'|'audit_logs';
+type Analytics={counts:Record<CountKey,number>};
 
-export default function AdminDashboard() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [counts, setCounts] = useState({ users: 0, audit: 0 });
+const cards = [
+ ['users','کاربران','Users','/admin/users/', Users,'users'],
+ ['content','فرصت‌ها','Opportunities','/editorial/opportunities/',Files,'opportunities'],
+ ['inbox','پیشنهاد فرصت','Suggestions','/editorial/submissions/',Inbox,''],
+ ['audit','فعالیت‌ها','Audit events','/editorial/audit-logs/',History,'audit_logs'],
+] as const;
 
-  useEffect(() => {
-    const initAdmin = async () => {
-      try {
-        if (!isAuthenticated()) {
-          router.push("/fa/admin/login");
-          return;
-        }
+const summary: readonly [CountKey,string,string][] = [
+ ['conferences','همایش‌ها','Conferences'],
+ ['research_needs','نیازهای پژوهشی','Research needs'],
+ ['organizations','سازمان‌ها','Organizations'],
+ ['active_users','کاربران فعال','Active users'],
+];
 
-        const sessionValid = await verifySession();
-        if (!sessionValid) {
-          router.push("/fa/admin/login");
-          return;
-        }
-
-        const adminCheck = await checkAdminAccess();
-        if (!adminCheck.allowed) {
-          if (adminCheck.status === 403) {
-            setError("شما اجازه دسترسی به این بخش را ندارید.");
-          } else if (adminCheck.status === 401) {
-            router.push("/fa/admin/login");
-          }
-          return;
-        }
-
-        // Fetch real counts
-        const usersRes = await adminFetch("/admin/users/?page_size=1");
-        const usersData = await usersRes.json();
-        
-        const auditRes = await adminFetch("/editorial/audit-logs/?page_size=1");
-        const auditData = await auditRes.json();
-
-        setCounts({
-          users: usersData.count || (Array.isArray(usersData) ? usersData.length : 0),
-          audit: auditData.count || (Array.isArray(auditData) ? auditData.length : 0),
-        });
-
-      } catch (err) {
-        setError("خطا در بارگذاری اطلاعات");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    initAdmin();
-  }, [router]);
-
-  if (loading) return <div className={styles.adminMain}>در حال بارگذاری...</div>;
-  if (error && error.includes("اجازه")) return <div className={styles.adminMain}><div className={styles.error}>{error}</div></div>;
-
-  return (
-    <main className={styles.adminMain}>
-      <h1>داشبورد مدیریت</h1>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem", marginTop: "2rem" }}>
-        <div className={styles.adminCard}>
-          <h3>کاربران</h3>
-          <p style={{ fontSize: "2rem", color: "#f59e0b" }}>{counts.users}</p>
-          <Link href="/fa/admin/users" className={styles.adminNavLink}>مشاهده همه &larr;</Link>
-        </div>
-        <div className={styles.adminCard}>
-          <h3>رویدادهای سیستم</h3>
-          <p style={{ fontSize: "2rem", color: "#f59e0b" }}>{counts.audit}</p>
-          <Link href="/fa/admin/audit" className={styles.adminNavLink}>مشاهده لاگ &larr;</Link>
-        </div>
-      </div>
-      {error && <div className={styles.error}>{error}</div>}
-    </main>
-  );
+export default function Dashboard(){
+ const en=usePathname()?.startsWith('/en/');
+ const [counts,setCounts]=useState<Record<string,number|'—'>>({});
+ useEffect(()=>{let active=true;
+  (async()=>{
+   let analytics:Analytics|undefined;
+   try{const r=await adminFetch('/admin/dashboard/analytics/');if(r.ok)analytics=await r.json()}catch{/* Shown as unavailable below. */}
+   let inbox:'—'|number|undefined;
+   try{const r=await adminFetch('/editorial/submissions/?page_size=1');if(r.ok)inbox=(await r.json()).count??'—'}catch{/* Shown as unavailable below. */}
+   if(!active)return;
+   const next:Record<string,number|'—'>={};
+   for(const [, , , , , key] of cards){if(key)next[key]=analytics?analytics.counts[key]??'—':'—'}
+   for(const [key] of summary)next[key]=analytics?analytics.counts[key]??'—':'—';
+   next.inbox=inbox??'—';
+   setCounts(next);
+  })();
+  return()=>{active=false}},[]);
+ const unavailable=Object.values(counts).includes('—');
+ return <section>
+  <header className={s.pageHeader}><h1>{en?'Dashboard':'داشبورد مدیریت'}</h1><p>{en?'Accounts, content and editorial activity':'حساب‌ها، محتوا و فعالیت تحریریه'}</p></header>
+  <div className={s.statsGrid}>{cards.map(([id,fa,label,,Icon,key])=><Link key={id} className={s.statsCard} href={`/${en?'en':'fa'}/admin/${id}`}><Icon aria-hidden/>{en?label:fa}<strong>{counts[key||id]??'…'}</strong></Link>)}</div>
+  {Object.keys(counts).length>0&&<div className={s.statsGrid} style={{marginTop:'1rem'}}>{summary.map(([key,fa,label])=><div key={key} className={s.statsCard}><span>{en?label:fa}</span><strong>{counts[key]??'…'}</strong></div>)}</div>}
+  {unavailable&&<p role="status">{en?'Some totals are unavailable.':'بعضی آمارها در دسترس نیستند.'}</p>}
+ </section>
 }

@@ -1,30 +1,46 @@
 "use client";
 
-import React, { useCallback, useEffect, startTransition, useState } from "react";
+import React, { startTransition, useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-session";
+import { usePathname } from 'next/navigation';
 import styles from "../admin.module.css";
 
 interface AuditLog {
   id: number;
   actor: string;
   action: string;
-  timestamp: string;
-  details: any;
+  created_at: string;
+  actor_username?: string;
+  path: string;
+  method: string;
+  status_code: number;
+  metadata: unknown;
+}
+
+type Filters = { action: string; search: string; from: string; to: string };
+
+function filterParams(filter: Filters): URLSearchParams {
+  const params = new URLSearchParams();
+  if (filter.action.trim()) params.set("action", filter.action.trim());
+  if (filter.search.trim()) params.set("search", filter.search.trim());
+  if (filter.from) params.set("created_at__gte", new Date(`${filter.from}T00:00:00`).toISOString());
+  if (filter.to) params.set("created_at__lte", new Date(`${filter.to}T23:59:59.999`).toISOString());
+  return params;
 }
 
 export default function AuditPage() {
+  const en = usePathname()?.startsWith('/en/');
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState({ action: "", search: "" });
+  const [filter, setFilter] = useState<Filters>({ action: "", search: "", from: "", to: "" });
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [exporting, setExporting] = useState<'csv' | 'json' | null>(null);
 
   const fetchLogs = useCallback(async () => {
     try {
-      const params = new URLSearchParams();
-      if (filter.action) params.append("action", filter.action);
-      if (filter.search) params.append("search", filter.search);
+      const params = filterParams(filter);
       params.append("page", page.toString());
       params.append("page_size", "10");
 
@@ -36,68 +52,104 @@ export default function AuditPage() {
       setTotalPages(pages);
       if (page > pages) setPage(pages);
       setError(null);
-    } catch (err) {
-      setError("خطا در دریافت لاگ‌ها");
+    } catch {
+      setError(en ? 'Could not load the audit log.' : 'خطا در دریافت لاگ‌ها');
     } finally {
       setLoading(false);
     }
-  }, [page, filter]);
+  }, [page, filter, en]);
 
   useEffect(() => {
-    startTransition(() => {
-      fetchLogs();
-    });
+    startTransition(() => { fetchLogs(); });
   }, [fetchLogs]);
 
+  function goToPage(next: number) {
+    setLoading(true);
+    setPage(next);
+  }
+
+  async function exportLogs(format: 'csv' | 'json') {
+    setExporting(format);
+    setError(null);
+    try {
+      const params = filterParams(filter);
+      params.set("export_format", format);
+      const res = await adminFetch(`/editorial/audit-logs/export/?${params.toString()}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `audit_logs.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+    } catch {
+      setError(en ? 'Could not export the audit log.' : 'خروجی گرفتن از لاگ‌ها ناموفق بود.');
+    } finally {
+      setExporting(null);
+    }
+  }
+
+  function updateFilter(patch: Partial<Filters>) {
+    setLoading(true);
+    setPage(1);
+    setFilter(prev => ({ ...prev, ...patch }));
+  }
+
   return (
-    <main className={styles.adminMain}>
-      <h1>تاریخچه فعالیت‌ها (Audit Logs)</h1>
-      
+    <section>
+      <header className={styles.pageHeader}><h1>{en ? 'Audit log' : 'تاریخچه فعالیت‌ها'}</h1><p>{en ? 'Filter events and export them as CSV or JSON.' : 'رویدادها را فیلتر کنید و به‌صورت CSV یا JSON خروجی بگیرید.'}</p></header>
+
       <div className={styles.listToolbar}>
-        <input 
-          type="text" 
-          placeholder="فیلتر بر اساس عملیات..." 
-          className={styles.input}
-          value={filter.action}
-          onChange={e => { setPage(1); setFilter({...filter, action: e.target.value}); }}
-        />
+        <input type="text" aria-label={en ? 'Filter by action' : 'فیلتر بر اساس عملیات'} placeholder={en ? 'Filter by action…' : 'فیلتر بر اساس عملیات…'} className={styles.input} value={filter.action} onChange={e => updateFilter({ action: e.target.value })} />
+        <input type="search" aria-label={en ? 'Search path or request ID' : 'جستجو در مسیر یا شناسهٔ درخواست'} placeholder={en ? 'Search path or request ID…' : 'جستجو در مسیر یا شناسهٔ درخواست…'} className={styles.input} value={filter.search} onChange={e => updateFilter({ search: e.target.value })} />
+        <label className={styles.label} style={{ margin: 0 }}>{en ? 'From' : 'از تاریخ'}<input type="date" className={styles.input} value={filter.from} max={filter.to || undefined} onChange={e => updateFilter({ from: e.target.value })} /></label>
+        <label className={styles.label} style={{ margin: 0 }}>{en ? 'To' : 'تا تاریخ'}<input type="date" className={styles.input} value={filter.to} min={filter.from || undefined} onChange={e => updateFilter({ to: e.target.value })} /></label>
+      </div>
+      <div className={styles.listToolbar}>
+        <span>{en ? 'Export current filters:' : 'خروجی با فیلترهای فعلی:'}</span>
+        <div className={styles.actions} style={{ margin: 0 }}>
+          <button type="button" className={styles.btn} disabled={!!exporting} onClick={() => exportLogs('csv')}>{exporting === 'csv' ? (en ? 'Exporting…' : 'در حال خروجی…') : 'CSV'}</button>
+          <button type="button" className={styles.btn} disabled={!!exporting} onClick={() => exportLogs('json')}>{exporting === 'json' ? (en ? 'Exporting…' : 'در حال خروجی…') : 'JSON'}</button>
+        </div>
       </div>
 
-      {loading && <div>در حال بارگذاری...</div>}
-      {error && <div className={styles.error}>{error}</div>}
+      {loading && <div role="status">{en ? 'Loading…' : 'در حال بارگذاری…'}</div>}
+      {error && <div className={styles.error} role="alert">{error}</div>}
 
-      {!loading && logs.length === 0 && <div className={styles.emptyState}>رویدادی یافت نشد.</div>}
+      {!loading && !error && logs.length === 0 && <div className={styles.emptyState}>{en ? 'No events found.' : 'رویدادی یافت نشد.'}</div>}
       {!loading && logs.length > 0 && (
         <>
         <div className={styles.adminCard}>
           <div className={styles.tableWrap}><table className={styles.table}>
             <thead>
               <tr>
-                <th>زمان</th>
-                <th>عامل</th>
-                <th>عملیات</th>
-                <th>جزئیات</th>
+                <th>{en ? 'Time' : 'زمان'}</th>
+                <th>{en ? 'Actor' : 'عامل'}</th>
+                <th>{en ? 'Action' : 'عملیات'}</th>
+                <th>{en ? 'Details' : 'جزئیات'}</th>
               </tr>
             </thead>
             <tbody>
               {logs.map((log) => (
                 <tr key={log.id}>
-                  <td>{new Date(log.timestamp).toLocaleString("fa-IR")}</td>
-                  <td>{log.actor}</td>
+                  <td>{new Date(log.created_at).toLocaleString(en ? 'en-GB' : 'fa-IR')}</td>
+                  <td>{log.actor_username || log.actor || '—'}</td>
                   <td>{log.action}</td>
-                  <td>{JSON.stringify(log.details)}</td>
+                  <td><details><summary dir="ltr">{log.method} {log.path} {log.status_code}</summary><pre dir="ltr">{JSON.stringify(log.metadata,null,2)}</pre></details></td>
                 </tr>
               ))}
             </tbody>
           </table></div>
         </div>
-        <div className={styles.pagination} aria-label="صفحه‌بندی لاگ‌ها">
-          <button className={styles.btn} type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>قبلی</button>
-          <span>صفحه {page} از {totalPages}</span>
-          <button className={styles.btn} type="button" disabled={page >= totalPages} onClick={() => setPage(value => value + 1)}>بعدی</button>
+        <div className={styles.pagination} aria-label={en ? 'Audit pages' : 'صفحه‌بندی لاگ‌ها'}>
+          <button className={styles.btn} type="button" disabled={page <= 1} onClick={() => goToPage(page - 1)}>{en ? 'Previous' : 'قبلی'}</button>
+          <span>{en ? `Page ${page} of ${totalPages}` : `صفحه ${page} از ${totalPages}`}</span>
+          <button className={styles.btn} type="button" disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>{en ? 'Next' : 'بعدی'}</button>
         </div>
         </>
       )}
-    </main>
+    </section>
   );
 }
