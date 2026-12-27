@@ -37,7 +37,9 @@ export async function adminFetch(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<Response> {
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+  // Same-origin by default: next.config.ts rewrites /api/v1/* to the backend,
+  // so admin calls work from any host without CORS.
+  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "/api/v1";
   const url = endpoint.startsWith("http") ? endpoint : `${base}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
   
   const headers = new Headers(options.headers || {});

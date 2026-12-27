@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { setTokens, checkAdminAccess, clearTokens } from "@/lib/admin-session";
 import { usePathname } from "next/navigation";
@@ -21,13 +22,30 @@ export function LoginPageClient() {
     setBusy(true);
     setError(null);
     try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
-      const res = await fetch(`${base}/auth/login/`, {
+      // Server-side route reads DEV_LOGIN_USER/DEV_LOGIN_PASSWORD from .env.local;
+      // no credentials are stored in this component.
+      const res = await fetch("/api/dev-login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "admin", password: "Str0ng-Passw0rd!x" }),
+        headers: { "x-dev-login": "1" },
       });
-      if (!res.ok) throw new Error(isEnglish ? "Dev login failed." : "ورود توسعه ناموفق بود.");
+      if (!res.ok) {
+        const messages: Record<number, string> = isEnglish
+          ? {
+              503: "Development login is not configured. Set DEV_LOGIN_USER and DEV_LOGIN_PASSWORD in .env.local and restart the dev server.",
+              403: "Development login works only from localhost.",
+              401: "The development account username or password is wrong.",
+              429: "Too many sign-in attempts. Restart the backend server or wait, then try again.",
+              502: "The API server is unreachable.",
+            }
+          : {
+              503: "ورود توسعه تنظیم نشده است. DEV_LOGIN_USER و DEV_LOGIN_PASSWORD را در .env.local بگذارید و سرور توسعه را دوباره اجرا کنید.",
+              403: "ورود توسعه فقط از localhost ممکن است.",
+              401: "نام کاربری یا رمز حساب توسعه اشتباه است.",
+              429: "تلاش‌های ورود بیش از حد مجاز است. سرور بک‌اند را دوباره اجرا کنید یا کمی صبر کنید و دوباره تلاش کنید.",
+              502: "ارتباط با سرور API برقرار نشد.",
+            };
+        throw new Error(messages[res.status] || (isEnglish ? "Dev login failed." : "ورود توسعه ناموفق بود."));
+      }
       const data = await res.json();
       setTokens(data.access, data.refresh);
       const access = await checkAdminAccess();
@@ -50,7 +68,7 @@ export function LoginPageClient() {
     setError(null);
 
     try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "/api/v1";
       const res = await fetch(`${base}/auth/login/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -74,15 +92,15 @@ export function LoginPageClient() {
       }
       router.push(isEnglish ? "/en/admin" : "/fa/admin");
     } catch (err: any) {
-      setError(err.message || (isEnglish ? "Unable to connect to the server." : "خطا در ارتباط با سرر"));
+      setError(err.message || (isEnglish ? "Unable to connect to the server." : "خطا در ارتباط با سرور"));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className={styles.adminCard} style={{ width: "100%", maxWidth: "400px" }}>
-      <h2 style={{ marginBottom: "1.5rem", textAlign: "center" }}>{isEnglish ? "Administrator sign in" : "ورود مدیران"}</h2>
+    <div className={styles.adminCard}>
+      <h1>{isEnglish ? "Administrator sign in" : "ورود مدیران"}</h1>
       <form onSubmit={handleSubmit}>
         <div className={styles.formGroup}>
           <label className={styles.label} htmlFor="admin-email">{isEnglish ? "Email" : "ایمیل"}</label>
@@ -98,7 +116,7 @@ export function LoginPageClient() {
         </div>
         <div className={styles.formGroup}>
           <label className={styles.label} htmlFor="admin-password">{isEnglish ? "Password" : "رمز عبور"}</label>
-          <div style={{ position: "relative" }}>
+          <div className={styles.password}>
             <input 
               id="admin-password"
               type={showPassword ? "text" : "password"} 
@@ -111,10 +129,10 @@ export function LoginPageClient() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer" }}
-              aria-label={isEnglish ? (showPassword ? "Hide password" : "Show password") : (showPassword ? "پنهان کردنرمز" : "نمایشرمز")}
+              aria-pressed={showPassword}
+              aria-label={isEnglish ? (showPassword ? "Hide password" : "Show password") : (showPassword ? "پنهان کردن رمز" : "نمایش رمز")}
             >
-              {showPassword ? "🙈" : "👁️"}
+              {showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
             </button>
           </div>
         </div>

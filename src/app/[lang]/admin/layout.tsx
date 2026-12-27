@@ -2,8 +2,8 @@ import React from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 
 export const metadata = {
-  title: "Admin Console | پژوهش‌نامه اطلس مکانیکال",
-  description: "Management interface for Pajoohnama Mechanical Atlas",
+  title: "پنل مدیریت | پژوه‌نما",
+  description: "Management interface for PajouhNama",
 };
 
 export default function AdminLayout({
