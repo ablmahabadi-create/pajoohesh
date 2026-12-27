@@ -54,9 +54,10 @@ export const COLLECTION_VALUES: Option[] = [
 
 /** Search scope: the backend maps collection_type to which record types are searched. */
 export const SEARCH_COLLECTION_VALUES: Option[] = [
-  { value: "", label: "همه نتایج (فرصت و نیاز)|All results (opportunities and needs)" },
+  { value: "", label: "همه نتایج (فرصت، نیاز و همایش)|All results (opportunities, needs and conferences)" },
   { value: "all", label: "فقط فرصت‌های پژوهشی|Opportunities only" },
   { value: "needs", label: "فقط نیازهای پژوهشی|Research needs only" },
+  { value: "conferences", label: COLLECTION_TYPES.conferences },
   { value: "open", label: COLLECTION_TYPES.open },
   { value: "upcoming", label: COLLECTION_TYPES.upcoming },
   { value: "rolling", label: COLLECTION_TYPES.rolling },

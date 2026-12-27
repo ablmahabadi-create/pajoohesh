@@ -79,7 +79,8 @@ export async function signOutAll() {
 }
 
 export function useSignedIn() {
-  const [signedIn, setSignedIn] = useState(() => Boolean(readRefreshToken()));
+  // Start signed out so server and client render the same HTML; resolve after mount.
+  const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     let active = true;
     void validateSession().then((user) => {
@@ -92,18 +93,30 @@ export function useSignedIn() {
   return signedIn;
 }
 
-/** Exchange the refresh token for a fresh access token (null on failure). */
-export async function refreshAccessToken(): Promise<string | null> {
+let refreshInFlight: Promise<string | null> | null = null;
+
+/**
+ * Exchange the refresh token for a fresh access token (null on failure).
+ * The backend rotates refresh tokens, so concurrent callers on page load must
+ * share one request instead of racing with the same token.
+ */
+export function refreshAccessToken(): Promise<string | null> {
+  if (refreshInFlight) return refreshInFlight;
   const refresh = readRefreshToken();
-  if (!refresh) return null;
-  try {
-    const data = await api.auth.refresh(refresh);
-    setAccessToken(data.access);
-    if (data.refresh) storeRefreshToken(data.refresh);
-    return data.access;
-  } catch {
-    return null;
-  }
+  if (!refresh) return Promise.resolve(null);
+  refreshInFlight = (async () => {
+    try {
+      const data = await api.auth.refresh(refresh);
+      setAccessToken(data.access);
+      if (data.refresh) storeRefreshToken(data.refresh);
+      return data.access;
+    } catch {
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
 }
 
 /** Return a usable access token, refreshing from the stored refresh token when needed. */

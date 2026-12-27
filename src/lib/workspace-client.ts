@@ -22,17 +22,20 @@ export type SessionState =
 
 /** Resolve the real session once per mount: /auth/me/ with refresh handling. */
 export function useSession(): SessionState {
-  const [state, setState] = useState<SessionState>(() =>
-    readRefreshToken() ? { status: "loading" } : { status: "signed-out" },
-  );
+  // Deterministic first render for SSR and hydration; resolve the real session after mount.
+  const [state, setState] = useState<SessionState>({ status: "loading" });
   useEffect(() => {
     let active = true;
-    const hadToken = readRefreshToken();
-    void validateSession().then((user) => {
+    async function resolveSession() {
+      if (!readRefreshToken()) {
+        if (active) setState({ status: "signed-out" });
+        return;
+      }
+      const user = await validateSession();
       if (!active) return;
-      if (user) setState({ status: "signed-in", user });
-      else setState({ status: hadToken ? "loading" : "signed-out" });
-    });
+      setState(user ? { status: "signed-in", user } : { status: "signed-out" });
+    }
+    void resolveSession();
     return () => {
       active = false;
     };

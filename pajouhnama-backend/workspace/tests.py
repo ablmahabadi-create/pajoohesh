@@ -9,6 +9,7 @@ from opportunities.models import Opportunity
 from opportunities.models import OpportunityDiscipline, OpportunityOrganization
 from organizations.models import Organization
 from disciplines.models import Discipline
+from conferences.models import Conference
 from .models import (
     AlertRule,
     Folder,
@@ -19,6 +20,7 @@ from .models import (
     Reminder,
     SavedSearch,
     SearchHistory,
+    UserConferenceState,
     UserOpportunityState,
     Watchlist,
 )
@@ -220,12 +222,107 @@ class DataTransferTests(TestCase):
         response = self.client.get("/api/v1/me/export/")
         self.assertEqual(response.status_code, 200)
         for key in (
-            "version", "user", "profile", "preferences", "saved_opportunities", "folders",
-            "folder_items", "notes", "tasks", "calendar_events", "reminders", "saved_searches",
-            "alert_rules", "watchlists", "notifications", "comparison_states", "search_history",
+            "version", "user", "profile", "preferences", "saved_opportunities", "saved_conferences",
+            "folders", "folder_items", "notes", "tasks", "calendar_events", "reminders",
+            "saved_searches", "alert_rules", "watchlists", "notifications", "comparison_states",
+            "search_history",
         ):
             self.assertIn(key, response.data)
         self.assertEqual(response.data["notes"][0]["title"], "My note")
+
+    def test_export_includes_saved_conferences_and_conference_links(self):
+        conference = Conference.objects.create(
+            title_fa="همایش آزمون", title_en="Test Conference", publication_status="published"
+        )
+        UserConferenceState.objects.create(user=self.user, conference=conference, is_saved=True)
+        UserConferenceState.objects.create(user=self.user, conference=Conference.objects.create(title_fa="ذخیره‌نشده"), is_saved=False)
+        folder = Folder.objects.create(user=self.user, name="Conferences")
+        FolderItem.objects.create(folder=folder, conference=conference)
+        PersonalNote.objects.create(user=self.user, title="Conference note", conference=conference)
+        PlannerTask.objects.create(user=self.user, title="Conference task", conference=conference)
+        Reminder.objects.create(
+            user=self.user,
+            conference=conference,
+            remind_at=timezone.now() + timedelta(days=3),
+        )
+        response = self.client.get("/api/v1/me/export/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["saved_conferences"]), 1)
+        self.assertEqual(str(response.data["saved_conferences"][0]["conference"]), str(conference.id))
+        self.assertEqual(str(response.data["folder_items"][0]["conference"]), str(conference.id))
+        self.assertEqual(str(response.data["notes"][0]["conference"]), str(conference.id))
+        self.assertEqual(str(response.data["tasks"][0]["conference"]), str(conference.id))
+        self.assertEqual(str(response.data["reminders"][0]["conference"]), str(conference.id))
+
+    def test_import_saved_conferences_and_conference_linked_rows(self):
+        conference = Conference.objects.create(
+            title_fa="همایش ورودی", title_en="Imported Conference", publication_status="published"
+        )
+        folder_id = str(uuid4())
+        note_id = str(uuid4())
+        task_id = str(uuid4())
+        payload = {
+            "version": 1,
+            "preview": True,
+            "folders": [{"id": folder_id, "name": "Imported folder"}],
+            "notes": [{"id": note_id, "title": "Imported note", "conference": str(conference.id)}],
+            "tasks": [{"id": task_id, "title": "Imported task", "conference": str(conference.id)}],
+            "saved_conferences": [
+                {"conference": str(conference.id), "personal_status": "preparing", "personal_notes": "From export"}
+            ],
+            "folder_items": [{"folder": folder_id, "conference": str(conference.id)}],
+        }
+        preview = self.client.post("/api/v1/me/import/", payload, format="json")
+        self.assertEqual(preview.status_code, 200)
+        self.assertEqual(preview.data["results"]["saved_conferences"]["would_create"], 1)
+        self.assertEqual(preview.data["results"]["folder_items"]["would_create"], 1)
+        self.assertFalse(UserConferenceState.objects.exists())
+        self.assertFalse(FolderItem.objects.exists())
+
+        payload["preview"] = False
+        applied = self.client.post("/api/v1/me/import/", payload, format="json")
+        self.assertEqual(applied.status_code, 200)
+        self.assertEqual(applied.data["results"]["saved_conferences"]["created"], 1)
+        self.assertEqual(applied.data["results"]["folder_items"]["created"], 1)
+        saved = UserConferenceState.objects.get(user=self.user, conference=conference)
+        self.assertTrue(saved.is_saved)
+        self.assertEqual(saved.personal_status, "preparing")
+        self.assertEqual(PersonalNote.objects.get(user=self.user).conference_id, conference.id)
+        self.assertEqual(PlannerTask.objects.get(user=self.user).conference_id, conference.id)
+        self.assertEqual(
+            FolderItem.objects.get(folder__user=self.user).conference_id, conference.id
+        )
+
+        repeated = self.client.post("/api/v1/me/import/", payload, format="json")
+        self.assertEqual(repeated.status_code, 200)
+        self.assertEqual(repeated.data["results"]["saved_conferences"]["skipped"], 1)
+        self.assertEqual(repeated.data["results"]["folder_items"]["skipped"], 1)
+
+    def test_import_rejects_foreign_folder_and_rolls_back(self):
+        other = get_user_model().objects.create_user(username="folder-owner")
+        foreign = Folder.objects.create(user=other, name="Private")
+        conference = Conference.objects.create(title_fa="همایش", publication_status="published")
+        payload = {
+            "version": 1,
+            "preview": False,
+            "notes": [{"id": str(uuid4()), "title": "Should roll back"}],
+            "folder_items": [{"folder": str(foreign.id), "conference": str(conference.id)}],
+        }
+        response = self.client.post("/api/v1/me/import/", payload, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(PersonalNote.objects.filter(user=self.user).exists())
+        self.assertFalse(FolderItem.objects.exists())
+
+    def test_replace_mode_clears_saved_conferences_and_folder_items(self):
+        conference = Conference.objects.create(title_fa="همایش", publication_status="published")
+        UserConferenceState.objects.create(user=self.user, conference=conference, is_saved=True)
+        folder = Folder.objects.create(user=self.user, name="Old folder")
+        FolderItem.objects.create(folder=folder, conference=conference)
+        payload = {"version": 1, "preview": False, "mode": "replace", "confirm_replace": True}
+        response = self.client.post("/api/v1/me/import/", payload, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(UserConferenceState.objects.exists())
+        self.assertFalse(FolderItem.objects.exists())
 
     def test_csv_export_returns_zip_archive_with_sections(self):
         import io

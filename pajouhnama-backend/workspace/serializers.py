@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from conferences.models import Conference
 from opportunities.models import Opportunity
 
 from .models import (
@@ -205,6 +206,11 @@ class ImportNoteSerializer(StrictImportSerializer):
     tag = serializers.CharField(max_length=120, required=False, allow_blank=True)
     importance = serializers.CharField(required=False, allow_blank=True)
     next_action = serializers.CharField(required=False, allow_blank=True, max_length=300)
+    conference = serializers.PrimaryKeyRelatedField(
+        queryset=Conference.objects.all(),
+        required=False,
+        allow_null=True,
+    )
 
 
 class ImportTaskSerializer(StrictImportSerializer):
@@ -216,6 +222,11 @@ class ImportTaskSerializer(StrictImportSerializer):
     status = serializers.CharField(required=False, allow_blank=True)
     notes = serializers.CharField(required=False, allow_blank=True)
     reminder_date = serializers.DateTimeField(required=False, allow_null=True)
+    conference = serializers.PrimaryKeyRelatedField(
+        queryset=Conference.objects.all(),
+        required=False,
+        allow_null=True,
+    )
 
 
 class ImportSavedSearchSerializer(StrictImportSerializer):
@@ -249,6 +260,11 @@ class ImportReminderSerializer(StrictImportSerializer):
         required=False,
         allow_null=True,
     )
+    conference = serializers.PrimaryKeyRelatedField(
+        queryset=Conference.objects.all(),
+        required=False,
+        allow_null=True,
+    )
 
 
 class ImportCalendarEventSerializer(StrictImportSerializer):
@@ -265,6 +281,43 @@ class ImportCalendarEventSerializer(StrictImportSerializer):
         required=False,
         allow_null=True,
     )
+    conference = serializers.PrimaryKeyRelatedField(
+        queryset=Conference.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+
+class ImportSavedConferenceSerializer(StrictImportSerializer):
+    conference = serializers.PrimaryKeyRelatedField(queryset=Conference.objects.all())
+    personal_status = serializers.CharField(required=False, allow_blank=True)
+    personal_notes = serializers.CharField(required=False, allow_blank=True)
+    next_action = serializers.CharField(required=False, allow_blank=True, max_length=300)
+    internal_deadline = serializers.DateTimeField(required=False, allow_null=True)
+    personal_tags = serializers.ListField(child=serializers.CharField(), required=False)
+
+
+class ImportFolderItemSerializer(StrictImportSerializer):
+    folder = serializers.UUIDField()
+    opportunity = serializers.PrimaryKeyRelatedField(
+        queryset=Opportunity.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    conference = serializers.PrimaryKeyRelatedField(
+        queryset=Conference.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    def validate(self, attrs):
+        opportunity = attrs.get("opportunity")
+        conference = attrs.get("conference")
+        if not opportunity and not conference:
+            raise serializers.ValidationError("Provide either an opportunity or a conference.")
+        if opportunity and conference:
+            raise serializers.ValidationError("Provide only one of opportunity or conference.")
+        return attrs
 
 
 class WorkspaceImportSerializer(serializers.Serializer):
@@ -278,6 +331,8 @@ class WorkspaceImportSerializer(serializers.Serializer):
     folders = ImportFolderSerializer(many=True, required=False, max_length=1000)
     reminders = ImportReminderSerializer(many=True, required=False, max_length=1000)
     calendar_events = ImportCalendarEventSerializer(many=True, required=False, max_length=1000)
+    saved_conferences = ImportSavedConferenceSerializer(many=True, required=False, max_length=1000)
+    folder_items = ImportFolderItemSerializer(many=True, required=False, max_length=1000)
 
     def validate(self, attrs):
         unknown = set(self.initial_data) - set(self.fields)

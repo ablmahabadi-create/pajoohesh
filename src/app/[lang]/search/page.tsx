@@ -125,7 +125,7 @@ export default async function SearchPage({
         eyebrow={t("کشف|Discovery")}
         title={t("جست‌وجوی دوزبانه|Bilingual search")}
         desc={t(
-          "در فرصت‌های پژوهشی و نیازهای پژوهشی با پشتیبانی فارسی و انگلیسی جست‌وجو کنید. معادل‌های واژه‌نامه‌ای و مفاهیم مرتبط را موتور جست‌وجو تشخیص می‌دهد.|Search research opportunities and research needs with Persian and English support. The search engine detects glossary equivalents and related concepts.",
+          "در فرصت‌های پژوهشی، نیازهای پژوهشی و همایش‌های علمی با پشتیبانی فارسی و انگلیسی جست‌وجو کنید. معادل‌های واژه‌نامه‌ای و مفاهیم مرتبط را موتور جست‌وجو تشخیص می‌دهد.|Search research opportunities, research needs and scientific conferences with Persian and English support. The search engine detects glossary equivalents and related concepts.",
         )}
         actions={
           <>

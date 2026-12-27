@@ -2,6 +2,7 @@ import { PageShell, PageHead } from "@/components/PageShell";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { SettingsClient } from "@/components/account/SettingsClient";
 import { SecurityClient } from "@/components/account/SecurityClient";
+import { DataPrivacyClient } from "@/components/account/DataPrivacyClient";
 import { makeT } from "@/lib/discovery";
 
 interface PageProps {
@@ -24,6 +25,7 @@ export default async function SettingsPage({ params }: PageProps) {
       <WorkspaceShell lang={lang} active="settings" gateTitle={t("تنظیمات|Settings")}>
         <SettingsClient lang={lang} />
         <SecurityClient lang={lang} />
+        <DataPrivacyClient lang={lang} />
       </WorkspaceShell>
     </PageShell>
   );

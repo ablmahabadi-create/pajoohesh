@@ -103,8 +103,8 @@ Additional endpoints:
 | GET/PATCH | `/me/profile/` | Profile |
 | GET/PATCH | `/me/preferences/` | Preferences |
 | GET | `/me/calendar/export/` | ICS download |
-| GET | `/me/export/?output=json\|csv\|ics` | JSON, CSV ZIP, or ICS export |
-| POST | `/me/import/` | Versioned import (`version`, `preview`, `mode`, `confirm_replace`) |
+| GET | `/me/export/?output=json\|csv\|ics` | JSON, CSV ZIP, or ICS export; JSON/CSV include `saved_conferences` and conference links on folder items, notes, tasks, reminders and calendar events |
+| POST | `/me/import/` | Versioned import (`version`, `preview`, `mode`, `confirm_replace`) for `notes`, `tasks`, `saved_searches`, `folders`, `reminders`, `calendar_events`, `saved_conferences`, `folder_items`; conference links accepted on notes/tasks/reminders/calendar events; preview never writes; foreign IDs or folders roll back |
 | POST | `/me/import/legacy/` | Legacy `atlas-data` localStorage migration |
 | POST | `/me/data-deletion/` | Records a deletion request (202) |
 

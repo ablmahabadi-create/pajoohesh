@@ -51,7 +51,12 @@ and skipped. Preview mode never writes.
 
 `POST /api/v1/me/import/` accepts `version: 1`, `preview`, `mode`
 (`merge`/`replace`), `confirm_replace`, and sections `notes`, `tasks`,
-`saved_searches`, `folders`, `reminders`, `calendar_events`. Imports are
+`saved_searches`, `folders`, `reminders`, `calendar_events`,
+`saved_conferences`, `folder_items`. Notes, tasks, reminders and calendar
+events may link a `conference`. `folder_items` may reference a folder from
+the same payload (resolved after folders are created) or an existing folder
+owned by the user; foreign folders are rejected. Replace mode clears all
+imported sections including saved conferences and folder items. Imports are
 atomic: any invalid row or foreign ID rolls back the whole import.
 
 ## Frontend cutover

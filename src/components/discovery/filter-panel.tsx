@@ -216,9 +216,10 @@ export function FilterPanel({
 
   const collectionOptions = (mode === "search"
     ? [
-        { value: "", label: t("همه نتایج (فرصت و نیاز)|All results (opportunities and needs)") },
+        { value: "", label: t("همه نتایج (فرصت، نیاز و همایش)|All results (opportunities, needs and conferences)") },
         { value: "all", label: t("فقط فرصت‌های پژوهشی|Opportunities only") },
         { value: "needs", label: t("فقط نیازهای پژوهشی|Research needs only") },
+        { value: "conferences", label: label(COLLECTION_TYPES, "conferences", en) },
         { value: "open", label: label(COLLECTION_TYPES, "open", en) },
         { value: "upcoming", label: label(COLLECTION_TYPES, "upcoming", en) },
         { value: "rolling", label: label(COLLECTION_TYPES, "rolling", en) },

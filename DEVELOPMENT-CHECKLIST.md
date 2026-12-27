@@ -2,7 +2,7 @@
 
 Master progress tracker for **Development Cycle 2**. Status: `[ ]` todo · `[~]` in progress · `[x]` done & tested · `[!]` blocked.
 
-> Cycle 1 (P00–P13) was superseded by the Development Cycle 2 roadmap (R01–R14). The old Phase 3/4 homepage redesign was reverted per user request; the approved original homepage is preserved. Details of P00–P13 remain in git history and `docs/IMPLEMENTATION-AUDIT.md`.
+> Cycle 1 (P00–P13) was superseded by the Development Cycle 2 roadmap (R01–R15). The old Phase 3/4 homepage redesign was reverted per user request; the approved original homepage is preserved. Details of P00–P13 remain in git history and `docs/IMPLEMENTATION-AUDIT.md`.
 
 ## Summary
 
@@ -20,6 +20,7 @@ Master progress tracker for **Development Cycle 2**. Status: `[ ]` todo · `[~]`
 - R12 Editorial Workflow & Data Management — DONE
 - R13 Users, Permissions & Analytics — DONE
 - R14 Role-Based Admin Access & End-to-End Verification — DONE
+- R15 Search Scope & Workspace Data Portability — DONE
 
 Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `npm run typecheck` / `npx eslint .` / `npm run build` PASS · built-server SSR + real form POST smoke PASS · `python manage.py test` at R08: 175 PASS; previous R08 verification: `npm run typecheck` PASS · `npx eslint .` PASS (0 errors) · `npm run build` PASS · `python manage.py check` PASS · `python manage.py test` 175 tests PASS. Browser E2E blocked (no Chrome; `CHROME_PATH` unset). UI/UX Pro Max skill unavailable in this environment; R08 followed `docs/DESIGN-SYSTEM.md`.
 
@@ -151,3 +152,10 @@ Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `np
 - [x] R14-T02 Real browser E2E for admin mutations and role permissions
 - [x] R14-T03 Final regression checks and documentation
   - Evidence (2026-12-27): `/auth/me/` now returns `roles` and `is_superuser`; the admin shell admits all staff roles (Super Admin, Admin, Editor, Reviewer, Source Manager, Support) and redirects each role to its landing page; nav links and action buttons follow backend permissions (reviewers can review but not publish/delete drafts, editors can edit/publish/import, source managers see only sources, support sees only profile/sessions). `qa/r14/admin-mutations.mjs` passed every flow in real Chrome against the local dev servers: user create/edit/roles/status, conference create → approve → publish → revision approve + publish → archive, import preview/apply/rollback, correction triage, audit log event, and role/denial checks; temporary records were removed by `qa/r14/e2e_setup.py cleanup`. Also fixed the admin email login payload (`username` field) and the audit filter request race. Full backend suite: 212 tests OK (`qa/r14/backend-tests.log`). Remaining gap: PostgreSQL concurrency still not tested (Docker daemon unavailable).
+
+## R15 — Search Scope & Workspace Data Portability
+
+- [x] R15-T01 Conferences-only scope in the search filter panel
+- [x] R15-T02 Saved conferences and conference-linked rows in personal export/import (preview, merge, replace, ownership checks)
+- [x] R15-T03 Workspace data and privacy panel: JSON/CSV/ICS export, JSON import preview/apply, deletion request
+  - Evidence (2026-12-27): search filter panel now offers «همایش‌های علمی / Scientific conferences» (`collection_type=conferences`) with an active-filter chip and updated page copy. `/me/export/` adds `saved_conferences`; `/me/import/` accepts `conference` links on notes, tasks, reminders and calendar events, plus `saved_conferences` and `folder_items` (new folder ids from the same payload are resolved, foreign folders are rejected and roll back the import, replace mode clears saved conferences and folder items). Workspace settings now has an export/import/deletion panel wired to the real endpoints. Real Chrome smoke (`qa/r15/workspace-data.mjs`, test data cleaned by `qa/r15/e2e_setup.py cleanup`) passed: conferences-only search result, JSON export download, import preview/apply, imported note visible in workspace, deletion request tracking code, with no page errors. Also fixed a real page-load bug found by the smoke: concurrent refresh-token rotation raced and hydration read sessionStorage before mount; refresh is now deduplicated and session state resolves after mount. Full backend suite: 216 tests OK (`qa/r15/backend-tests.log`); `schema.yaml` regenerated with 0 errors. Remaining gap: PostgreSQL concurrency test still not run (Docker unavailable); import covers workspace sections but not saved opportunities, alert rules, watchlists, notifications, comparison states, search history or recommendation feedback (export-only).

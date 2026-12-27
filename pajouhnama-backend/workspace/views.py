@@ -252,7 +252,7 @@ class ImportDataView(APIView):
 
     @extend_schema(request=WorkspaceImportSerializer, responses=OpenApiTypes.OBJECT, tags=["workspace"])
     def post(self, request):
-        serializer = WorkspaceImportSerializer(data=request.data)
+        serializer = WorkspaceImportSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         return Response(import_workspace(request.user, serializer.validated_data))
 

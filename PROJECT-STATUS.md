@@ -1,35 +1,37 @@
 # PajouhNama — Project Status
 
-- **Current Cycle**: Development Cycle 2 — R01–R14 all DONE
-- **Current Phase**: R14 — DONE (Role-Based Admin Access & End-to-End Verification, 2026-12-27)
-- **Current Task**: No open phase; see `qa/r14/REPORT.md` for the end-to-end verification and remaining gaps.
-- **Last Verified Phase**: R14 (2026-12-27) — `python manage.py check` PASS; `python manage.py test` PASS (212 tests, SQLite); `python manage.py spectacular` 0 errors; `npm run typecheck` PASS; ESLint on changed admin files PASS; `npm run build` PASS; real Chrome E2E (`qa/r14/admin-mutations.mjs`) PASS for admin mutations and Editor/Reviewer/Source Manager/Support/plain-user access; `qa/r12/admin-smoke.mjs` PASS on fa/1280, fa/390 (mobile menu) and en/1280 with no page errors and no horizontal overflow.
-- **Completed Tasks**:
-  - R01–R08 are complete (details in `DEVELOPMENT-CHECKLIST.md`): frontend recovery, design tokens, homepage/nav, discovery/search, atlas, authentication/backend stabilization, workspace, scientific conferences.
-  - R09 Public Website & API Completion:
-    - Public pages on a shared readable layout (`ContentPage`: intro, sticky table of contents, prose): `/[lang]/about`, `/[lang]/help`, `/[lang]/faq`, `/[lang]/methodology`, `/[lang]/sources`, `/[lang]/coverage`, `/[lang]/privacy`, `/[lang]/terms`, `/[lang]/accessibility` — bilingual FA/EN.
-    - `sources` reads only public sources from `GET /sources/` with search, pagination and real error/empty states. `coverage` reads live counts from the public APIs (opportunities, needs, conferences, organizations, countries, disciplines, programs, sources) and shows "Unavailable" when a count fails; no invented numbers.
-    - Legal/accessibility pages carry a visible "پیش‌نویس — بازبینی حقوقی‌نشده / Draft — not legally reviewed" notice. About/contact copy does not invent phone, address, email, licenses, partners or credentials.
-    - Forms: `/[lang]/submit` hub; `/[lang]/submit/opportunity` (4 steps + preview, POST `/submissions/opportunity-suggestions/`); `/[lang]/submit/need|conference|source` (3 steps + preview, POST `/submissions/record-suggestions/`); `/[lang]/corrections` (error report and correction request tabs, optional opportunity/conference target, 4 steps + preview, POST `/corrections/`); `/[lang]/contact` (2 steps + preview, POST `/contact/`). All have field validation, consent, disabled-while-sending, duplicate-submit guard after success, real API error/offline messages, tracking code plus public status lookup where the API returns one.
-    - Backend: new `RecordSuggestion` model + migration `submissions/0003_recordsuggestion.py`; public create + tracking endpoints; reviewer-only editorial list/approve/reject; 5 new tests (total 180).
-    - Navigation/footer: public-links row (`PUBLIC_LINKS`, 12 links) in main `Footer` and legacy `SiteShell`; legacy `/guide` redirects to `/help`; dead nested button in admin users replaced with a styled link; stale "local demo data" copy in `WorkspaceGate` removed.
-    - Audit: `docs/FRONTEND-COVERAGE.md` created with page-by-page data source, API, rendering, cache, error, empty and auth columns plus legacy file audit (`catalog.ts`, `state.tsx`, `previews.tsx`, `demo/page.tsx`, `routes.ts`, `api.ts`, `server-api.ts`; `panel.tsx`/`discovery.tsx` do not exist; no mock data shown when API fails).
-    - Docs updated: `docs/FRONTEND-COVERAGE.md`, `docs/ROUTES.md`, `docs/API-COVERAGE.md`, `docs/FEATURE-MATRIX.md`, `DEVELOPMENT-CHECKLIST.md`, backend `API-CONTRACTS.md`, `DATABASE-ERD.md`, `CHANGELOG.md`, `PROJECT-STATUS.md`, regenerated `schema.yaml`.
-- **Partially Implemented**:
-  - Browser-driven interaction (multi-step clicks, live validation, preview and tracking UI) and visual layout were not exercised in a real browser; only SSR HTML, real HTTP status codes, and form POST/GET contracts through the Next proxy were verified.
-  - `npm run test:browser` is BLOCKED: no Chrome/Chromium in the VM and `CHROME_PATH` unset.
-  - UI/UX Pro Max skill is not available in this environment; R09 design uses `docs/DESIGN-SYSTEM.md` tokens and the existing shell.
-- **Blockers**:
-  - Browser E2E requires a Chrome binary and a running backend/API.
-- **Known Issues**:
-  - A route-level `[lang]/loading.tsx` was tried and removed: it streamed `notFound()` pages with HTTP 200. Loading states remain as in-page skeletons/spinners; real 404 statuses are preserved.
-  - Workspace data export/import does not yet include saved conferences or conference-linked rows, and now does not include pending R09 form submissions (these are editorial-queue records, not user workspace data).
-  - Workspace `/me/*` viewsets still expose no filter backends; workspace lists filter/sort client-side.
-  - Search filter panel has no conferences-only collection option (search results include conferences; backend supports `collection_type=conferences`).
-  - `SiteShell` (login, needs list, legacy shells) keeps its own 4-link header; its footer now carries the same public-links row.
-  - Public content pages are static copy; legal texts need qualified legal review before being treated as final.
-  - Admin redesign underway; full shell and page-level visual QA pending (R10).
-- **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-24)
-- **Last Verified Tests**: `python manage.py test` — 180 tests OK (SQLite, 2026-12-24) · `npm run typecheck` exit 0 · `npx eslint .` exit 0 (0 errors, 6 warnings) · `npm run build` exit 0 · SSR/HTTP smoke: all R09 routes HTTP 200 in fa/en, 404 checks return 404, real form POSTs 201 + tracking GET 200
-- **Last Verified Commit**: see `git log -1` (R09 commit)
-- **Next Action**: Install pinned dependencies, repeat tests on Django 6.0.11, run Next build and verify role-specific workflows end to end.
+- **Current Cycle**: Development Cycle 2 — R01–R15 all DONE
+- **Current Phase**: R15 — DONE (Search Scope & Workspace Data Portability, 2026-12-27)
+- **Current Task**: No open phase; see `qa/r15/REPORT.md` for the latest verification and remaining gaps.
+- **Last Verified Phase**: R15 (2026-12-27) — `python manage.py check` PASS; `python manage.py test` PASS (216 tests, SQLite); `python manage.py spectacular` 0 errors; `npm run typecheck` PASS; ESLint on changed files PASS; `npm run build` PASS; real Chrome smoke (`qa/r15/workspace-data.mjs`) PASS for conferences-only search, JSON export, import preview/apply, workspace note visibility and deletion request, with no page errors; earlier browser E2E (`qa/r14/admin-mutations.mjs`) and admin smoke (`qa/r12/admin-smoke.mjs`) PASS on the local dev servers.
+
+## Completed work
+
+- R01–R09: frontend recovery, design tokens, homepage/navigation, discovery/search, atlas, authentication/backend stabilization, workspace, scientific conferences, public pages and forms. Details in `DEVELOPMENT-CHECKLIST.md`.
+- R10–R13: admin visual redesign, content management, editorial workflow/import/inbox/audit, user/role management and dashboard analytics.
+- R14: role-aware admin access for all staff roles (Super Admin, Admin, Editor, Reviewer, Source Manager, Support) with capability-based navigation and actions; real Chrome E2E for admin mutations and role access (`qa/r14/REPORT.md`).
+- R15: conferences-only scope in the search filter panel; saved conferences and conference-linked rows in personal export/import (preview, merge, replace, ownership checks); workspace settings data panel for JSON/CSV/ICS export, JSON import preview/apply and data deletion request (`qa/r15/REPORT.md`).
+
+## Partially implemented / remaining gaps
+
+- PostgreSQL concurrency for draft locking (`select_for_update`) is not tested: Docker daemon and local PostgreSQL are unavailable; tests and browser runs use SQLite.
+- Personal import covers notes, tasks, saved searches, folders, folder items, reminders, calendar events and saved conferences. Exported saved opportunities, alert rules, watchlists, notifications, comparison states, search history and recommendation feedback are export-only (not imported).
+- Workspace `/me/*` viewsets have no filter backends; workspace lists filter/sort client-side.
+- Public content pages are static copy; legal texts need qualified legal review before being treated as final.
+- Recommendation feedback API has no UI surface yet.
+- `SiteShell` (login, needs list, legacy shells) keeps its own 4-link header; its footer carries the public-links row.
+
+## Environment notes
+
+- Browser tests use real Chrome via `playwright-core`: `qa/r12/admin-smoke.mjs`, `qa/r14/admin-mutations.mjs`, `qa/r15/workspace-data.mjs`.
+- R14 and R15 seed/cleanup scripts (`qa/r14/e2e_setup.py`, `qa/r15/e2e_setup.py`) remove their temporary records after each run.
+- Backend must run with `DB_ENGINE=sqlite` locally because `.env` points PostgreSQL at an unreachable `db` host.
+
+## Last successful build
+
+- `npm run build` PASS (Next.js 16.4.6, 2026-12-27)
+- `python manage.py test` — 216 tests OK (SQLite, 2026-12-27)
+
+## Next action
+
+- No open phase. Optional next work: run PostgreSQL concurrency verification in an environment with Docker/PostgreSQL, and extend import coverage to the remaining export-only sections if needed.

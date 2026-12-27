@@ -9633,11 +9633,31 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - event_kind
       - id
       - start
       - title
+    ImportFolderItemRequest:
+      type: object
+      properties:
+        folder:
+          type: string
+          format: uuid
+        opportunity:
+          type: string
+          format: uuid
+          nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - folder
     ImportFolderRequest:
       type: object
       properties:
@@ -9677,6 +9697,10 @@ components:
         next_action:
           type: string
           maxLength: 300
+        conference:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - id
       - title
@@ -9701,9 +9725,37 @@ components:
           type: string
           format: uuid
           nullable: true
+        conference:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - id
       - remind_at
+    ImportSavedConferenceRequest:
+      type: object
+      properties:
+        conference:
+          type: string
+          format: uuid
+        personal_status:
+          type: string
+        personal_notes:
+          type: string
+        next_action:
+          type: string
+          maxLength: 300
+        internal_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        personal_tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - conference
     ImportSavedSearchRequest:
       type: object
       properties:
@@ -9756,6 +9808,10 @@ components:
         reminder_date:
           type: string
           format: date-time
+          nullable: true
+        conference:
+          type: string
+          format: uuid
           nullable: true
       required:
       - id
@@ -15774,6 +15830,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ImportCalendarEventRequest'
+        saved_conferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportSavedConferenceRequest'
+        folder_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportFolderItemRequest'
       required:
       - version
   securitySchemes:

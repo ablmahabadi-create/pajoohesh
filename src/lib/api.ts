@@ -1062,14 +1062,41 @@ export const api = {
       }),
     exportData: (output: "json" | "csv" | "ics" = "json") =>
       apiRequest<unknown>(`/me/export/${buildQuery({ output })}`),
+    exportFile: async (output: "json" | "csv" | "ics" = "json") => {
+      let token = accessToken;
+      let response = await sendRequest(`/me/export/${buildQuery({ output })}`, {}, token);
+      if (response.status === 401 && token && refreshHandler) {
+        const fresh = await refreshHandler();
+        if (fresh) {
+          token = fresh;
+          response = await sendRequest(`/me/export/${buildQuery({ output })}`, {}, fresh);
+        }
+      }
+      if (!response.ok) {
+        throw new ApiError("Export failed.", response.status, "EXPORT_FAILED");
+      }
+      const filename =
+        output === "csv"
+          ? "pajouhnama-export.zip"
+          : output === "ics"
+            ? "pajouhnama-calendar.ics"
+            : "pajouhnama-export.json";
+      return { blob: await response.blob(), filename };
+    },
+    importData: (body: Record<string, unknown>) =>
+      apiRequest<Record<string, unknown>>("/me/import/", {
+        method: "POST",
+        body,
+      }),
     importLegacy: (body: Record<string, unknown>) =>
       apiRequest<Record<string, unknown>>("/me/import/legacy/", {
         method: "POST",
         body,
       }),
-    dataDeletion: () =>
+    dataDeletion: (reason = "") =>
       apiRequest<Record<string, unknown>>("/me/data-deletion/", {
         method: "POST",
+        body: { reason },
       }),
   },
   submissions: {

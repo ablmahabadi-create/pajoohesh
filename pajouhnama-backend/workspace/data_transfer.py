@@ -29,6 +29,7 @@ from .models import (
     Reminder,
     SavedSearch,
     SearchHistory,
+    UserConferenceState,
     UserOpportunityState,
     Watchlist,
 )
@@ -58,6 +59,7 @@ def export_personal_data(user) -> dict:
         ReminderSerializer,
         SavedSearchSerializer,
         SearchHistorySerializer,
+        UserConferenceStateSerializer,
         UserOpportunityStateSerializer,
         WatchlistSerializer,
     )
@@ -78,6 +80,9 @@ def export_personal_data(user) -> dict:
         "preferences": UserPreferencesSerializer(preferences).data,
         "saved_opportunities": _data(
             UserOpportunityStateSerializer, UserOpportunityState.objects.filter(user=user, is_saved=True)
+        ),
+        "saved_conferences": _data(
+            UserConferenceStateSerializer, UserConferenceState.objects.filter(user=user, is_saved=True)
         ),
         "folders": _data(FolderSerializer, Folder.objects.filter(user=user)),
         "folder_items": _data(FolderItemSerializer, FolderItem.objects.filter(folder__user=user)),
@@ -160,6 +165,7 @@ def import_workspace(user, payload: dict) -> dict:
         if not preview and mode == "replace":
             for model in IMPORT_MODELS.values():
                 model.objects.filter(user=user).delete()
+            UserConferenceState.objects.filter(user=user).delete()
         for section, model in IMPORT_MODELS.items():
             items = payload.get(section) or []
             created = skipped = 0
@@ -180,6 +186,71 @@ def import_workspace(user, payload: dict) -> dict:
                 "would_create" if preview else "created": created,
                 "skipped": skipped,
             }
+
+        conference_items = payload.get("saved_conferences") or []
+        created = skipped = 0
+        for item in conference_items:
+            conference = item["conference"]
+            if UserConferenceState.objects.filter(user=user, conference=conference).exists():
+                skipped += 1
+                continue
+            if not preview:
+                UserConferenceState.objects.create(
+                    user=user,
+                    conference=conference,
+                    is_saved=True,
+                    saved_at=clock_now(),
+                    **{key: value for key, value in item.items() if key != "conference"},
+                )
+            created += 1
+        results["saved_conferences"] = {
+            "would_create" if preview else "created": created,
+            "skipped": skipped,
+        }
+
+        folder_items = payload.get("folder_items") or []
+        imported_folder_ids = {str(item["id"]) for item in payload.get("folders") or []}
+        created = skipped = 0
+        for index, item in enumerate(folder_items):
+            folder_key = str(item["folder"])
+            folder = Folder.objects.filter(pk=folder_key).first()
+            if folder is not None and folder.user_id != user.pk:
+                errors.setdefault("folder_items", []).append(
+                    {"index": index, "errors": {"folder": ["Invalid folder."]}}
+                )
+                continue
+            if folder is None:
+                if folder_key not in imported_folder_ids:
+                    errors.setdefault("folder_items", []).append(
+                        {"index": index, "errors": {"folder": ["The folder must exist in the import or workspace."]}}
+                    )
+                    continue
+                folder = Folder.objects.filter(pk=folder_key, user=user).first()
+                if folder is None:
+                    if preview:
+                        created += 1
+                        continue
+                    errors.setdefault("folder_items", []).append(
+                        {"index": index, "errors": {"folder": ["The folder must exist in the import or workspace."]}}
+                    )
+                    continue
+            opportunity = item.get("opportunity")
+            conference = item.get("conference")
+            if FolderItem.objects.filter(
+                folder=folder, opportunity=opportunity, conference=conference
+            ).exists():
+                skipped += 1
+                continue
+            if not preview:
+                FolderItem.objects.create(
+                    folder=folder, opportunity=opportunity, conference=conference
+                )
+            created += 1
+        results["folder_items"] = {
+            "would_create" if preview else "created": created,
+            "skipped": skipped,
+        }
+
         if errors:
             raise ValidationError({"import_errors": errors})
     return {"version": EXPORT_VERSION, "preview": preview, "mode": mode, "results": results}
