@@ -143,8 +143,8 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "PajouhNama API",
-    "DESCRIPTION": "PajouhNama research opportunity backend API",
+    "TITLE": "Gitira API",
+    "DESCRIPTION": "Gitira research opportunity backend API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,

@@ -29,15 +29,16 @@ import {
 } from "lucide-react";
 import { NAV, FOOTER_GROUPS, BOTTOM_LINKS, type NavItem } from "./menu";
 import { PUBLIC_LINKS } from "@/lib/content";
+import { BRAND } from "@/lib/brand";
 import { useAtlas } from "./state";
 
 const BOTTOM_ICONS = [House, Search, Bookmark, CalendarDays, UserRound];
 const RECENT_KEY = "atlas-recent";
 
 function Logo({ onClick }: { onClick?: () => void }) {
-  const { t, en } = useAtlas();
+  const { en } = useAtlas();
   return (
-    <Link href={`/${en ? "en" : "fa"}`} className="logo" onClick={onClick} aria-label={t("پژوه‌نما|PajouhNama")}>
+    <Link href={`/${en ? "en" : "fa"}`} className="logo" onClick={onClick} aria-label={en ? BRAND.name.en : BRAND.name.fa}>
       <svg viewBox="0 0 48 48" width="45" height="45" aria-hidden="true">
         <path d="M3 12Q14 13 22 22V43Q14 35 3 34Z" fill="#00a38e" />
         <path d="M9 6Q21 9 25 17L19 16L9 11Z" fill="#13c7af" />
@@ -46,7 +47,7 @@ function Logo({ onClick }: { onClick?: () => void }) {
         <circle cx="8" cy="22" r="3" fill="white" />
         <circle cx="34" cy="10" r="5" fill="#00a38e" />
       </svg>
-      {t("پژوه‌نما|PajouhNama")}
+      {en ? BRAND.name.en : BRAND.name.fa}
     </Link>
   );
 }
@@ -811,7 +812,7 @@ export function Footer() {
               : new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(
                   new Date(today),
                 )}{" "}
-            {t("پژوه‌نما|PajouhNama")}
+            {en ? BRAND.name.en : BRAND.name.fa}
           </small>
           <a href="#main">
             {t("بازگشت به بالا|Back to top")}

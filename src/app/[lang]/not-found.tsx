@@ -12,8 +12,8 @@ export default async function NotFound() {
         </p>
         <h1 id="lost-title">
           {en
-            ? "This page was not found in PajouhNama."
-            : "این صفحه در پژوه‌نما یافت نشد."}
+            ? "This page was not found in Gitira."
+            : "این صفحه در گیتیرا یافت نشد."}
         </h1>
         <p>
           {en

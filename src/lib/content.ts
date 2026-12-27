@@ -31,11 +31,11 @@ export const CONTENT_PAGES: Record<
   ContentDoc
 > = {
   about: {
-    eyebrow: { fa: "درباره پژوه‌نما", en: "About PajouhNama" },
-    title: { fa: "درباره پژوه‌نما", en: "About PajouhNama" },
+    eyebrow: { fa: "درباره گیتیرا", en: "About Gitira" },
+    title: { fa: "درباره گیتیرا", en: "About Gitira" },
     desc: {
-      fa: "پژوه‌نما یک سامانه برای کشف، مقایسه و پیگیری فرصت‌های پژوهشی، نیازهای پژوهشی و همایش‌های علمی است.",
-      en: "PajouhNama is a platform to discover, compare and follow research opportunities, research needs and scientific conferences.",
+      fa: "گیتیرا یک سامانه برای کشف، مقایسه و پیگیری فرصت‌های پژوهشی، نیازهای پژوهشی و همایش‌های علمی است.",
+      en: "Gitira is a platform to discover, compare and follow research opportunities, research needs and scientific conferences.",
     },
     sections: [
       {
@@ -43,8 +43,8 @@ export const CONTENT_PAGES: Record<
         heading: { fa: "هدف ما", en: "Our purpose" },
         paragraphs: [
           {
-            fa: "پژوهشگران برای پیدا کردن فراخوان‌ها، گرنت‌ها، فرصت‌های مطالعاتی و همایش‌ها باید منابع پراکنده را دنبال کنند. پژوه‌نما این اطلاعات را در یک جا گرد می‌آورد تا مقایسه و تصمیم‌گیری ساده‌تر شود.",
-            en: "Researchers often have to follow many scattered sources to find calls, grants, fellowships and conferences. PajouhNama brings this information together so it is easier to compare and decide.",
+            fa: "پژوهشگران برای پیدا کردن فراخوان‌ها، گرنت‌ها، فرصت‌های مطالعاتی و همایش‌ها باید منابع پراکنده را دنبال کنند. گیتیرا این اطلاعات را در یک جا گرد می‌آورد تا مقایسه و تصمیم‌گیری ساده‌تر شود.",
+            en: "Researchers often have to follow many scattered sources to find calls, grants, fellowships and conferences. Gitira brings this information together so it is easier to compare and decide.",
           },
           {
             fa: "سامانه روی شفافیت داده تأکید دارد: هر رکورد باید منبع داشته باشد و ادعای برگزارکننده از تأیید مستقل جدا نمایش داده شود.",
@@ -54,7 +54,7 @@ export const CONTENT_PAGES: Record<
       },
       {
         id: "what-we-do",
-        heading: { fa: "در پژوه‌نما چه کاری می‌توانید انجام دهید؟", en: "What you can do here" },
+        heading: { fa: "در گیتیرا چه کاری می‌توانید انجام دهید؟", en: "What you can do here" },
         bullets: [
           { fa: "جست‌وجو و فیلتر فرصت‌های پژوهشی بر اساس کشور، رشته، نوع حمایت و مهلت.", en: "Search and filter research opportunities by country, discipline, support type and deadline." },
           { fa: "مشاهده نیازهای پژوهشی و همایش‌های ملی و بین‌المللی همراه با تقویم مهلت‌ها.", en: "Browse research needs and national or international conferences with a deadline calendar." },
@@ -64,11 +64,11 @@ export const CONTENT_PAGES: Record<
       },
       {
         id: "limits",
-        heading: { fa: "آنچه پژوه‌نما انجام نمی‌دهد", en: "What PajouhNama does not do" },
+        heading: { fa: "آنچه گیتیرا انجام نمی‌دهد", en: "What Gitira does not do" },
         paragraphs: [
           {
-            fa: "پژوه‌نما درخواست‌های پژوهشی را تأیید یا رد نمی‌کند و واسطه ارسال درخواست نیست. همیشه پیش از اقدام، اطلاعات را در وب‌سایت رسمی برگزارکننده بررسی کنید.",
-            en: "PajouhNama does not approve or reject applications and is not an intermediary for submissions. Always check the details on the organizer's official website before you act.",
+            fa: "گیتیرا درخواست‌های پژوهشی را تأیید یا رد نمی‌کند و واسطه ارسال درخواست نیست. همیشه پیش از اقدام، اطلاعات را در وب‌سایت رسمی برگزارکننده بررسی کنید.",
+            en: "Gitira does not approve or reject applications and is not an intermediary for submissions. Always check the details on the organizer's official website before you act.",
           },
         ],
         note: {
@@ -79,8 +79,8 @@ export const CONTENT_PAGES: Record<
     ],
   },
   help: {
-    eyebrow: { fa: "راهنمای استفاده", en: "How to use PajouhNama" },
-    title: { fa: "راهنمای استفاده", en: "How to use PajouhNama" },
+    eyebrow: { fa: "راهنمای استفاده", en: "How to use Gitira" },
+    title: { fa: "راهنمای استفاده", en: "How to use Gitira" },
     desc: {
       fa: "گام‌به‌گام با بخش‌های اصلی سامانه آشنا شوید.",
       en: "A short guide to the main parts of the platform.",
@@ -165,8 +165,8 @@ export const CONTENT_PAGES: Record<
             en: "An organizer's claim about indexing (for example Scopus or ISC) is shown as an “organizer claim”. The “independently verified” label is used only when evidence or a verification link exists.",
           },
           {
-            fa: "پژوه‌نما رتبه‌بندی همایش‌ها یا اعتبار علمی ساختگی نمی‌سازد و هیچ نمایه‌ای را بدون شاهد تأیید نمی‌کند.",
-            en: "PajouhNama does not create conference rankings or invented academic credit, and it does not verify an index without evidence.",
+            fa: "گیتیرا رتبه‌بندی همایش‌ها یا اعتبار علمی ساختگی نمی‌سازد و هیچ نمایه‌ای را بدون شاهد تأیید نمی‌کند.",
+            en: "Gitira does not create conference rankings or invented academic credit, and it does not verify an index without evidence.",
           },
         ],
       },
@@ -241,8 +241,8 @@ export const CONTENT_PAGES: Record<
         heading: { fa: "ماهیت سامانه", en: "Nature of the service" },
         paragraphs: [
           {
-            fa: "پژوه‌نما اطلاعات عمومی فرصت‌های پژوهشی، نیازها و همایش‌ها را برای کاوش نمایش می‌دهد. این اطلاعات جایگزین متن رسمی فراخوان یا وب‌سایت برگزارکننده نیست.",
-            en: "PajouhNama displays public information about research opportunities, needs and conferences for exploration. This information does not replace the official call text or the organizer's website.",
+            fa: "گیتیرا اطلاعات عمومی فرصت‌های پژوهشی، نیازها و همایش‌ها را برای کاوش نمایش می‌دهد. این اطلاعات جایگزین متن رسمی فراخوان یا وب‌سایت برگزارکننده نیست.",
+            en: "Gitira displays public information about research opportunities, needs and conferences for exploration. This information does not replace the official call text or the organizer's website.",
           },
         ],
       },
@@ -316,8 +316,8 @@ export const FAQ_ITEMS: Array<{ id: string; q: Bi; a: Bi[] }> = [
     q: { fa: "اطلاعات این صفحه واقعی است؟", en: "Is the information on this page real?" },
     a: [
       {
-        fa: "بله. صفحات عمومی فقط رکوردهای منتشرشده را از API پژوه‌نما می‌گیرند. اگر API در دسترس نباشد، پیام خطا نمایش داده می‌شود و داده ساختگی جای آن نمی‌نشیند.",
-        en: "Yes. Public pages show only published records from the PajouhNama API. When the API is unavailable, an error message is shown and no fake data replaces it.",
+        fa: "بله. صفحات عمومی فقط رکوردهای منتشرشده را از API گیتیرا می‌گیرند. اگر API در دسترس نباشد، پیام خطا نمایش داده می‌شود و داده ساختگی جای آن نمی‌نشیند.",
+        en: "Yes. Public pages show only published records from the Gitira API. When the API is unavailable, an error message is shown and no fake data replaces it.",
       },
     ],
   },
@@ -326,8 +326,8 @@ export const FAQ_ITEMS: Array<{ id: string; q: Bi; a: Bi[] }> = [
     q: { fa: "چرا نمایه یک همایش «ادعای برگزارکننده» علامت خورده است؟", en: "Why is a conference index marked as an “organizer claim”?" },
     a: [
       {
-        fa: "یعنی برگزارکننده یا صفحه رسمی همایش نمایه‌شدن را اعلام کرده، اما پژوه‌نما هنوز شاهد مستقل برای آن ثبت نکرده است. این با «تأیید مستقل‌شده» که شاهد دارد متفاوت است.",
-        en: "It means the organizer or the official page has announced the indexing, but PajouhNama has not yet recorded independent evidence. This differs from “independently verified”, which has evidence.",
+        fa: "یعنی برگزارکننده یا صفحه رسمی همایش نمایه‌شدن را اعلام کرده، اما گیتیرا هنوز شاهد مستقل برای آن ثبت نکرده است. این با «تأیید مستقل‌شده» که شاهد دارد متفاوت است.",
+        en: "It means the organizer or the official page has announced the indexing, but Gitira has not yet recorded independent evidence. This differs from “independently verified”, which has evidence.",
       },
     ],
   },
@@ -384,7 +384,7 @@ export const FAQ_ITEMS: Array<{ id: string; q: Bi; a: Bi[] }> = [
 ];
 
 export const PUBLIC_LINKS: Array<{ href: string; label: Bi; group: "about" | "participate" | "legal" }> = [
-  { href: "/about", label: { fa: "درباره پژوه‌نما", en: "About" }, group: "about" },
+  { href: "/about", label: { fa: "درباره گیتیرا", en: "About" }, group: "about" },
   { href: "/help", label: { fa: "راهنمای استفاده", en: "Help" }, group: "about" },
   { href: "/faq", label: { fa: "پرسش‌های متداول", en: "FAQ" }, group: "about" },
   { href: "/methodology", label: { fa: "روش‌شناسی", en: "Methodology" }, group: "about" },

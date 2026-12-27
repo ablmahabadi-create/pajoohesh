@@ -56,8 +56,8 @@ export function errorText(error: unknown, en: boolean): string {
   const status = (error as { status?: number })?.status ?? -1;
   if (status === RETRYABLE_STATUS) {
     return en
-      ? "Could not reach the PajouhNama service. Check your connection and retry."
-      : "ارتباط با سرویس پژوه‌نما برقرار نشد؛ اتصال خود را بررسی کنید و دوباره تلاش کنید.";
+      ? "Could not reach the Gitira service. Check your connection and retry."
+      : "ارتباط با سرویس گیتیرا برقرار نشد؛ اتصال خود را بررسی کنید و دوباره تلاش کنید.";
   }
   if (status === 401) {
     return en
@@ -159,7 +159,7 @@ export async function downloadCalendarExport(): Promise<void> {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "pajouhnama-calendar.ics";
+  link.download = "gitira-calendar.ics";
   document.body.append(link);
   link.click();
   link.remove();

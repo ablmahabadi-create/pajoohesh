@@ -14,7 +14,7 @@
   font-display: swap;
 }
 /* ── Design tokens (R02) ────────────────────────────────────
-   One source of truth for the approved PajouhNama identity:
+   One source of truth for the approved Gitira identity:
    brand teal, deep navy, calm light background, white surfaces.
    Raw tokens keep their legacy names; semantic tokens alias them. */
 :root {
@@ -1793,7 +1793,7 @@ dialog:has(.explorer) {
   }
 }
 
-/* ── صفحات ۴۰۴ (فاز ۲ پژوه‌نما) ─────────────────────────── */
+/* ── صفحات ۴۰۴ (فاز ۲ گیتیرا) ─────────────────────────── */
 .lost {
   min-height: 100dvh;
   display: grid;

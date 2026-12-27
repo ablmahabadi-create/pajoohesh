@@ -55,12 +55,12 @@ def issue_tokens(user) -> dict:
 def _deliver(channel: str, destination: str, code: str, purpose: str) -> dict:
     ttl_minutes = max(1, int(getattr(settings, "OTP_TTL_SECONDS", 300)) // 60)
     message = (
-        f"Your PajouhNama verification code is {code}. "
+        f"Your Gitira verification code is {code}. "
         f"It expires in {ttl_minutes} minute(s)."
     )
     if channel == OTPCode.CHANNEL_EMAIL:
         send_mail(
-            subject="PajouhNama — your verification code",
+            subject="Gitira — your verification code",
             message=message,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[destination],

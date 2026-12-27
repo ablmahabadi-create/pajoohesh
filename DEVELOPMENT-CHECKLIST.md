@@ -146,6 +146,10 @@ Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `np
 - [x] R13-T02 Audit log filtering and export
 - [x] R13-T03 Dashboard analytics from real data
 
+## BRAND-01 — Complete Gitira Rebranding
+
+IN PROGRESS: initial runtime branding and backend messages updated; full audit, migration analysis, documentation and visual verification remain. See `docs/BRANDING-AUDIT.md`.
+
 ## R14 — Role-Based Admin Access & End-to-End Verification
 
 - [x] R14-T01 Role-aware admin entry, navigation and capability-based controls

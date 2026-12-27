@@ -36,7 +36,7 @@ export default async function CountriesPage({ params }: PageProps<"/[lang]/atlas
         eyebrow={t("کاوش علمی|Research atlas")}
         title={t("کشورها|Countries")}
         desc={t(
-          "کشورهای پوشش‌داده‌شده در پژوه‌نما؛ با انتخاب هر کشور، فرصت‌های همان کشور را ببینید. کره سه‌بعدی در صفحه اصلی قرار دارد.|Countries covered by PajouhNama; pick one to see its opportunities. The 3D globe lives on the homepage.",
+          "کشورهای پوشش‌داده‌شده در گیتیرا؛ با انتخاب هر کشور، فرصت‌های همان کشور را ببینید. کره سه‌بعدی در صفحه اصلی قرار دارد.|Countries covered by Gitira; pick one to see its opportunities. The 3D globe lives on the homepage.",
         )}
         actions={
           <>

@@ -2,8 +2,8 @@ import React from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 
 export const metadata = {
-  title: "پنل مدیریت | پژوه‌نما",
-  description: "Management interface for PajouhNama",
+  title: "پنل مدیریت | گیتیرا",
+  description: "Management interface for Gitira",
 };
 
 export default function AdminLayout({

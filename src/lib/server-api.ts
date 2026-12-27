@@ -38,7 +38,7 @@ export async function serverFetch<T>(
     return {
       ok: false,
       status: 0,
-      message: "The PajouhNama API is unreachable.",
+      message: "The Gitira API is unreachable.",
     };
   }
 }

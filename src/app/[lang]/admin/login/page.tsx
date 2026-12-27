@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { LoginPageClient } from "@/components/admin/LoginPageClient";
 
 export const metadata: Metadata = {
-  title: "ورود به پنل مدیریت | پژوه‌نما",
+  title: "ورود به پنل مدیریت | گیتیرا",
   robots: { index: false, follow: false },
 };
 

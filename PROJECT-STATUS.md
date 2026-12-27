@@ -1,5 +1,6 @@
 # PajouhNama — Project Status
 
+- **BRAND-01**: IN PROGRESS — Initial branding changes are present; comprehensive audit and verification remain. See `docs/BRANDING-AUDIT.md`.
 - **Current Cycle**: Development Cycle 2 — R01–R15 all DONE
 - **Current Phase**: R15 — DONE (Search Scope & Workspace Data Portability, 2026-12-27)
 - **Current Task**: No open phase; see `qa/r15/REPORT.md` for the latest verification and remaining gaps.

@@ -1,5 +1,5 @@
 // Shared labels and small visual constants for the homepage chrome.
-// Real records come from the PajouhNama API; there is no mock catalog here.
+// Real records come from the Gitira API; there is no mock catalog here.
 export const goals = [
   "اجرای پروژه سفارشی|Commissioned project",
   "تأمین مالی ایده پژوهشی خودم|Fund my research idea",

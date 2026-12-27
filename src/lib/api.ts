@@ -1,5 +1,5 @@
 // Browser calls go to the same origin by default; next.config.ts rewrites
-// /api/v1/* to the PajouhNama backend, so no CORS or localhost assumption is
+// /api/v1/* to the Gitira backend, so no CORS or localhost assumption is
 // needed. Set NEXT_PUBLIC_API_BASE_URL to call another API host directly.
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "/api/v1";
@@ -711,7 +711,7 @@ async function sendRequest(
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(
-      "Network error: the PajouhNama API is unreachable.",
+      "Network error: the Gitira API is unreachable.",
       0,
       "NETWORK_ERROR",
     );
@@ -1077,10 +1077,10 @@ export const api = {
       }
       const filename =
         output === "csv"
-          ? "pajouhnama-export.zip"
+          ? "gitira-export.zip"
           : output === "ics"
-            ? "pajouhnama-calendar.ics"
-            : "pajouhnama-export.json";
+            ? "gitira-calendar.ics"
+            : "gitira-export.json";
       return { blob: await response.blob(), filename };
     },
     importData: (body: Record<string, unknown>) =>

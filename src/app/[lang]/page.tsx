@@ -4,7 +4,8 @@ import { Atlas } from "../state";
 import { Header, Finder, Globe, Goals, Footer } from "../navigation";
 import { Previews } from "../previews";
 import { tr } from "../catalog";
-const name = "پژوه‌نما | جست‌وجوی فرصت‌های پژوهشی";
+import { BRAND } from "@/lib/brand";
+const name = "گیتیرا | جست‌وجوی فرصت‌های پژوهشی";
 const desc =
   "فرصت‌های پژوهشی ایران و جهان را کشف کنید، شرایط را مقایسه کنید و مهلت‌ها را از دست ندهید.|Explore research opportunities in Iran and around the world, compare requirements and never miss a deadline.";
 export async function generateMetadata({
@@ -13,12 +14,14 @@ export async function generateMetadata({
   const { lang } = await params,
     en = lang === "en",
     h = await headers(),
-    title = en ? "PajouhNama | Research opportunities" : name,
+    title = en ? "Gitira | Research opportunities" : name,
     description = tr(en)(desc);
   return {
     metadataBase: new URL(
       process.env.NEXT_PUBLIC_SITE_URL ||
-        `${h.get("x-forwarded-proto") === "https" ? "https" : "http"}://${h.get("host") || "localhost"}`,
+        (process.env.NODE_ENV === "production"
+          ? BRAND.productionUrl
+          : `${h.get("x-forwarded-proto") === "https" ? "https" : "http"}://${h.get("host") || "localhost"}`),
     ),
     title,
     description,
@@ -47,7 +50,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebSite",
-            name: t("پژوه‌نما|PajouhNama"),
+            name: en ? BRAND.name.en : BRAND.name.fa,
             inLanguage: lang,
             description: t(desc),
           }),

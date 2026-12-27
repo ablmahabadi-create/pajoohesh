@@ -50,8 +50,8 @@ export function WsError({
     message ??
     (unreachable
       ? en
-        ? "Could not reach the PajouhNama API. Check your connection."
-        : "ارتباط با API پژوه‌نما برقرار نشد؛ اتصال خود را بررسی کنید."
+        ? "Could not reach the Gitira API. Check your connection."
+        : "ارتباط با API گیتیرا برقرار نشد؛ اتصال خود را بررسی کنید."
       : en
         ? "The request could not be completed."
         : "درخواست انجام نشد.");

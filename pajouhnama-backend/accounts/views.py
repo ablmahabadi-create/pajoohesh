@@ -84,7 +84,7 @@ def _send_verification_email(request, user):
     token = default_token_generator.make_token(user)
     path = f"/api/v1/auth/verify-email/?uid={uid}&token={token}"
     send_mail(
-        subject="PajouhNama — verify your email",
+        subject="Gitira — verify your email",
         message=f"Verify your email by visiting: {path}",
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[user.email],
@@ -413,7 +413,7 @@ class PasswordResetView(APIView):
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
             send_mail(
-                subject="PajouhNama — password reset",
+                subject="Gitira — password reset",
                 message=f"Reset your password: /api/v1/auth/password-reset/confirm/?uid={uid}&token={token}",
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[user.email],

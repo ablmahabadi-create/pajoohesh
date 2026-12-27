@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 const COPY: Record<LoginMode, { fa: [string, string]; en: [string, string] }> = {
   login: {
-    fa: ["ورود به حساب", "برای دسترسی به میزکار خود وارد حساب پژوه‌نما شوید."],
-    en: ["Sign in", "Use your PajouhNama account to access your workspace."],
+    fa: ["ورود به حساب", "برای دسترسی به میزکار خود وارد حساب گیتیرا شوید."],
+    en: ["Sign in", "Use your Gitira account to access your workspace."],
   },
   register: {
     fa: ["ساخت حساب", "با ثبت‌نام، ذخیره‌ها و میزکار شخصی خود را فعال کنید."],

@@ -134,8 +134,8 @@ export function EligibilityChecker({
       </h2>
       <p className="muted">
         {t(
-          "اطلاعات خود را وارد کنید تا موتور قواعد پژوه‌نما هر شرط اعلام‌شده را جداگانه ارزیابی کند. این نتیجه تضمین واجد شرایط بودن نیست؛ تصمیم نهایی با سازمان تأمین‌کننده است.",
-          "Enter your details so the PajouhNama rules engine can evaluate each announced criterion. This is not a guarantee of eligibility; the final decision rests with the funding organisation.",
+          "اطلاعات خود را وارد کنید تا موتور قواعد گیتیرا هر شرط اعلام‌شده را جداگانه ارزیابی کند. این نتیجه تضمین واجد شرایط بودن نیست؛ تصمیم نهایی با سازمان تأمین‌کننده است.",
+          "Enter your details so the Gitira rules engine can evaluate each announced criterion. This is not a guarantee of eligibility; the final decision rests with the funding organisation.",
         )}
       </p>
       <form className="eligibility-form" onSubmit={run}>

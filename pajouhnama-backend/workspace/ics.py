@@ -25,11 +25,11 @@ def _escape(text: str) -> str:
     )
 
 
-def calendar_to_ics(events, calendar_name="PajouhNama") -> str:
+def calendar_to_ics(events, calendar_name="Gitira") -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//PajouhNama//Calendar//FA",
+        "PRODID:-//Gitira//Calendar//FA",
         "CALSCALE:GREGORIAN",
         f"X-WR-CALNAME:{_escape(calendar_name)}",
     ]

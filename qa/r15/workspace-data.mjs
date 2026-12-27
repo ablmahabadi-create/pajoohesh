@@ -53,7 +53,7 @@ try {
   for (const key of ['notes', 'folders', 'saved_conferences', 'folder_items', 'calendar_events']) {
     if (!(key in exported)) throw new Error(`export missing ${key}`);
   }
-  if (download.suggestedFilename() !== 'pajouhnama-export.json') {
+  if (download.suggestedFilename() !== 'gitira-export.json') {
     throw new Error(`unexpected export filename: ${download.suggestedFilename()}`);
   }
   pass('settings: JSON export downloads the personal data with saved conferences and folder items');

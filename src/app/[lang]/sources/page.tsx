@@ -38,7 +38,7 @@ export default async function SourcesPage({
     <PageShell
       lang={lang}
       crumbs={[
-        { label: t("درباره پژوه‌نما|About"), href: `/${lang}/about` },
+        { label: t("درباره گیتیرا|About"), href: `/${lang}/about` },
         { label: t("منابع اطلاعاتی|Data sources") },
       ]}
     >
@@ -47,7 +47,7 @@ export default async function SourcesPage({
         eyebrow={t("شفافیت داده|Data transparency")}
         title={t("منابع اطلاعاتی|Data sources")}
         desc={t(
-          "منابع عمومی‌ای که داده‌های پژوه‌نما از آن‌ها گردآوری می‌شود. فقط منابع با اجازه نمایش عمومی در این صفحه دیده می‌شوند.|Public sources used to collect PajouhNama data. Only sources marked for public visibility appear on this page.",
+          "منابع عمومی‌ای که داده‌های گیتیرا از آن‌ها گردآوری می‌شود. فقط منابع با اجازه نمایش عمومی در این صفحه دیده می‌شوند.|Public sources used to collect Gitira data. Only sources marked for public visibility appear on this page.",
         )}
         actions={
           <>

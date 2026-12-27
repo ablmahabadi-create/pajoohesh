@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "صفحه پیدا نشد | Page not found",
   description:
-    "نشانی موردنظر در پژوه‌نما موجود نیست.|The requested address does not exist in PajouhNama.",
+    "نشانی موردنظر در گیتیرا موجود نیست.|The requested address does not exist in Gitira.",
 };
 
 // Unmatched URLs never reach the [lang] layout, so this page carries its own
@@ -44,12 +44,12 @@ if(location.pathname.split('/')[1]==='en'){document.documentElement.lang='en';do
             <p className="lost-code" aria-hidden="true">
               404
             </p>
-            <h1 data-fa>این نشانی در پژوه‌نما یافت نشد.</h1>
+            <h1 data-fa>این نشانی در گیتیرا یافت نشد.</h1>
             <p className="lost-note" data-fa>
               ممکن است صفحه جابه‌جا شده باشد یا نشانی اشتباه وارد شده باشد. از
               دکمه‌های زیر به صفحه اصلی یا فهرست فرصت‌ها بروید.
             </p>
-            <h1 data-en>This address was not found in PajouhNama.</h1>
+            <h1 data-en>This address was not found in Gitira.</h1>
             <p className="lost-note" data-en>
               The page may have moved or the address may be mistyped. Use the
               buttons below to reach the homepage or the opportunities list.

@@ -128,7 +128,7 @@ export default async function CoveragePage({ params }: PageProps<"/[lang]/covera
     <PageShell
       lang={lang}
       crumbs={[
-        { label: t("درباره پژوه‌نما|About"), href: `/${lang}/about` },
+        { label: t("درباره گیتیرا|About"), href: `/${lang}/about` },
         { label: t("پوشش داده‌ها|Data coverage") },
       ]}
     >

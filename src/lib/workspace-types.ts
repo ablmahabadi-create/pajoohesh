@@ -1,5 +1,5 @@
 /**
- * R07 — precise TypeScript contracts for the PajouhNama workspace APIs.
+ * R07 — precise TypeScript contracts for the Gitira workspace APIs.
  *
  * Source of truth: `pajouhnama-backend/workspace/models.py`,
  * `workspace/serializers.py` and `workspace/api_urls.py`. Every resource the

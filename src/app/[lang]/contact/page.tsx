@@ -17,7 +17,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
     <PageShell
       lang={lang}
       crumbs={[
-        { label: t("درباره پژوه‌نما|About"), href: `/${lang}/about` },
+        { label: t("درباره گیتیرا|About"), href: `/${lang}/about` },
         { label: t("تماس با ما|Contact us") },
       ]}
     >

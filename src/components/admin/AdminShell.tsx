@@ -118,7 +118,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className={styles.adminLayout} dir={lang === "fa" ? "rtl" : "ltr"}>
       <header className={styles.adminHeader}>
         <div className={styles.adminHeaderTop}>
-          <Link href={base} className={styles.adminLogo}>{lang === "en" ? "PajouhNama" : "پژوه‌نما"}</Link>
+          <Link href={base} className={styles.adminLogo}>{lang === "en" ? "Gitira" : "گیتیرا"}</Link>
           <div className={styles.adminHeaderTools}>
             <button type="button" onClick={cycleTheme} className={styles.btn} aria-label={themeLabel} title={themeLabel}><ThemeIcon size={18} aria-hidden /></button>
             <button type="button" className={`${styles.btn} ${styles.menuToggle}`} aria-expanded={navOpen} aria-controls="admin-nav" onClick={() => setNavOpen(v => !v)}>

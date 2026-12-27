@@ -22,6 +22,10 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from common.views import HealthView
 
+admin.site.site_header = "Gitira"
+admin.site.site_title = "Gitira"
+admin.site.index_title = "Gitira"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", HealthView.as_view(), name="health"),

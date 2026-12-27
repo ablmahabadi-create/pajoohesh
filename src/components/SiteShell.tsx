@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useSignedIn } from "@/lib/auth-session";
 import { PUBLIC_LINKS } from "@/lib/content";
+import { BRAND } from "@/lib/brand";
 
 const nav = [
   { href: "", icon: Compass, fa: "خانه", en: "Home" },
@@ -118,12 +119,12 @@ export function SiteShell({
       </a>
       <header className="site-head">
         <div className="wrap site-head-inner">
-          <Link className="logo" href={`/${lang}`} aria-label={en ? "PajouhNama home" : "خانه پژوه‌نما"}>
+          <Link className="logo" href={`/${lang}`} aria-label={en ? "Gitira home" : "خانه گیتیرا"}>
             <span className="logo-mark" aria-hidden="true">
               <Globe2 size={20} />
             </span>
             <span className="logo-text">
-              {en ? "PajouhNama" : "پژوه‌نما"}
+              {en ? BRAND.name.en : BRAND.name.fa}
               <small>{en ? "Research atlas" : "اطلس پژوهش"}</small>
             </span>
           </Link>
@@ -192,7 +193,7 @@ export function SiteShell({
               <span className="logo-mark" aria-hidden="true">
                 <Globe2 size={18} />
               </span>
-              <span className="logo-text">{en ? "PajouhNama" : "پژوه‌نما"}</span>
+              <span className="logo-text">{en ? BRAND.name.en : BRAND.name.fa}</span>
             </Link>
             <p>
               {en
@@ -216,8 +217,8 @@ export function SiteShell({
             <strong>{en ? "Data" : "داده‌ها"}</strong>
             <span className="foot-note">
               {en
-                ? "All records are fetched live from the PajouhNama API."
-                : "همه اطلاعات به‌صورت زنده از API پژوه‌نما دریافت می‌شوند."}
+                ? "All records are fetched live from the Gitira API."
+                : "همه اطلاعات به‌صورت زنده از API گیتیرا دریافت می‌شوند."}
             </span>
           </div>
         </div>
@@ -229,7 +230,7 @@ export function SiteShell({
           ))}
         </nav>
         <div className="wrap site-foot-bottom">
-          <span>© {new Date().getFullYear()} {en ? "PajouhNama" : "پژوه‌نما"}</span>
+          <span>© {new Date().getFullYear()} {en ? BRAND.name.en : BRAND.name.fa}</span>
           <span>{en ? "Research discovery platform" : "سامانه کشف و مدیریت فرصت‌های پژوهشی"}</span>
         </div>
       </footer>

@@ -413,8 +413,8 @@ export default async function ConferencesPage({
 
           <p className="muted conf-foot-note">
             {t(
-              "همایش‌ها فقط پس از بررسی و انتشار تحریریه در این فهرست دیده می‌شوند. نمایه‌های تأییدشده با ادعای برگزارکننده جدا نمایش داده می‌شوند و پژوه‌نما رتبه‌بندی علمی منتشر نمی‌کند.",
-              "Conferences appear here only after editorial review and publication. Independently verified indexes are shown separately from organizer claims, and PajouhNama publishes no scientific ranking.",
+              "همایش‌ها فقط پس از بررسی و انتشار تحریریه در این فهرست دیده می‌شوند. نمایه‌های تأییدشده با ادعای برگزارکننده جدا نمایش داده می‌شوند و گیتیرا رتبه‌بندی علمی منتشر نمی‌کند.",
+              "Conferences appear here only after editorial review and publication. Independently verified indexes are shown separately from organizer claims, and Gitira publishes no scientific ranking.",
             )}
           </p>
         </>

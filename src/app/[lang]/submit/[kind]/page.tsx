@@ -51,8 +51,8 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[lang]/submit/[kind]">): Promise<Metadata> {
   const { kind } = await params;
-  if (!KINDS.includes(kind as SubmitKind)) return { title: "PajouhNama" };
-  return { title: `${COPY[kind as SubmitKind].title} | PajouhNama` };
+  if (!KINDS.includes(kind as SubmitKind)) return { title: "Gitira" };
+  return { title: `${COPY[kind as SubmitKind].title} | Gitira` };
 }
 
 export default async function SubmitKindPage({ params }: PageProps<"/[lang]/submit/[kind]">) {

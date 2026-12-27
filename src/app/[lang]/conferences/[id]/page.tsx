@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   const res = await serverFetch<ConferenceDetail>(`/conferences/${id}/`);
   if (!res.ok || !res.data) return { title: "همایش علمی | Scientific conference" };
   const title = lang === "en" ? res.data.title_en || res.data.title_fa : res.data.title_fa || res.data.title_en;
-  return { title: `${title} | PajouhNama` };
+  return { title: `${title} | Gitira` };
 }
 
 function safeUrl(value: unknown): string {
@@ -432,8 +432,8 @@ export default async function ConferenceDetailPage({ params }: PageParams) {
             </h2>
             <p className="muted conf-note">
               {t(
-                "پژوه‌نما هیچ رتبه‌بندی یا اعتبار علمی ساختگی منتشر نمی‌کند. هر نمایه یا ادعای برگزارکننده است یا با شاهد مستقل تأیید شده است.",
-                "PajouhNama publishes no ranking or invented academic credit. Every index is either an organizer claim or supported by independent evidence.",
+                "گیتیرا هیچ رتبه‌بندی یا اعتبار علمی ساختگی منتشر نمی‌کند. هر نمایه یا ادعای برگزارکننده است یا با شاهد مستقل تأیید شده است.",
+                "Gitira publishes no ranking or invented academic credit. Every index is either an organizer claim or supported by independent evidence.",
               )}
             </p>
             {indexings.length === 0 ? (

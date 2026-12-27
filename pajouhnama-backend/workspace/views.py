@@ -225,7 +225,7 @@ class CalendarExportView(APIView):
         events = CalendarEvent.objects.filter(user=request.user).order_by("start")
         ics = calendar_to_ics(events)
         response = HttpResponse(ics, content_type="text/calendar; charset=utf-8")
-        response["Content-Disposition"] = 'attachment; filename="pajouhnama-calendar.ics"'
+        response["Content-Disposition"] = 'attachment; filename="gitira-calendar.ics"'
         return response
 
 
@@ -237,12 +237,12 @@ class ExportDataView(APIView):
         fmt = request.query_params.get("output", "json").lower()
         if fmt == "csv":
             response = HttpResponse(export_csv_archive(request.user), content_type="application/zip")
-            response["Content-Disposition"] = 'attachment; filename="pajouhnama-export.zip"'
+            response["Content-Disposition"] = 'attachment; filename="gitira-export.zip"'
             return response
         if fmt == "ics":
             events = CalendarEvent.objects.filter(user=request.user).order_by("start")
             response = HttpResponse(calendar_to_ics(events), content_type="text/calendar; charset=utf-8")
-            response["Content-Disposition"] = 'attachment; filename="pajouhnama-calendar.ics"'
+            response["Content-Disposition"] = 'attachment; filename="gitira-calendar.ics"'
             return response
         return Response(export_personal_data(request.user))
 
