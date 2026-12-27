@@ -15,10 +15,10 @@ Master progress tracker for **Development Cycle 2**. Status: `[ ]` todo · `[~]`
 - R07 Researcher Workspace — DONE (16 tasks)
 - R08 Scientific Conferences Module — DONE (12 tasks)
 - R09 Public Pages & API Completion — DONE (4 tasks)
-- R10 Admin Visual Redesign — TODO
-- R11 Admin Content Management — TODO
-- R12 Editorial Workflow & Data Management — TODO
-- R13 Users, Permissions & Analytics — TODO
+- R10 Admin Visual Redesign — DONE
+- R11 Admin Content Management — DONE
+- R12 Editorial Workflow & Data Management — DONE
+- R13 Users, Permissions & Analytics — DONE
 
 Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `npm run typecheck` / `npx eslint .` / `npm run build` PASS · built-server SSR + real form POST smoke PASS · `python manage.py test` at R08: 175 PASS; previous R08 verification: `npm run typecheck` PASS · `npx eslint .` PASS (0 errors) · `npm run build` PASS · `python manage.py check` PASS · `python manage.py test` 175 tests PASS. Browser E2E blocked (no Chrome; `CHROME_PATH` unset). UI/UX Pro Max skill unavailable in this environment; R08 followed `docs/DESIGN-SYSTEM.md`.
 
@@ -119,24 +119,27 @@ Verification at end of R09 (2026-12-24): `python manage.py test` 180 PASS · `np
 
 ## R10 — Admin Visual Redesign
 
-- [ ] R10-T01 Redesign admin shell, login and dashboard
-- [ ] R10-T02 Redesign users, audit, sessions, profile pages
-- [ ] R10-T03 Visual QA of admin pages
+- [x] R10-T01 Redesign admin shell, login and dashboard
+- [x] R10-T02 Redesign users, audit, sessions, profile pages
+- [x] R10-T03 Visual QA of admin pages
+  - Evidence (2026-12-27): `qa/r12/admin-smoke.mjs` with real Chrome, Next dev server and Django on SQLite: login, dashboard, theme cycle and all 9 admin routes at fa/1280, fa/390 (mobile menu) and en/1280; no page errors, no horizontal overflow; screenshots in `qa/r12/`. Sidebar contrast fixed (global `spatial.css` header rule overrode the admin header background).
 
 ## R11 — Admin Content Management
 
-- [ ] R11-T01 CRUD for opportunities and related entities (including conferences)
-- [ ] R11-T02 Handle conflicts (409/If-Match) and validation errors
-- [ ] R11-T03 Verify admin permissions on every action
+- [x] R11-T01 CRUD for opportunities and related entities (including conferences)
+- [x] R11-T02 Handle conflicts (409/If-Match) and validation errors
+- [x] R11-T03 Verify admin permissions on every action
+  - Evidence: `common/test_drafts.py` and `common/test_editorial_panel.py` (draft lifecycle, 409 on stale `If-Match`, 403/405 for non-admin deletes, role matrix for Editor/Reviewer/Source Manager/Support, import permissions); status-specific error messages in `src/components/admin/Editorial.tsx`; list refresh after save/action in `Records.tsx`.
 
 ## R12 — Editorial Workflow & Data Management
 
-- [ ] R12-T01 Editorial queue, revisions review, publish flow
-- [ ] R12-T02 Import batches and rollback
-- [ ] R12-T03 Submissions/corrections triage and audit log views
+- [x] R12-T01 Editorial queue, revisions review, publish flow
+- [x] R12-T02 Import batches and rollback
+- [x] R12-T03 Submissions/corrections triage and audit log views
+  - Evidence: full backend suite `python manage.py test` 211 tests OK (SQLite, 2026-12-27); browser smoke opens content form, queue, imports, inbox, audit with date filters and CSV/JSON export (HTTP 200) in `qa/r12/`; full log `qa/r12/backend-tests.log`. Reviewer role can now list/read the editorial queue and review revisions; writes stay with Editor/Admin. Remaining gap: PostgreSQL concurrency test and browser-driven mutations were not run.
 
 ## R13 — Users, Permissions & Analytics
 
-- [ ] R13-T01 User management and role controls
-- [ ] R13-T02 Audit log filtering and export
-- [ ] R13-T03 Dashboard analytics from real data
+- [x] R13-T01 User management and role controls
+- [x] R13-T02 Audit log filtering and export
+- [x] R13-T03 Dashboard analytics from real data

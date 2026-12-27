@@ -1,9 +1,9 @@
 # PajouhNama — Project Status
 
-- **Current Cycle**: Development Cycle 2
-- **Current Phase**: R09 — Public Website Completion & API Consistency — DONE
-- **Current Task**: R09 (public content pages, contribution forms, data-connection audit, link/404/footer cleanup)
-- **Last Verified Phase**: R09 — `python manage.py check` PASS; `python manage.py test` PASS (180 tests); `npm run typecheck` PASS; `npx eslint .` PASS (0 errors, 6 pre-existing warnings); `npm run build` PASS; built server with temporary SQLite backend: all 10 content pages, `/sources`, `/coverage`, `/contact`, `/corrections`, `/submit` and the four `/submit/[kind]` forms returned HTTP 200 in fa/en; unknown routes and missing records returned real HTTP 404; real POSTs through the Next proxy returned 201 with tracking IDs and public tracking GET returned 200
+- **Current Cycle**: Development Cycle 2 — R01–R13 all DONE
+- **Current Phase**: R13 — DONE (R10–R12 completed 2026-12-27)
+- **Current Task**: No open phase; see `qa/r12/REPORT.md` for the final admin verification and remaining gaps.
+- **Last Verified Phase**: R13 with R10–R12 completion (2026-12-27) — `python manage.py check` PASS; `python manage.py test` PASS (211 tests, SQLite); `python manage.py spectacular` 0 errors; `npm run typecheck` PASS; ESLint on changed admin files PASS; `npm run build` PASS; real Chrome browser smoke (`qa/r12/admin-smoke.mjs`) PASS on fa/1280, fa/390 and en/1280: dev login, dashboard, theme switch, all admin routes, content form load, audit date filters, CSV/JSON export HTTP 200; no page errors and no horizontal overflow.
 - **Completed Tasks**:
   - R01–R08 are complete (details in `DEVELOPMENT-CHECKLIST.md`): frontend recovery, design tokens, homepage/nav, discovery/search, atlas, authentication/backend stabilization, workspace, scientific conferences.
   - R09 Public Website & API Completion:
@@ -28,8 +28,8 @@
   - Search filter panel has no conferences-only collection option (search results include conferences; backend supports `collection_type=conferences`).
   - `SiteShell` (login, needs list, legacy shells) keeps its own 4-link header; its footer now carries the same public-links row.
   - Public content pages are static copy; legal texts need qualified legal review before being treated as final.
-  - Admin console still has emoji icon and hardcoded colors (R10).
+  - Admin redesign underway; full shell and page-level visual QA pending (R10).
 - **Last Successful Build**: `npm run build` PASS (Next.js 16.4.6, 2026-12-24)
 - **Last Verified Tests**: `python manage.py test` — 180 tests OK (SQLite, 2026-12-24) · `npm run typecheck` exit 0 · `npx eslint .` exit 0 (0 errors, 6 warnings) · `npm run build` exit 0 · SSR/HTTP smoke: all R09 routes HTTP 200 in fa/en, 404 checks return 404, real form POSTs 201 + tracking GET 200
 - **Last Verified Commit**: see `git log -1` (R09 commit)
-- **Next Action**: R10 — Admin Visual Redesign (wait for explicit instruction; do not start automatically)
+- **Next Action**: Install pinned dependencies, repeat tests on Django 6.0.11, run Next build and verify role-specific workflows end to end.

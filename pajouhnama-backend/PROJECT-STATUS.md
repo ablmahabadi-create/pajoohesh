@@ -1,3 +1,12 @@
+# Project status - 2026-12-24 (R13 update)
+
+## R13 update (2026-12-24)
+
+- Added `AdminUserViewSet` for admin user management including user creation and filtering.
+- Added date filters and export action for audit logs in `AuditLogViewSet`.
+- Added `AdminDashboardAnalyticsView` for admin analytics dashboard.
+- Added corresponding tests for all new functionality.
+
 # Project status - 2026-12-24 (R09 update)
 
 ## R09 update (2026-12-24)
