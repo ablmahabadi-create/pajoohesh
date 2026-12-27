@@ -43,19 +43,51 @@ export function LoginForm({
     setMessage("");
     setBusy(true);
     try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
-      const res = await fetch(`${base}/auth/login/`, {
+      // Server-side route reads DEV_USER_LOGIN_USER/DEV_USER_LOGIN_PASSWORD from
+      // .env.local; no credentials are stored in this component.
+      const res = await fetch("/api/dev-login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "testuser", password: "testpass123" }),
+        headers: {
+          "Content-Type": "application/json",
+          "x-dev-login": "1",
+          "origin": "http://localhost:3000",
+          "host": "localhost:3000",
+        },
       });
-      if (!res.ok) throw new Error(en ? "Dev login failed." : "ورود توسعه ناموفق بود.");
+      if (!res.ok) {
+        const messages: Record<number, string> = en
+          ? {
+              503: "Development login is not configured. Set DEV_USER_LOGIN_USER and DEV_USER_LOGIN_PASSWORD in .env.local and restart the dev server.",
+              403: "Development login works only from localhost.",
+              401: "The development account username or password is wrong.",
+              429: "Too many sign-in attempts. Restart the backend server or wait, then try again.",
+              502: "The API server is unreachable.",
+            }
+          : {
+              503: "ورود توسعه تنظیم نشده است. DEV_USER_LOGIN_USER و DEV_USER_LOGIN_PASSWORD را در .env.local بگذارید و سرور توسعه را دوباره اجرا کنید.",
+              403: "ورود توسعه فقط از localhost ممکن است.",
+              401: "نام کاربری یا رمز حساب توسعه اشتباه است.",
+              429: "تلاش‌های ورود بیش از حد مجاز است. سرور بک‌اند را دوباره اجرا کنید یا کمی صبر کنید و دوباره تلاش کنید.",
+              502: "ارتباط با سرور API برقرار نشد.",
+            };
+        throw new Error(messages[res.status] || (en ? "Dev login failed." : "ورود توسعه ناموفق بود."));
+      }
       const data = await res.json();
       setAccessToken(data.access);
       storeRefreshToken(data.refresh || null);
       router.push(`/${lang}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : en ? "Dev login failed." : "ورود توسعه ناموفق بود.");
+      setError(
+        err instanceof TypeError
+          ? en
+            ? "Unable to connect to the server."
+            : "ارتباط با سرور برقرار نشد."
+          : err instanceof Error
+            ? err.message
+            : en
+              ? "Dev login failed."
+              : "ورود توسعه ناموفق بود.",
+      );
     } finally {
       setBusy(false);
     }
