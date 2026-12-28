@@ -10,7 +10,7 @@ export default function Layout({
   children,
   params,
 }: LayoutProps<"/[lang]">) {
-  const { lang } = await params;
+  const { lang } = params;
   if (!["fa", "en"].includes(lang)) notFound();
   useEffect(() => {
     try {
