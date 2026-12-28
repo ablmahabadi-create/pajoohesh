@@ -2,6 +2,7 @@ import "../globals.css";
 import "../spatial.css";
 import SpatialEffects from "../SpatialEffects";
 import { AuthSession } from "../../components/AuthSession";
+import { useEffect } from "react";
 import { notFound } from "next/navigation";
 export default async function Layout({
   children,
@@ -9,6 +10,14 @@ export default async function Layout({
 }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!["fa", "en"].includes(lang)) notFound();
+  useEffect(() => {
+    try {
+      document.documentElement.dataset.theme =
+        localStorage.getItem("atlas-theme") || "system";
+    } catch (e) {
+      // ignore
+    }
+  }, []);
   return (
     <html
       lang={lang}
@@ -16,11 +25,6 @@ export default async function Layout({
       suppressHydrationWarning
     >
       <body>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.dataset.theme=localStorage.getItem('atlas-theme')||'system'}catch{}`,
-          }}
-        />
         <SpatialEffects />
         <AuthSession />
         {children}
