@@ -238,9 +238,14 @@ function AccordionMenuItem({
             if (onClick) {
               onClick(e);
             }
-            e.preventDefault();
+            // When rendered as a child (for example a Next.js Link), let the
+            // child handle navigation with its native click and keyboard behavior.
+            if (!asChild) {
+              e.preventDefault();
+            }
           }}
           onKeyDown={(e) => {
+            if (asChild) return;
             if (e.key === 'Enter') {
               e.preventDefault();
               const target = e.currentTarget as HTMLElement;
