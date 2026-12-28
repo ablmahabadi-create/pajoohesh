@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import { useParams } from "next/navigation";
 import "../globals.css";
 import "../spatial.css";
 import SpatialEffects from "../SpatialEffects";
@@ -9,9 +9,8 @@ import { useEffect } from "react";
 import { notFound } from "next/navigation";
 export default function Layout({
   children,
-  params,
 }: LayoutProps<"/[lang]">) {
-  const lang = React.use(params).lang;
+  const { lang } = useParams();
   if (!["fa", "en"].includes(lang)) notFound();
   useEffect(() => {
     try {
