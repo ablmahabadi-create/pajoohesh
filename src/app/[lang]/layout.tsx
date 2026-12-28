@@ -1,3 +1,5 @@
+"use client";
+
 import "../globals.css";
 import "../spatial.css";
 import SpatialEffects from "../SpatialEffects";
