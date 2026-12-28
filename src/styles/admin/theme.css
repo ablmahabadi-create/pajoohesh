@@ -1,0 +1,59 @@
+/* Scoped behaviour for transferred Metronic components.
+   Selectors only touch Metronic elements (data-slot) so the existing admin
+   markup and the public site are not affected. */
+[data-gitira-admin] :where([data-slot]) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Undo legacy global element rules (globals.css) inside component boundaries. */
+[data-gitira-admin] :where([data-slot]) :where(h1, h2, h3, h4) {
+  display: block;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  gap: normal;
+}
+
+[data-gitira-admin] :where([data-slot]) :where(p, small) {
+  margin: 0;
+  color: inherit;
+}
+
+[data-gitira-admin] :where([data-slot]) :where(small) {
+  display: inline;
+  font-size: inherit;
+}
+
+[data-gitira-admin] :where(button, a)[data-slot]:active {
+  transform: none;
+}
+
+/* Components provide their own focus-visible ring/outline utilities. */
+[data-gitira-admin] :where([data-slot]):focus-visible {
+  outline: none;
+}
+
+/* Sonner toaster lives in its own wrapper with data-gitira-admin. */
+[data-gitira-admin] .toaster button {
+  min-height: 0;
+  gap: 0.25rem;
+}
+
+/* Portal container carries the scope; keep it out of layout flow. */
+#gitira-admin-portal {
+  position: static;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-gitira-admin] :where([data-slot]),
+  [data-gitira-admin] :where([data-slot]) *,
+  [data-gitira-admin] .toaster * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

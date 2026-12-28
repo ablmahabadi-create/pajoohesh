@@ -1,0 +1,144 @@
+/* Demo 1 layout tokens (from Metronic Demo 1 css/demos/demo1.css),
+   scoped to the admin root. */
+[data-gitira-admin] {
+  --admin-sidebar-width: 280px;
+  --admin-sidebar-width-collapsed: 80px;
+  --admin-header-height: 70px;
+  --admin-sidebar-transition-duration: 0.3s;
+  --admin-sidebar-transition-timing: ease;
+}
+
+@media (max-width: 63.999rem) {
+  [data-gitira-admin] {
+    --admin-header-height: 60px;
+  }
+}
+
+/* Legacy variables consumed by the existing admin pages (admin.module.css). */
+[data-gitira-admin] .admin-shell {
+  --surface: var(--card);
+  --bg: var(--background);
+  --ink: var(--foreground);
+  --text: var(--muted-foreground);
+  --line: var(--border);
+  --teal: var(--primary);
+  --teal-strong: var(--primary);
+  --tint: var(--secondary);
+  --danger: var(--destructive);
+  --navy: var(--sidebar);
+  --mint: #5eead4;
+  --shadow: 0 1px 2px rgb(6 28 49 / 0.06);
+  --color-on-primary: var(--primary-foreground);
+  --color-focus: var(--ring);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+[data-gitira-admin] .admin-header {
+  height: var(--admin-header-height);
+}
+
+[data-gitira-admin] .admin-sidebar {
+  background-color: var(--sidebar);
+  color: var(--sidebar-foreground);
+}
+
+[data-gitira-admin] .admin-sidebar-header {
+  height: var(--admin-header-height);
+}
+
+[data-gitira-admin] .admin-sidebar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+[data-gitira-admin] .admin-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+[data-gitira-admin] .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+@media (min-width: 64rem) {
+  [data-gitira-admin] .admin-sidebar--desktop {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 40;
+    display: flex;
+    width: var(--admin-sidebar-width);
+    flex-direction: column;
+    border-inline-end: 1px solid rgb(255 255 255 / 0.08);
+    transition: width var(--admin-sidebar-transition-duration) var(--admin-sidebar-transition-timing);
+  }
+
+  [data-gitira-admin] .admin-shell-collapsed .admin-sidebar--desktop {
+    width: var(--admin-sidebar-width-collapsed);
+  }
+
+  [data-gitira-admin] .admin-wrapper {
+    padding-inline-start: var(--admin-sidebar-width);
+    transition: padding-inline-start var(--admin-sidebar-transition-duration)
+      var(--admin-sidebar-transition-timing);
+  }
+
+  [data-gitira-admin] .admin-shell-collapsed .admin-wrapper {
+    padding-inline-start: var(--admin-sidebar-width-collapsed);
+  }
+}
+
+@media (max-width: 63.999rem) {
+  [data-gitira-admin] .admin-sidebar--desktop {
+    display: none;
+  }
+}
+
+[data-gitira-admin] .admin-sidebar--mobile {
+  display: flex;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* The toolbar now carries the page title; hide only the repeated page h1. */
+[data-gitira-admin] .admin-legacy-page h1 {
+  display: none !important;
+}
+
+/* Undo public-site element rules (sticky header, footer) inside legacy page content. */
+[data-gitira-admin] .admin-legacy-page header {
+  position: static;
+  top: auto;
+  z-index: auto;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-gitira-admin] .admin-legacy-page :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-gitira-admin] .admin-mobile-sheet {
+  max-height: 100dvh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-gitira-admin] {
+    --admin-sidebar-transition-duration: 0s;
+  }
+
+  [data-gitira-admin] .admin-sidebar--desktop,
+  [data-gitira-admin] .admin-wrapper {
+    transition: none !important;
+  }
+}

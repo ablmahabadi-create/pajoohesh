@@ -1,0 +1,185 @@
+/* The portal root is appended to <body>, outside the admin shell, so it carries its own text color and font. */
+[data-gitira-admin]#gitira-admin-portal {
+  color: var(--foreground);
+  font-family: var(--admin-font-sans);
+}
+
+/* Gitira admin design tokens.
+   Scoped to [data-gitira-admin] so the public site keeps its own :root tokens.
+   Light values map the Gitira identity onto the Metronic semantic token names. */
+[data-gitira-admin] {
+  --admin-font-sans: "Vazirmatn", Vazir, Inter, sans-serif;
+
+  --background: #f7f9fc;
+  --foreground: #102c43;
+
+  --card: #ffffff;
+  --card-foreground: #102c43;
+
+  --popover: #ffffff;
+  --popover-foreground: #102c43;
+
+  --primary: #007065;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e3f7f3;
+  --secondary-foreground: #061c31;
+
+  --muted: #eef3f7;
+  --muted-foreground: #506376;
+
+  --accent: #e3f7f3;
+  --accent-foreground: #061c31;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #e1e8ef;
+  --input: #cbd7e3;
+  --ring: #007065;
+
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --warning-highlight: #f59e0b;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+  --color-success-accent: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning-accent: var(--warning-highlight);
+  --color-warning-foreground: #1f1300;
+  --color-info-accent: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --sidebar: #061c31;
+  --sidebar-foreground: #e6eef5;
+  --sidebar-active: #0b6b62;
+
+  --mono: #061c31;
+  --mono-foreground: #ffffff;
+
+  --radius: 0.625rem;
+
+  /* Runtime line-height vars referenced by Metronic arbitrary values. */
+  --text-sm--line-height: 1.5;
+  --text-2sm--line-height: 1.35;
+  --text-2xs--line-height: 1.2;
+
+  color-scheme: light;
+}
+
+/* English interface uses Inter first, Persian keeps Vazirmatn first. */
+[data-gitira-admin]:lang(en) {
+  --admin-font-sans: Inter, "Vazirmatn", Vazir, sans-serif;
+}
+
+[data-gitira-admin][data-admin-theme="dark"] {
+  --background: #07151f;
+  --foreground: #f1f5f9;
+
+  --card: #102531;
+  --card-foreground: #f1f5f9;
+
+  --popover: #102531;
+  --popover-foreground: #f1f5f9;
+
+  --primary: #5eead4;
+  --primary-foreground: #042f2e;
+
+  --secondary: #163d42;
+  --secondary-foreground: #e6fbf7;
+
+  --muted: #132b38;
+  --muted-foreground: #b4c4cf;
+
+  --accent: #163d42;
+  --accent-foreground: #e6fbf7;
+
+  --destructive: #f87171;
+  --destructive-foreground: #2b0a0a;
+
+  --border: #294553;
+  --input: #35566a;
+  --ring: #5eead4;
+
+  --success: #4ade80;
+  --success-foreground: #052e16;
+  --warning: #fbbf24;
+  --warning-foreground: #2a1a00;
+  --warning-highlight: #f59e0b;
+  --info: #60a5fa;
+  --info-foreground: #08213f;
+
+  --sidebar: #041421;
+  --sidebar-foreground: #c9dce6;
+  --sidebar-active: #14776c;
+
+  --mono: #f1f5f9;
+  --mono-foreground: #07151f;
+
+  --color-success-accent: var(--success);
+  --color-success-foreground: #052e16;
+  --color-warning-accent: var(--warning-highlight);
+  --color-warning-foreground: #1f1300;
+  --color-info-accent: var(--info);
+  --color-info-foreground: #08213f;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-gitira-admin][data-admin-theme="system"] {
+    --background: #07151f;
+    --foreground: #f1f5f9;
+
+    --card: #102531;
+    --card-foreground: #f1f5f9;
+
+    --popover: #102531;
+    --popover-foreground: #f1f5f9;
+
+    --primary: #5eead4;
+    --primary-foreground: #042f2e;
+
+    --secondary: #163d42;
+    --secondary-foreground: #e6fbf7;
+
+    --muted: #132b38;
+    --muted-foreground: #b4c4cf;
+
+    --accent: #163d42;
+    --accent-foreground: #e6fbf7;
+
+    --destructive: #f87171;
+    --destructive-foreground: #2b0a0a;
+
+    --border: #294553;
+    --input: #35566a;
+    --ring: #5eead4;
+
+    --success: #4ade80;
+    --success-foreground: #052e16;
+    --warning: #fbbf24;
+    --warning-foreground: #2a1a00;
+    --warning-highlight: #f59e0b;
+    --info: #60a5fa;
+    --info-foreground: #08213f;
+
+    --sidebar: #041421;
+    --sidebar-foreground: #c9dce6;
+    --sidebar-active: #14776c;
+
+    --mono: #f1f5f9;
+    --mono-foreground: #07151f;
+
+    --color-success-accent: var(--success);
+    --color-success-foreground: #052e16;
+    --color-warning-accent: var(--warning-highlight);
+    --color-warning-foreground: #1f1300;
+    --color-info-accent: var(--info);
+    --color-info-foreground: #08213f;
+
+    color-scheme: dark;
+  }
+}

@@ -1,0 +1,224 @@
+/* Metronic admin design system entry.
+   Tailwind theme + utilities only: no Preflight and no global resets.
+   src/styles/admin/* is scoped to [data-gitira-admin] by scripts/postcss-admin-scope.mjs. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css" source(none) important;
+@import "./tokens.css";
+
+@source "../../components/admin/metronic";
+@source "../../app/[lang]/admin";
+@source "../../app/[lang]/admin-design-preview";
+
+/* Dark mode follows Gitira's existing data-admin-theme attribute. */
+@custom-variant dark {
+  &:where([data-admin-theme="dark"], [data-admin-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-admin-theme="system"], [data-admin-theme="system"] *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--admin-font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-highlight: var(--warning-highlight);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+
+  --color-mono: var(--mono);
+  --color-mono-foreground: var(--mono-foreground);
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.2;
+  --text-2sm: 0.8125rem;
+  --text-2sm--line-height: 1.35;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.7;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.5;
+}
+
+/* Motion utilities used by Metronic overlays (subset of tw-animate-css). */
+@utility animate-in {
+  animation-name: admin-enter;
+  animation-duration: var(--tw-duration, 200ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+@utility animate-out {
+  animation-name: admin-exit;
+  animation-duration: var(--tw-duration, 200ms);
+  animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  animation-fill-mode: both;
+}
+
+@utility fade-in-0 {
+  --admin-enter-opacity: 0;
+}
+
+@utility fade-out-0 {
+  --admin-exit-opacity: 0;
+}
+
+@utility zoom-in-95 {
+  --admin-enter-scale: 0.95;
+}
+
+@utility zoom-out-95 {
+  --admin-exit-scale: 0.95;
+}
+
+@utility slide-in-from-top {
+  --admin-enter-translate-y: -100%;
+}
+
+@utility slide-in-from-top-2 {
+  --admin-enter-translate-y: -0.5rem;
+}
+
+@utility slide-in-from-bottom {
+  --admin-enter-translate-y: 100%;
+}
+
+@utility slide-in-from-bottom-2 {
+  --admin-enter-translate-y: 0.5rem;
+}
+
+@utility slide-in-from-left {
+  --admin-enter-translate-x: -100%;
+}
+
+@utility slide-in-from-left-2 {
+  --admin-enter-translate-x: -0.5rem;
+}
+
+@utility slide-in-from-right {
+  --admin-enter-translate-x: 100%;
+}
+
+@utility slide-in-from-right-2 {
+  --admin-enter-translate-x: 0.5rem;
+}
+
+@utility slide-out-to-top {
+  --admin-exit-translate-y: -100%;
+}
+
+@utility slide-out-to-bottom {
+  --admin-exit-translate-y: 100%;
+}
+
+@utility slide-out-to-left {
+  --admin-exit-translate-x: -100%;
+}
+
+@utility slide-out-to-right {
+  --admin-exit-translate-x: 100%;
+}
+
+@utility animate-accordion-down {
+  animation: admin-accordion-down 200ms ease-out;
+}
+
+@utility animate-accordion-up {
+  animation: admin-accordion-up 200ms ease-out;
+}
+
+@keyframes admin-enter {
+  from {
+    opacity: var(--admin-enter-opacity, 1);
+    transform: translate3d(
+        var(--admin-enter-translate-x, 0),
+        var(--admin-enter-translate-y, 0),
+        0
+      )
+      scale(var(--admin-enter-scale, 1));
+  }
+}
+
+@keyframes admin-exit {
+  to {
+    opacity: var(--admin-exit-opacity, 1);
+    transform: translate3d(
+        var(--admin-exit-translate-x, 0),
+        var(--admin-exit-translate-y, 0),
+        0
+      )
+      scale(var(--admin-exit-scale, 1));
+  }
+}
+
+@keyframes admin-accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes admin-accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
