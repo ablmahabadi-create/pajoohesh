@@ -113,7 +113,11 @@ export function LoginForm({
     setBusy(true);
     try {
       if (mode === "login") {
-        const data = await api.auth.login(email.trim(), password);
+        // Use email if it contains @, otherwise treat as username
+        const loginIdentifier = email.trim().includes("@") 
+          ? email.trim() 
+          : username.trim();
+        const data = await api.auth.login(loginIdentifier, password);
         storeSession(data);
       } else if (mode === "register") {
         await api.auth.register({
