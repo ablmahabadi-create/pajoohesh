@@ -44,9 +44,36 @@
 .listToolbar {justify-content:space-between}
 .listToolbar .input {max-width:22rem}
 .pagination {justify-content:center}
-.login {display:grid;place-items:center;padding:1rem;background:radial-gradient(circle at 15% 5%,var(--tint),var(--bg) 65%)}
-.login .adminCard {width:min(100%,26rem);border-top:5px solid var(--teal);padding:clamp(1.2rem,4vw,2.25rem)}
-.login .btn {width:100%;margin-top:1.5rem}
+.login {--login-bg:#f7f9f8;--login-ink:#192b31;--login-brand:#152d31;--login-muted:#617177;--login-label:#293d40;--login-input:#fff;--login-input-ink:#142e30;--login-border:#cbd7d5;--login-footer:#748480;display:block;padding:0;background:var(--login-bg);color:var(--login-ink)}
+.loginShell {min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.loginFormPanel {display:flex;flex-direction:column;min-width:0;padding:clamp(1.5rem,4vw,3.25rem) clamp(1.5rem,6vw,6rem)}
+.loginBrand {display:inline-flex;align-items:center;align-self:flex-start;gap:.65rem;color:var(--login-brand);font-family:var(--font-sans);font-size:1.4rem;font-weight:800;letter-spacing:-.05em;line-height:1}
+.loginBrandMark {display:grid;place-items:center;width:2.2rem;height:2.2rem;background:#075f56;color:#fff;border-radius:.55rem;font-size:1.05rem;letter-spacing:0}
+.loginBrandDot {color:#0a887a}
+.loginFormContent {width:min(100%,25rem);margin:auto; padding:3rem 0}
+.loginEyebrow {margin:0 0 .8rem;color:#08786c;font-size:.76rem;font-weight:750;letter-spacing:.07em}
+.login .loginFormContent h1 {margin:0 0 .6rem;font-size:clamp(1.9rem,3vw,2.5rem);line-height:1.3;font-weight:800;letter-spacing:-.025em}
+.loginIntro {margin:0 0 2.25rem;color:var(--login-muted);font-size:.95rem;line-height:1.8}
+.login .label {margin:1.1rem 0 .45rem;color:var(--login-label);font-size:.9rem}
+.login .input {min-height:3.25rem;background:var(--login-input);color:var(--login-input-ink);border:1px solid var(--login-border);border-radius:.55rem;direction:ltr;text-align:left}
+.login .input:focus {border-color:#08786c}
+.login .password button {color:#52716d}
+.login .btn {width:100%;min-height:3.25rem;margin-top:1.5rem;border-radius:.55rem;font-size:.95rem}
+.login .btnPrimary {background:#086d61;border-color:#086d61;color:#fff}
+.login .btnPrimary:hover:not(:disabled) {background:#075c53;border-color:#075c53}
+.login .loginDevButton {margin-top:.75rem;background:transparent;border-color:var(--login-border);color:var(--login-label)}
+.loginFooter {margin:0;color:var(--login-footer);font-size:.8rem}
+.loginVisual {position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;background:#0b2428;color:#e6f2ee;padding:clamp(2rem,4vw,3.5rem)}
+.loginVisualTop {display:flex;justify-content:space-between;gap:1rem;direction:ltr;color:#b1d5ca;font-size:.68rem;font-weight:700;letter-spacing:.16em}
+.loginGlobe {position:absolute;inset:8% 0 15%;width:100%;height:77%;pointer-events:none}
+.loginVisualCopy {position:relative;z-index:1;max-width:26rem}
+.loginVisualRule {display:block;width:2.5rem;height:2px;margin-bottom:1.25rem;background:#88d0bd}
+.loginVisualCopy p {margin:0 0 .5rem;color:#e6f2ee;font-size:clamp(1.4rem,2.3vw,2rem);font-weight:750;line-height:1.5}
+.loginVisualCopy>span:last-child {color:#a7c4bc;font-size:.9rem}
+:global(:root[data-theme="dark"]) .login {--login-bg:#101b1d;--login-ink:#edf6f3;--login-brand:#edf6f3;--login-muted:#b2c3bf;--login-label:#d2e1dd;--login-input:#19292b;--login-input-ink:#edf6f3;--login-border:#405755;--login-footer:#a1b6b0}
+:global(:root[data-theme="dark"]) .loginEyebrow {color:#88d0bd}
+@media(prefers-color-scheme:dark){:global(:root:not([data-theme="light"])) .login{--login-bg:#101b1d;--login-ink:#edf6f3;--login-brand:#edf6f3;--login-muted:#b2c3bf;--login-label:#d2e1dd;--login-input:#19292b;--login-input-ink:#edf6f3;--login-border:#405755;--login-footer:#a1b6b0}:global(:root:not([data-theme="light"])) .loginEyebrow{color:#88d0bd}}
+@media(max-width:760px){.loginShell{display:flex;flex-direction:column}.loginFormPanel{min-height:100dvh;padding:1.5rem}.loginFormContent{padding:3rem 0}.loginVisual{min-height:19rem;padding:1.5rem}.loginGlobe{inset:2% 10%;width:80%;height:96%}.loginVisualCopy p{font-size:1.2rem}}
 .password {position:relative;direction:ltr}
 .password input {padding-right:3rem}
 .password button {position:absolute;right:1px;top:1px;height:calc(100% - 2px);width:44px;display:grid;place-content:center;background:transparent;color:var(--teal);border:none;cursor:pointer}

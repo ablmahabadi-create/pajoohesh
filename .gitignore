@@ -7,5 +7,13 @@ out/
 next-env.d.ts
 *.log
 qa/run/
+
+# Generated QA screenshots and before/after comparisons
+/qa/*.png
+/qa/r[0-9]*/**/*.png
+/before.jpg
+/after.jpg
+/mobile-before.jpg
+/mobile-after.jpg
 __pycache__/
 .backup/

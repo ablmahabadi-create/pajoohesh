@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { setTokens, fetchStaffIdentity, clearTokens } from "@/lib/admin-session";
 import { usePathname } from "next/navigation";
 import styles from "@/app/[lang]/admin/admin.module.css";
+import { LoginGlobe } from "./LoginGlobe";
 
 export function LoginPageClient() {
   const router = useRouter();
@@ -102,8 +103,13 @@ export function LoginPageClient() {
   };
 
   return (
-    <div className={styles.adminCard}>
-      <h1>{isEnglish ? "Administrator sign in" : "ورود مدیران"}</h1>
+    <div className={styles.loginShell}>
+    <main className={styles.loginFormPanel}>
+      <div className={styles.loginBrand} dir="ltr"><span className={styles.loginBrandMark}>G</span><span>gitira<span className={styles.loginBrandDot}>.</span></span></div>
+      <div className={styles.loginFormContent}>
+      <p className={styles.loginEyebrow}>{isEnglish ? "GITIRA ADMINISTRATION" : "پنل مدیریت گیتیرا"}</p>
+      <h1>{isEnglish ? "Welcome back" : "خوش آمدید"}</h1>
+      <p className={styles.loginIntro}>{isEnglish ? "Sign in to manage your workspace." : "برای ورود به پنل مدیریت، اطلاعات حساب خود را وارد کنید."}</p>
       <form onSubmit={handleSubmit}>
         <div className={styles.formGroup}>
           <label className={styles.label} htmlFor="admin-email">{isEnglish ? "Email" : "ایمیل"}</label>
@@ -143,7 +149,6 @@ export function LoginPageClient() {
         <button 
           type="submit" 
           className={`${styles.btn} ${styles.btnPrimary}`} 
-          style={{ width: "100%", marginTop: "1rem" }}
           disabled={busy}
         >
           {busy ? (isEnglish ? "Signing in…" : "در حال ورود...") : (isEnglish ? "Sign in" : "ورود به سیستم")}
@@ -151,8 +156,7 @@ export function LoginPageClient() {
       {isDev && (
         <button
           type="button"
-          className={`${styles.btn} ${styles.btnPrimary}`}
-          style={{ width: "100%", marginTop: "0.75rem" }}
+          className={`${styles.btn} ${styles.loginDevButton}`}
           onClick={devAdminLogin}
           disabled={busy}
         >
@@ -160,6 +164,18 @@ export function LoginPageClient() {
         </button>
       )}
       </form>
+      </div>
+      <p className={styles.loginFooter}>{isEnglish ? "Gitira · Management panel" : "گیتیرا · پنل مدیریت"}</p>
+    </main>
+    <aside className={styles.loginVisual} aria-hidden="true">
+      <div className={styles.loginVisualTop}><span>GITIRA</span><span>RESEARCH · CONNECTED</span></div>
+      <LoginGlobe />
+      <div className={styles.loginVisualCopy}>
+        <span className={styles.loginVisualRule} />
+        <p>{isEnglish ? "A clearer view of research." : "نگاهی روشن‌تر به دنیای پژوهش."}</p>
+        <span>{isEnglish ? "A connected space for knowledge and discovery." : "فضایی پیوسته برای دانش و کشف."}</span>
+      </div>
+    </aside>
     </div>
   );
 }
