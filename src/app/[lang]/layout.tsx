@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import "../globals.css";
 import "../spatial.css";
 import SpatialEffects from "../SpatialEffects";
@@ -10,7 +11,7 @@ export default function Layout({
   children,
   params,
 }: LayoutProps<"/[lang]">) {
-  const { lang } = params;
+  const lang = React.use(params).lang;
   if (!["fa", "en"].includes(lang)) notFound();
   useEffect(() => {
     try {
