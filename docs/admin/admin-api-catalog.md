@@ -151,3 +151,58 @@
 | Notifications | `me/notifications/` شخصی Workspace، نه مرکز اعلان مدیریتی. |
 
 جدول methodها شامل مسیرهای دارای `^` و `$` و suffix جایگزین router نیست؛ مقادیر `{pk}` و `{revision_id}` پارامتر مسیرند. شرایط serializer و query به نوع action و تنظیمات واقعی بستگی دارند؛ برای هر تغییر داده و validation استثنایی باید به view/service همان سطر مراجعه شود، چون یک جدول نمی‌تواند خطاهای ناشی از دیتابیس یا تنظیمات متفاوت را تضمین کند.
+
+## جزئیات قراردادهای کاربران و حساب
+
+پیشوند همه مسیرها `/api/v1/` است. منبع کاربران `accounts/admin_views.py` و serializerهای `accounts/serializers.py` هستند. مقادیر خطای ذکرشده حاصل خواندن کدند و آزمون HTTP همه حالت‌ها نیستند.
+
+| method و مسیر | ورودی و پاسخ | مجوز و اثر |
+|---|---|---|
+| GET `admin/users/` | `search` بر username/email/name؛ `is_active`, `groups__name`؛ `ordering` برای id/username/date_joined/last_login و `page`, `page_size`. پاسخ صفحه‌بندی معمول و `AdminUserSerializer`. | `IsAdminRole`؛ خواندن. |
+| POST `admin/users/` | `AdminUserCreateSerializer`؛ username/password ضروری و فیلدهای اختیاری در نقشه serializer؛ پاسخ serializer ساخت با password و roles فقط‌نوشتنی. | `IsAdminRole`؛ ساخت حساب و audit. کنترل نقش ممتاز در serializer؛ خطای اعتبارسنجی احتمالی 400. |
+| GET `admin/users/{pk}/` | بدون body؛ `AdminUserSerializer`؛ شناسه ناموجود 404. | `IsAdminRole`؛ خواندن. |
+| PUT/PATCH `admin/users/{pk}/` | `AdminUserSerializer`؛ PATCH بخشی و PUT با قواعد serializer کامل؛ فیلدهای امنیتی read-only. | `IsAdminRole`، ممنوعیت ویرایش حساب خود و حفاظت حساب ممتاز؛ تغییر و audit؛ رد مجوز 403. رابط فعلی PATCH استفاده می‌کند. |
+| POST `admin/users/{pk}/activate/` و `deactivate/` | body الزامی در view تعریف نشده؛ پاسخ `AdminUserSerializer`. | `IsAdminRole` و guard هدف؛ تغییر `is_active` و audit، رد guard با 403. |
+| POST `admin/users/{pk}/roles/` | body شامل `roles` از نوع آرایه نام نقش‌های شناخته‌شده؛ پاسخ `AdminUserSerializer`. آرایه نامعتبر/نام ناشناخته 400. | `IsAdminRole` و guard هدف؛ اعطای Admin یا Super Admin فقط برای Super Admin یا superuser، وگرنه 403؛ فهرست گروه‌های کاربر با آرایه جایگزین و audit ثبت می‌شود؛ در صورت نبود، گروه نام‌گذاری‌شده ساخته می‌شود. |
+| POST `auth/login/` | username/password؛ access و refresh؛ `AllowAny` و `AuthScopedThrottle`؛ خطای اعتبار یا 429 ممکن است. | ورود واقعی و ساخت token/profile در صورت نیاز؛ مسیر Next `/api/dev-login` فقط رابط توسعه محلی به همین ورود است. |
+| POST `auth/refresh/` | refresh و پاسخ serializer توکن؛ `AllowAny`؛ قواعد version و rotation در serializer/settings. | به حساب جاری پنل وابسته نیست و نباید به‌عنوان مجوز مستقل نمایش داده شود. |
+| POST `auth/logout/` | body دارای refresh اجباری؛ `{detail}`؛ refresh غایب، نامعتبر یا متعلق به دیگری 400. | `IsAuthenticated`؛ refresh متعلق به کاربر blacklist می‌شود. Shell فعلی تنها توکن محلی را پاک می‌کند و این مسیر را صدا نمی‌زند. |
+| POST `auth/logout-all/` | بدون body اجباری؛ `{detail,revoked_sessions}`. | `IsAuthenticated`؛ token_version افزایش و نشست‌های خود کاربر blacklist و audit ثبت می‌شود. |
+| GET `auth/sessions/` | query اختیاری `current`؛ `{results,count}` شامل شناسه نشست، زمان‌ها، revoked و is_current؛ صفحه‌بندی ندارد. | `IsAuthenticated`؛ فقط نشست‌های منقضی‌نشده خود کاربر؛ بدون `current` همه is_currentها false هستند. |
+| DELETE `auth/sessions/{jti}/` | بدون body؛ `{detail}`؛ شناسه متعلق‌نبودن یا نبود نشست 404. | `IsAuthenticated`؛ فقط نشست خود کاربر blacklist و audit می‌شود؛ view به‌تنهایی نشست جاری را مستثنا نمی‌کند. |
+| GET `auth/me/` | `UserSerializer`؛ مشخصات و نقش‌های حساب جاری. | `IsAuthenticated`؛ امکان ساخت profile/preferences در صورت نبود. |
+
+## قرارداد خواندن داده‌های مرجع
+
+این موارد API عمومی فقط‌خواندنی‌اند؛ مجوز عمومی به معنی API مدیریت ویرایشی نیست. در هرکدام GET فهرست و GET جزئیات ثبت شده است. پاسخ نیازها و سازمان‌ها از صفحه‌بندی پیش‌فرض استفاده می‌کند؛ فهرست کشور و رشته آرایه بدون صفحه‌بندی است. `search` و `ordering` نام پارامترهای DRF هستند.
+
+| مسیر و serializer | دامنه و جست‌وجو | فیلتر و مرتب‌سازی |
+|---|---|---|
+| `needs/`؛ `ResearchNeedSerializer` | فقط `publication_status=published`؛ search در title/original_title/summary/main_objective. | country، organization، main_discipline، funding_status، suitable_for_masters، suitable_for_phd، validity_status؛ ordering در publication_date/deadline/created_at. |
+| `organizations/`؛ `OrganizationSerializer` | search در name/name_fa/name_en/original_name/short_name. | country، organization_type، information_validity_status؛ ordering در name/last_updated_at. |
+| `countries/`؛ `CountrySerializer` | فقط کشور فعال؛ search در name_fa/name_en/iso_code/iso3_code. | ordering در name_en/name_fa/iso_code؛ فیلتر اختصاصی ذکر نشده. |
+| `disciplines/`؛ `DisciplineSerializer` | فقط رشته فعال؛ search در name_fa/name_en/code. | parent و classification_system؛ ordering در code/name_en/name_fa. |
+
+منابع: `research_needs/views.py`, `organizations/views.py`, `geography/views.py`, `disciplines/views.py`. همه `AllowAny` دارند و روش نوشتن در این viewsetها ثبت نشده است.
+
+## جزئیات inbox، منابع، ورود گروهی و گزارش
+
+| مسیر و method | قرارداد و مجوز | اثر و محدودیت |
+|---|---|---|
+| GET `editorial/submissions/` و `{pk}/` | `OpportunitySuggestionSerializer`؛ `IsReviewer`؛ فهرست صفحه‌بندی‌شده و پیش‌فرض ترتیب جدیدترین. | جزئیات ثبت پیشنهاد؛ `pk` ناموجود 404. |
+| POST `editorial/submissions/{pk}/approve/` و `reject/` | `IsReviewer`؛ reject مقدار `reason` اختیاری دارد؛ پاسخ `SuggestionStatusSerializer`. | وضعیت، بازبین و زمان ثبت می‌شود؛ reason غیرخالی به review_notes می‌رود. این action مستقیماً انتشار فرصت را انجام نمی‌دهد. |
+| GET `editorial/record-suggestions/` و `{pk}/` | `RecordSuggestionSerializer`؛ `IsReviewer`؛ فهرست صفحه‌بندی‌شده. | خواندن پیشنهاد ثبت رکورد. |
+| POST `editorial/record-suggestions/{pk}/approve/` و `reject/` | `IsReviewer`؛ reject مقدار `reason` اختیاری دارد؛ پاسخ `RecordSuggestionStatusSerializer`. | وضعیت، بازبین و زمان تغییر می‌کند؛ reason غیرخالی ذخیره می‌شود. |
+| GET `editorial/corrections/` و `{pk}/` | `CorrectionRequestSerializer`؛ `IsReviewer`؛ فهرست صفحه‌بندی‌شده. | خواندن درخواست اصلاح. |
+| POST `editorial/corrections/{pk}/resolve/` | `IsReviewer`؛ status پیش‌فرض approved، resolution و resolution_reason پیش‌فرض رشته خالی؛ پاسخ `CorrectionStatusSerializer`. | ثبت تصمیم، بازبین و زمان؛ خود view در این مسیر تغییر مستقیم فیلد فرصت/همایش را انجام نمی‌دهد. |
+| GET/POST `editorial/sources/` و GET/PUT/PATCH `editorial/sources/{pk}/` | `SourceEditorialSerializer`؛ `IsSourceManager`؛ فهرست با ترتیب name و صفحه‌بندی پیش‌فرض. | create/update منبع؛ `form-fields/` و `{pk}/edit-data/` قرارداد فرم را ارائه می‌کنند. |
+| DELETE `editorial/sources/{pk}/candidate/` | `IsAdminRole`؛ body ندارد؛ موفقیت 204. | فقط candidate خصوصی و بدون رابطه وابسته حذف می‌شود؛ در غیر این صورت 400. حذف را برگشت‌پذیر فرض نکنید. |
+| CRUD `editorial/conference-indexings/` و `{pk}/` | `ConferenceIndexingSerializer`؛ list/retrieve برای `IsReviewer` و نوشتن برای `IsEditor`؛ query اختیاری `conference` بر شناسه همایش فیلتر می‌کند. | ساخت، ویرایش و حذف نمایه. schema فرم و edit-data از `EditorialForms` هستند؛ edit-data نیازمند `IsEditor` است. |
+| POST `editorial/conference-indexings/{pk}/verify/` | `IsReviewer`؛ verification_status پیش‌فرض independently_verified و evidence_url/notes پیش‌فرض خالی؛ پاسخ `ConferenceIndexingSerializer`. | service `verify_indexing` قواعد تأیید و مدرک را اعمال می‌کند؛ خطای داده/وضعیت باید در اجرای واقعی تأیید شود. |
+| POST `editorial/import/opportunities/` | `IsEditor`؛ dataset پیش‌فرض opportunities، format پیش‌فرض json، `rows` آرایه یا `content` رشته و preview پیش‌فرض true؛ خطای قالب، dataset یا parse برابر 400. | پیش‌نمایش یا اعمال با `run_import`؛ `preview` در view با `bool(...)` تبدیل می‌شود، پس رشته غیرخالی `"false"` برابر false بولی نیست. preview ممکن است audit عمومی POST داشته باشد. |
+| GET `editorial/import/batches/` | `IsEditor`؛ حداکثر ۱۰۰ batch فرصت در `{results:[...]}`؛ بدون count و pagination معمول. | شامل وضعیت، تعداد سطرها و زمان‌ها؛ تعداد برگشتی را کل دسته‌ها تلقی نکنید. |
+| POST `editorial/import/batches/{batch_id}/rollback/` | `IsEditor`؛ batch UUID؛ 404 برای batch ناموجود و 400 برای حالت نامعتبر. | بازگرداندن تغییرات و احتمال حذف رکوردهای ساخته‌شده؛ عملیات نیازمند محیط آزمایشی است. |
+| GET `editorial/audit-logs/` و `{pk}/` | `IsAdminRole`؛ `AuditLogSerializer`؛ فیلتر action/target_type/target_id/actor/method، search در path/request_id/target_id و `created_at__gte/lte` با زمان ISO. | فهرست صفحه‌بندی‌شده و مرتب بر اساس زمان نزولی؛ تاریخ نامعتبر 400. |
+| GET `editorial/audit-logs/export/` | `IsAdminRole`؛ فیلترهای همان فهرست؛ `export_format` یا `fmt` برابر json یا csv، پیش‌فرض json؛ قالب نامعتبر 400. | خروجی همه نتایج فیلترشده، نه فقط یک صفحه؛ حاوی اطلاعات حساس احتمالی و فایل قابل دانلود. |
+
+منابع این بخش `submissions/views.py`, `sources/views.py`, `conferences/editorial.py`, `opportunities/management_views.py`, `opportunities/management_import.py`, `audit/views.py` هستند. خطاهای حاصل از permission، قواعد serializer و service باید علاوه بر موارد جدول در نظر گرفته شوند.
