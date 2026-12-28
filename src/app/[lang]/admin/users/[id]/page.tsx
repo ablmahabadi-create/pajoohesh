@@ -3,6 +3,7 @@
 import React, { FormEvent, startTransition, useCallback, useEffect, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { adminFetch, ALLOWED_ROLES } from "@/lib/admin-session";
+import { setAdminPageTitle } from "@/components/admin/metronic/layout/AdminLayoutProvider";
 import styles from "../../admin.module.css";
 
 type ManagedUser = {
@@ -22,10 +23,15 @@ function errorText(value: unknown): string {
   return "";
 }
 
+function userDisplayName(user: ManagedUser): string {
+  return [user.first_name, user.last_name].filter((part) => part.trim()).join(" ").trim() || user.username;
+}
+
 export default function UserDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const en = usePathname()?.startsWith("/en/");
+  const pathname = usePathname() || "";
+  const en = pathname.startsWith("/en/");
   const userId = params.id;
 
   const [user, setUser] = useState<ManagedUser | null>(null);
@@ -41,12 +47,13 @@ export default function UserDetailPage() {
       const data: ManagedUser = await res.json();
       setUser(data);
       setProfile({ first_name: data.first_name || "", last_name: data.last_name || "", email: data.email || "" });
+      setAdminPageTitle(pathname, userDisplayName(data));
     } catch {
       setMessage({ type: "error", text: en ? "Could not load this user." : "خطا در دریافت اطلاعات کاربر" });
     } finally {
       setLoading(false);
     }
-  }, [userId, en]);
+  }, [userId, en, pathname]);
 
   useEffect(() => {
     startTransition(() => { loadUser(); });
@@ -70,6 +77,7 @@ export default function UserDetailPage() {
       const data: ManagedUser = await res.json();
       setUser(data);
       setProfile({ first_name: data.first_name || "", last_name: data.last_name || "", email: data.email || "" });
+      setAdminPageTitle(pathname, userDisplayName(data));
       setMessage({ type: "success", text: en ? "Profile saved." : "اطلاعات کاربر ذخیره شد." });
     } catch {
       setMessage({ type: "error", text: en ? "Could not reach the server." : "ارتباط با سرور برقرار نشد." });
