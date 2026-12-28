@@ -3,3 +3,18 @@ qa/
 /metronic-tailwind-react-concepts.zip
 /metronic-tailwind-react-starter-kit.zip
 /metronic-tailwind-html-starter-kit.zip
+
+# Local secrets, dependencies and generated artifacts
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+.backup/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.tsbuildinfo
+next-env.d.ts
