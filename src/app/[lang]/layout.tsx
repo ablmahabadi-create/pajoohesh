@@ -6,7 +6,7 @@ import SpatialEffects from "../SpatialEffects";
 import { AuthSession } from "../../components/AuthSession";
 import { useEffect } from "react";
 import { notFound } from "next/navigation";
-export default async function Layout({
+export default function Layout({
   children,
   params,
 }: LayoutProps<"/[lang]">) {
