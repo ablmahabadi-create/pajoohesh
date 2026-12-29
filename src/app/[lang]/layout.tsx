@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import "../globals.css";
 import "../spatial.css";
+import "../system.css";
 import SpatialEffects from "../SpatialEffects";
 import { AuthSession } from "../../components/AuthSession";
 import { useEffect } from "react";

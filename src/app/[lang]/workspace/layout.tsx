@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "../../workspace.css";
+import "../../system.css";
 
 /**
  * R07 workspace segment layout: only imports the workspace stylesheet so the

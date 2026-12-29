@@ -1,0 +1,358 @@
+/*
+ * Gitira public site — design normalisation layer.
+ *
+ * Loaded last for the public site so type, radius and spacing read the same
+ * on every page. Tokens live in a dedicated namespace (--gitira-*) so nothing
+ * here can leak into the scoped Metronic admin panel, which keeps its own
+ * Tailwind theme. Every rule is additionally guarded with
+ * :not([data-gitira-admin] *) so the admin subtree is never touched.
+ *
+ * Scale (documented rule):
+ *   radius  2xs 6  xs 8  sm 10  md 12  lg 16  xl 20  pill 999
+ *     surfaces/cards lg 16 · controls md 12 · chips xs 8 · dialogs xl 20
+ *   type    xs 12  sm 13  base 16  lg 18  xl 20  2xl 24  3xl 30
+ *   space   4 8 12 16 20 24 32 40 48 64 (4px base)
+ */
+
+:root {
+  /* Radius scale */
+  --gitira-radius-2xs: 6px;
+  --gitira-radius-xs: 8px;
+  --gitira-radius-sm: 10px;
+  --gitira-radius-md: 12px;
+  --gitira-radius-lg: 16px;
+  --gitira-radius-xl: 20px;
+  --gitira-radius-pill: 999px;
+  --gitira-surface: var(--gitira-radius-lg);
+  --gitira-control: var(--gitira-radius-md);
+  --gitira-chip: var(--gitira-radius-xs);
+  --gitira-dialog: var(--gitira-radius-xl);
+
+  /* Type scale */
+  --gitira-text-xs: 12px;
+  --gitira-text-sm: 13px;
+  --gitira-text-md: 14px;
+  --gitira-text-base: 16px;
+  --gitira-text-lg: 18px;
+  --gitira-text-xl: 20px;
+  --gitira-text-2xl: 24px;
+  --gitira-text-3xl: 30px;
+  --gitira-leading-tight: 1.3;
+  --gitira-leading-snug: 1.5;
+  --gitira-leading-body: 1.75;
+  --gitira-leading-relaxed: 1.9;
+
+  /* Vertical rhythm */
+  --gitira-space-section: clamp(44px, 5vw, 72px);
+  --gitira-space-block: 20px;
+  --gitira-space-gap: 20px;
+  --gitira-space-card: 24px;
+}
+
+/* ---------- Base typography ---------- */
+
+main#main {
+  font-size: var(--gitira-text-base);
+  line-height: var(--gitira-leading-body);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+main#main :is(h1, h2, h3, h4) {
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+main#main h1 {
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: var(--gitira-leading-tight);
+  font-weight: 800;
+}
+
+main#main h2 {
+  font-size: clamp(22px, 2vw, var(--gitira-text-3xl));
+  line-height: var(--gitira-leading-tight);
+  font-weight: 780;
+}
+
+main#main h3 {
+  font-size: var(--gitira-text-lg);
+  line-height: var(--gitira-leading-snug);
+  font-weight: 720;
+}
+
+main#main p {
+  line-height: var(--gitira-leading-body);
+}
+
+main#main small {
+  font-size: var(--gitira-text-sm);
+  line-height: var(--gitira-leading-snug);
+}
+
+/* Tight Latin display tracking only; Persian/Arabic keeps natural tracking. */
+html[lang="en"] main#main :is(h1, h2, h3),
+html[lang="en"] .logo:not([data-gitira-admin] *) {
+  letter-spacing: -0.02em;
+}
+.logo:not([data-gitira-admin] *) {
+  letter-spacing: normal;
+}
+
+/* Long-form reading width for prose blocks. */
+.content-body:not([data-gitira-admin] *) p,
+.detail-text:not([data-gitira-admin] *) p,
+.lost-note:not([data-gitira-admin] *) {
+  max-width: 72ch;
+}
+
+/* ---------- Shared containers & rhythm ---------- */
+
+.wrap:not([data-gitira-admin] *) {
+  width: min(92%, 1240px);
+}
+
+.page-main:not([data-gitira-admin] *) {
+  min-height: 60vh;
+  padding-block: var(--gitira-space-block) var(--gitira-space-section);
+}
+
+.wrap > section:not([data-gitira-admin] *) {
+  margin-block: var(--gitira-space-section);
+}
+
+.page-main :is(.page-head, .detail-hero):not([data-gitira-admin] *) {
+  margin-bottom: var(--gitira-space-card);
+}
+
+/* ---------- Controls ---------- */
+
+.primary:not([data-gitira-admin] *),
+.outline:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-control);
+  padding: 10px 18px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.icon:not([data-gitira-admin] *),
+.language:not([data-gitira-admin] *),
+.icon-btn:not([data-gitira-admin] *),
+.icon-plain:not([data-gitira-admin] *),
+.icon-action:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-control);
+}
+
+:where(.page-main, .content, dialog) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):not([data-gitira-admin] *) {
+  border-radius: var(--gitira-control);
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+
+.page-main :is(input, select, textarea):not([data-gitira-admin] *):focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+
+/* Chips, tags and badges share one quiet radius + size. */
+.tags small:not([data-gitira-admin] *),
+.tags button:not([data-gitira-admin] *),
+.badge:not([data-gitira-admin] *),
+.deadline-tag:not([data-gitira-admin] *),
+.facet-count:not([data-gitira-admin] *),
+.chip:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-chip);
+  padding: 5px 10px;
+  font-size: var(--gitira-text-sm);
+}
+
+.tabs button:not([data-gitira-admin] *),
+.tags > button:not([data-gitira-admin] *),
+.days button:not([data-gitira-admin] *),
+.view-toggle button:not([data-gitira-admin] *),
+.pager-num:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-control);
+}
+
+/* ---------- Surfaces ---------- */
+
+:is(.card, .stats, .directory a, .calls section, .steps, .box, .panel, .notice, .auth-card, .calendar-card, .filter-bar, .discipline-group, .country-row, .criteria-item, .evidence-list li, .source-list a):not([data-gitira-admin] *) {
+  border-radius: var(--gitira-surface);
+  border: 1px solid var(--line);
+}
+
+:is(.card, .stats, .directory a, .calls section, .steps, .box, .panel, .notice, .auth-card, .calendar-card, .filter-bar, .discipline-group):not([data-gitira-admin] *) {
+  padding: var(--gitira-space-card);
+}
+
+.goal:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-surface);
+}
+
+.opp-card:not([data-gitira-admin] *),
+.ws-card:not([data-gitira-admin] *),
+.atlas-card:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-surface);
+}
+
+.opp-card__facts:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-control);
+}
+
+.page-main :is(.page-head, .detail-hero):not([data-gitira-admin] *) {
+  border-radius: var(--gitira-radius-xl);
+}
+
+.world:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-surface);
+}
+
+dialog:not([data-gitira-admin] *),
+.mobile-drawer:not([data-gitira-admin] *),
+.filter-drawer-panel:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-dialog);
+}
+
+dialog:not([data-gitira-admin] *) {
+  background: var(--surface);
+}
+
+/* ---------- Grids & spacing ---------- */
+
+.grid:not([data-gitira-admin] *),
+.card-grid:not([data-gitira-admin] *),
+.site-foot-grid:not([data-gitira-admin] *),
+.opp-grid:not([data-gitira-admin] *),
+.calls:not([data-gitira-admin] *),
+.steps:not([data-gitira-admin] *),
+.stats:not([data-gitira-admin] *),
+.pair:not([data-gitira-admin] *),
+.comparison:not([data-gitira-admin] *),
+.discovery-skeleton__grid:not([data-gitira-admin] *) {
+  gap: var(--gitira-space-gap);
+}
+
+.goalgrid:not([data-gitira-admin] *) {
+  gap: var(--gitira-radius-lg);
+  margin-top: var(--gitira-space-block);
+}
+
+.foot:not([data-gitira-admin] *) {
+  gap: 32px;
+}
+
+.detail-layout:not([data-gitira-admin] *),
+.discovery-layout:not([data-gitira-admin] *),
+.explorer:not([data-gitira-admin] *) {
+  gap: 24px;
+}
+
+.line:not([data-gitira-admin] *),
+.result-bar:not([data-gitira-admin] *),
+.tabs:not([data-gitira-admin] *),
+.tags:not([data-gitira-admin] *) {
+  gap: 12px;
+}
+
+.content-shell:not([data-gitira-admin] *) {
+  gap: 32px;
+}
+
+/* ---------- Header ---------- */
+
+header:not([data-gitira-admin] *) nav {
+  font-size: var(--gitira-text-md);
+}
+
+header:not([data-gitira-admin] *) .head {
+  min-height: 72px;
+}
+
+/* ---------- Footer ---------- */
+
+footer:not([data-gitira-admin] *) {
+  padding: 56px 0 24px;
+  font-size: var(--gitira-text-md);
+}
+
+footer:not([data-gitira-admin] *) > .wrap > .line {
+  margin-top: 40px;
+  padding-top: 20px;
+}
+
+/* ---------- Page head block ---------- */
+
+main#main .page-head {
+  display: grid;
+  gap: var(--gitira-space-gap);
+}
+
+main#main .page-head > :is(.page-eyebrow, .eyebrow) {
+  margin: 0;
+  font-size: var(--gitira-text-md);
+  font-weight: 650;
+}
+
+main#main .page-head > h1 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 40px);
+}
+
+main#main .page-head > .chip-wrap {
+  margin: 0;
+  gap: 12px;
+}
+
+/* ---------- Home hero ---------- */
+
+main#main .hero .pitch > h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.35;
+  margin: 16px 0 var(--gitira-space-gap);
+}
+
+main#main .hero .eyebrow {
+  font-size: var(--gitira-text-md);
+}
+
+main#main .hero .pitch > p {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: var(--gitira-leading-relaxed);
+}
+
+main#main .hero .pitch form {
+  margin-top: 24px;
+}
+
+/* ---------- Responsive tightening ---------- */
+
+@media (max-width: 760px) {
+  :root {
+    --gitira-space-section: clamp(32px, 7vw, 44px);
+    --gitira-space-card: 20px;
+    --gitira-space-gap: 16px;
+  }
+
+  .wrap:not([data-gitira-admin] *) {
+    width: min(94%, 1240px);
+  }
+
+  .page-main:not([data-gitira-admin] *) {
+    padding-block: 16px var(--gitira-space-section);
+  }
+
+  main#main h1 {
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.4;
+  }
+
+  main#main h2 {
+    font-size: clamp(20px, 5.4vw, 26px);
+    line-height: 1.45;
+  }
+
+  main#main .page-head > h1 {
+    font-size: clamp(24px, 6.4vw, 32px);
+  }
+}
