@@ -76,9 +76,12 @@ import { FileUpload } from "@/components/admin/metronic/forms/file-upload";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/admin/metronic/forms/form";
 import { useForm } from "react-hook-form";
 import { Line, LineChart } from "recharts";
-import { useReactTable, getCoreRowModel, flexRender, createColumnHelper } from "@tanstack/react-table";
+import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender, createColumnHelper } from "@tanstack/react-table";
 import { DataGrid, DataGridContainer } from "@/components/admin/metronic/data-grid/data-grid";
-import { DataGridTable } from "@/components/admin/metronic/data-grid/data-grid-table";
+import { DataGridTable, DataGridTableRowSelect, DataGridTableRowSelectAll } from "@/components/admin/metronic/data-grid/data-grid-table";
+import { DataGridPagination } from "@/components/admin/metronic/data-grid/data-grid-pagination";
+import { DataGridColumnHeader } from "@/components/admin/metronic/data-grid/data-grid-column-header";
+import { DataGridColumnVisibility } from "@/components/admin/metronic/data-grid/data-grid-column-visibility";
 
 type Theme = "light" | "dark";
 type Direction = "rtl" | "ltr";
@@ -118,19 +121,45 @@ export function DesignPreview({ lang }: { lang: "fa" | "en" }) {
   const form = useForm<{ name: string; role: string }>({ defaultValues: { name: '', role: 'editor' } });
 
   type Row = { id: string; name: string; role: string };
-  const dataGridData: Row[] = [
-    { id: '1', name: 'Alice', role: 'Editor' },
-    { id: '2', name: 'Bob', role: 'Reviewer' },
-  ];
+  const [dataGridEmpty, setDataGridEmpty] = React.useState(false);
+  const dataGridData: Row[] = dataGridEmpty
+    ? []
+    : [
+        { id: '1', name: 'Alice', role: 'Editor' },
+        { id: '2', name: 'Bob', role: 'Reviewer' },
+        { id: '3', name: 'Charlie', role: 'Admin' },
+        { id: '4', name: 'Diana', role: 'Support' },
+        { id: '5', name: 'Eve', role: 'Editor' },
+        { id: '6', name: 'Frank', role: 'Reviewer' },
+      ];
   const columnHelper = createColumnHelper<Row>();
   const dataGridColumns = [
-    columnHelper.accessor('name', { header: 'Name' }),
-    columnHelper.accessor('role', { header: 'Role' }),
+    columnHelper.display({
+      id: 'select',
+      header: ({ table }) => <DataGridTableRowSelectAll />,
+      cell: ({ row }) => <DataGridTableRowSelect row={row} />,
+      enableSorting: false,
+      enableHiding: false,
+    }),
+    columnHelper.accessor('name', {
+      header: ({ column }) => <DataGridColumnHeader title="Name" column={column} visibility />,
+      meta: { headerTitle: 'Name' },
+    }),
+    columnHelper.accessor('role', {
+      header: ({ column }) => <DataGridColumnHeader title="Role" column={column} visibility />,
+      meta: { headerTitle: 'Role' },
+    }),
   ];
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: dataGridData,
     columns: dataGridColumns,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    enableRowSelection: true,
+    initialState: { pagination: { pageSize: 3 } },
   });
 
   return (
@@ -575,11 +604,18 @@ export function DesignPreview({ lang }: { lang: "fa" | "en" }) {
         </Section>
 
         <Section title="DataGrid">
-          <DataGridContainer>
-            <DataGrid table={table} recordCount={dataGridData.length}>
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+            <Button size="sm" variant="outline" onClick={() => setDataGridEmpty((v) => !v)}>
+              Toggle empty ({String(dataGridEmpty)})
+            </Button>
+            <DataGridColumnVisibility table={table} trigger={<Button size="sm" variant="outline">Columns</Button>} />
+          </div>
+          <DataGrid table={table} recordCount={dataGridData.length} tableLayout={{ columnsVisibility: true }}>
+            <DataGridContainer>
               <DataGridTable />
-            </DataGrid>
-          </DataGridContainer>
+            </DataGridContainer>
+            <DataGridPagination />
+          </DataGrid>
         </Section>
       </div>
     </div>
