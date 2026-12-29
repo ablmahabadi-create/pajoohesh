@@ -11,7 +11,7 @@
 | ادغام واقعی اجزای Metronic در پنل | مرحله ۰۸-B2: ۲۲ فایل منتقل‌شده و آزمون‌شده | ۲۲ فایل در مسیرهای صحیح؛ ۵ وابستگی نصب‌شده؛ typecheck ۰ خطا؛ lint ۰ error ۶ warning؛ build موفق. جزئیات در `metronic-integration-validation.md`. |
 | Shell مدیریت | مرحله ۰۷: پیاده و در مرورگر آزمون شد (با محدودیت نقش‌ها) | پوسته Metronic Demo 1 (سایدبار تیره، محتوای روشن) جایگزین شد؛ ۲۳/۲۳ بررسی مرورگری موفق؛ فقط Super Admin و رد یک حساب غیرکارمند آزمون شد. جزئیات در `admin-shell-implementation.md`. |
 | صفحات مدیریت و نقش‌ها | موجود در سورس؛ آزمون عملی جامع انجام نشده | فهرست مسیرها و خلاصه مجوزها در راهنمای یکپارچه‌سازی است. کنترل هر عملیات باید در بک‌اند نیز بررسی شود. |
-| Design Preview | تکمیل شد (08-B2) | `src/app/[lang]/admin-design-preview/` با همه ۱۵+ کامپوننت + DataGrid تعاملی؛ محافظ production با `notFound()`. |
+| Design Preview | تکمیل شد (08-C) | `src/app/[lang]/admin-design-preview/` با همه کامپوننت‌ها + Chart (Line/Bar/Area/Pie) + Calendar (Single/Range/Disabled) + Copy to Clipboard؛ محافظ production با `notFound()`. |
 | مستندسازی این مرحله | تکمیل پس از ثبت فایل‌ها | بدون تغییر ظاهر، API، احراز هویت، داده یا وابستگی. |
 
 ## مسائل باز
@@ -128,3 +128,16 @@
 - مستندات 08-A: ۹ سند جدید (inventory، full audit، extraction manifest، dependency closure، pattern library، design system guide، module coverage، independence report، remaining gaps) + به‌روزرسانی همین سند و سه سند نقشه/مسیرهای Metronic.
 - درخواست‌های تأیید (تجمیعی): (۱) فهرست انتقال 08-B و انتقال‌نشده‌ها؛ (۲) نصب دقیق ۵ وابستگی بالا؛ (۳) تصمیم `zod`/`@hookform/resolvers` (پیشنهاد: تعویق)؛ (۴) تأیید مجوز تجاری/نگهداری سورس اقتباسی؛ (۵) اجازه رفع حداقلی ۲ خطای قدیمی `src/app/[lang]/layout.tsx` برای بیلد سبز؛ (۶) اجازه ساخت کپی موقت تمیز و `npm ci` برای 08-C.
 - وضعیت پایان 08-A: `METRONIC_SOURCE_DEPENDENCY: NONE` (اسکن ایستا؛ آزمون اجرایی در 08-C)، `METRONIC_UI_COVERAGE: PARTIAL`، `INDEPENDENT_BUILD: NOT_TESTED`، `INDEPENDENT_RUNTIME: NOT_TESTED`، `LICENSE_STATUS: PENDING`، `ZIP_REMOVAL_READY: NO`. برای تأیید مالک توقف شد.
+
+## مرحله ۰۸-C — اعتبارسنجی نهایی و استقلال (۲۹ دسامبر ۲۰۲۶)
+
+- وضعیت: انجام شد (بخش‌های قابل اجرا). گزارش کامل در `metronic-integration-validation.md` و `metronic-independence-report.md`.
+- اصلاح مغایرت‌های گزارش 08-B2: ردیف UI #10 از `copy-to-clipboard.tsx` (ناموجود) به `table.tsx` (واقعی) تصحیح شد؛ نسخه‌ها از `^x.y.z` به نسخه دقیق (مطابق package.json) تصحیح شدند.
+- تکمیل Design Preview: Chart (Line/Bar/Area/Pie-Donut)، Calendar (Single/Range/Disabled)، Copy to Clipboard (با hook موجود)، DataGrid (مرتب‌سازی/فیلتر/انتخاب/صفحه‌بندی/مخفی‌سازی ستون/حالت خالی).
+- محیط مستقل: کپی تمیز در `/tmp/phase08c-indep` بدون ZIP/node_modules/.next/cache/symlink؛ `npm ci` با cache خالی → ۴۹۹ بسته، ۰ vulnerability.
+- آزمون‌های فنی (مستقل): typecheck → ۰ خطا (exit 0)؛ lint → ۰ error ۶ warning (exit 0)؛ build → Compiled successfully (exit 0).
+- Runtime Production (مستقل، پورت 3010): `/fa` و `/en` → 200؛ `/fa/admin-design-preview` و `/en/admin-design-preview` → 404 (محافظ production فعال).
+- Runtime Dev: `/fa/admin-design-preview` → 200 رندر موفق؛ Hydration در dev mode به دلیل خطای HMR WebSocket 502 زیرساختی انجام نمی‌شود (BLOCKED در محیط cloud)؛ Theme toggle در production mode آزمون و تأیید شد (light → dark).
+- اسکرین‌شات‌ها: `qa/admin/phase08/` (fa-light-1280، en-light-1280).
+- استقلال ایستا: هیچ import خارجی Metronic در src/ یافت نشد؛ هیچ وابستگی اجرایی به ZIP/مسیر مرجع/مطلق/symlink/file:.
+- محدودیت‌ها: مجوز Metronic PENDING؛ آزمون همه نقش‌ها BLOCKED (نیاز به credentials); خطای تعویض زبان و پارامتر `current` نشست‌ها خارج از محدوده 08-C (مشکلات جداگانه محصول).

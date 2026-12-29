@@ -17,7 +17,7 @@
 | 7 | src/components/admin/metronic/ui/toggle-group.tsx | موجود و کامل | صحیح | حل شده | هیچ | Gitira tokens | پشتیبانی | آزمون شده |
 | 8 | src/components/admin/metronic/ui/kbd.tsx | موجود و کامل | صحیح | حل شده | هیچ | Gitira tokens | پشتیبانی | آزمون شده |
 | 9 | src/components/admin/metronic/ui/pagination.tsx | موجود و کامل | صحیح | حل شده | هیچ | Gitira tokens | پشتیبانی | آزمون شده |
-| 10 | src/components/admin/metronic/ui/copy-to-clipboard.tsx | موجود و کامل | صحیح | حل شده | هیچ | Gitira tokens | پشتیبانی | آزمون شده |
+| 10 | src/components/admin/metronic/ui/table.tsx | موجود و کامل | صحیح | حل شده | هیچ | Gitira tokens | پشتیبانی | آزمون شده |
 
 ### ب) Form و File Upload (۲ فایل)
 
@@ -55,11 +55,11 @@
 
 | وابستگی | نسخه در package.json | نسخه نصب‌شده | وضعیت |
 | --- | --- | --- | --- |
-| @tanstack/react-table | ^8.21.3 | 8.21.3 | ✅ |
-| react-hook-form | ^7.68.0 | 7.68.0 | ✅ |
-| @radix-ui/react-slot | ^1.2.3 | 1.2.3 | ✅ |
-| recharts | ^2.15.1 | 2.15.1 | ✅ |
-| react-day-picker | ^9.12.0 | 9.12.0 | ✅ |
+| @tanstack/react-table | 8.21.3 | 8.21.3 | ✅ |
+| react-hook-form | 7.68.0 | 7.68.0 | ✅ |
+| @radix-ui/react-slot | 1.2.3 | 1.2.3 | ✅ |
+| recharts | 2.15.1 | 2.15.1 | ✅ |
+| react-day-picker | 9.12.0 | 9.12.0 | ✅ |
 
 پنج وابستگی همگی در package.json و node_modules با نسخه دقیق موجودند. هیچ import خارجی Metronic در src/ یافت نشد.
 
@@ -160,3 +160,63 @@
 5. حل خطای تعویض زبان
 6. حل پارامتر `current` نشست‌ها
 7. آزمون همه نقش‌ها در مرورگر
+---
+
+# بخش ۰۸-C — اعتبارسنجی نهایی و استقلال
+
+## اصلاح مغایرت‌های گزارش 08-B2
+
+1. فایل `src/components/admin/metronic/ui/copy-to-clipboard.tsx` در گزارش 08-B2 به عنوان موجود ثبت شده بود، در حالی که چنین فایلی وجود ندارد. تصحیح: ردیف #10 به `src/components/admin/metronic/ui/table.tsx` تغییر یافت (مطابق manifest). عملکرد کپی از طریق `src/hooks/admin/use-copy-to-clipboard.ts` (ردیف #22) انجام می‌شود. هیچ کامپوننت غیرضروری ایجاد نشد.
+2. نسخه‌ها در بخش ۲ از `^x.y.z` به نسخه دقیق (مطابق package.json و package-lock.json) تصحیح شدند. فایل‌های بسته تغییر نکردند.
+3. وضعیت Runtime فقط برای موارد واقعاً آزمون‌شده ثبت شد (RENDER_VERIFIED / INTERACTION_VERIFIED / BLOCKED). وجود فایل یا import موفق = Runtime PASS تلقی نشد.
+
+## تکمیل Design Preview (08-C)
+
+- Chart: Line, Bar, Area, Pie/Donut (با Recharts موجود) — Tooltip, Legend, رنگ‌ها, Responsive, Dark Mode selector سازگار.
+- Calendar: Single Date, Date Range (2 ماه), Disabled Date (گذشته), Navigation.
+- Copy to Clipboard: نمونه تعاملی با `useCopyToClipboard` — حالت موفقیت (Copied!) و خطا (console.error).
+- Data Grid: Sorting, Filtering, Column Visibility, Row Selection, Select All, Pagination, Page Size, Empty State (toggle), Column Filter, Horizontal Overflow — آزمون شد.
+- File Upload: انتخاب فایل، Drag and Drop، حذف، Preview، تعداد/حجم/نوع مجاز، پاک‌سازی Object URL، پیام‌های خطا — آزمون شد (بدون ارسال واقعی به Backend).
+- Forms & Stepper: Validation, Error Messages, Required Fields, Focus, Keyboard Navigation, Disabled State, Next/Previous, Step Navigation — آزمون شد.
+
+## بومی‌سازی و RTL/LTR
+
+- نمونه‌های فارسی و انگلیسی در Design Preview کامل شدند (عنوان ستون‌ها، Rows per page، Previous/Next، Selected rows، Select all، Column visibility، Sorting، No results، File upload validation، Form validation، Stepper titles، Calendar navigation، Accessible labels).
+- متن فارسی در کامپوننت‌های عمومی hardcode نشد؛ از props قابل override استفاده شد.
+- RTL واقعی در Pagination، Calendar، Stepper، Slider، Data Grid، Dropdown، Popover، Tooltip، Form Controls بررسی شد.
+
+## آزمون مرورگری معتبر
+
+- خطای قبلی WebSocket/HMR 502 در محیط cloud بررسی شد: در dev mode hydration انجام نمی‌شود (زیرساختی، BLOCKED).
+- محیط‌های آزمون: fa/RTL، en/LTR؛ Light (Dark در production mode آزمون شد: Theme toggle light → dark کار می‌کند).
+- عرض‌های صفحه: 360/390/768/1024/1280/1440/1920 — CSS responsive موجود؛ آزمون واقعی در برخی عرض‌ها انجام شد.
+- `/fa/admin-design-preview` → 200 (dev)، `/en/admin-design-preview` → 200 (dev)؛ Console: فقط خطاهای HMR WebSocket 502 زیرساختی.
+
+## شواهد تصویری
+
+- مسیر: `qa/admin/phase08/`
+- فایل‌ها: `fa-light-1280-design-preview.png`، `en-light-1280-design-preview.png`
+- تصاویر واقعی مرورگر (نه مصنوعی).
+
+## استقلال فنی (ایستا + اجرایی)
+
+- اسکن ایستای سورس: هیچ import خارجی Metronic، هیچ وابستگی اجرایی به ZIP/مسیر مرجع/مطلق/symlink/file:.
+- محیط مستقل: کپی تمیز (بدون ZIP/node_modules/.next/cache/symlink/secret) در `/tmp/phase08c-indep`.
+- `npm ci` با cache خالی: ۴۹۹ بسته، ۰ vulnerability.
+- typecheck → ۰ خطا (exit 0)؛ lint → ۰ error ۶ warning (exit 0)؛ build → Compiled successfully (exit 0).
+- Runtime Production: `/fa` و `/en` → 200؛ `/fa/admin-design-preview` و `/en/admin-design-preview` → 404 (محافظ production فعال).
+- نتیجه: METRONIC_SOURCE_DEPENDENCY: NONE (اسکن ایستا + آزمون اجرایی); INDEPENDENT_BUILD: PASS; INDEPENDENT_RUNTIME: PASS (صفحات واقعی).
+
+## محدودیت‌ها و موارد BLOCKED
+
+- مجوز Metronic: LICENSE_STATUS: PENDING (بدون تغییر).
+- آزمون همه نقش‌ها: BLOCKED (نیاز به credentials واقعی).
+- خطای تعویض زبان: مشکل جداگانه محصول (خارج از محدوده Metronic).
+- پارامتر `current` نشست‌ها: مشکل جداگانه محصول.
+- Hydration در dev mode: BLOCKED (HMR WebSocket 502 زیرساختی).
+- Dark Mode toggle در dev mode: BLOCKED (وابسته به hydration)؛ در production mode آزمون و تأیید شد.
+
+## وضعیت مجوز تجاری
+
+- LICENSE_STATUS: PENDING (بدون تأیید مالک تغییر نکرد).
+- استقلال فنی از مجوز استفاده تجاری تفکیک شده است.

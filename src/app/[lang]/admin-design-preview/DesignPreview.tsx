@@ -75,8 +75,10 @@ import { ChartContainer, ChartLegend, ChartLegendContent, ChartStyle, ChartToolt
 import { FileUpload } from "@/components/admin/metronic/forms/file-upload";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/admin/metronic/forms/form";
 import { useForm } from "react-hook-form";
-import { Line, LineChart } from "recharts";
+import { Line, LineChart, Bar, BarChart, Area, AreaChart, Pie, PieChart, Cell, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender, createColumnHelper } from "@tanstack/react-table";
+import { useCopyToClipboard } from "@/hooks/admin/use-copy-to-clipboard";
+import type { DateRange } from "react-day-picker";
 import { DataGrid, DataGridContainer } from "@/components/admin/metronic/data-grid/data-grid";
 import { DataGridTable, DataGridTableRowSelect, DataGridTableRowSelectAll } from "@/components/admin/metronic/data-grid/data-grid-table";
 import { DataGridPagination } from "@/components/admin/metronic/data-grid/data-grid-pagination";
@@ -118,6 +120,8 @@ export function DesignPreview({ lang }: { lang: "fa" | "en" }) {
   const [radioValue, setRadioValue] = React.useState('editor');
   const [toggleValue, setToggleValue] = React.useState('list');
   const [calendarDate, setCalendarDate] = React.useState<Date | undefined>(new Date());
+  const [calendarRange, setCalendarRange] = React.useState<DateRange | undefined>();
+  const { isCopied, copyToClipboard } = useCopyToClipboard();
   const form = useForm<{ name: string; role: string }>({ defaultValues: { name: '', role: 'editor' } });
 
   type Row = { id: string; name: string; role: string };
@@ -559,22 +563,86 @@ export function DesignPreview({ lang }: { lang: "fa" | "en" }) {
         </Section>
 
         <Section title="Calendar">
-          <Calendar mode="single" selected={calendarDate} onSelect={setCalendarDate} />
+          <div style={{ display: 'grid', gap: '12px' }}>
+            <div>
+              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Single Date</p>
+              <Calendar mode="single" selected={calendarDate} onSelect={setCalendarDate} />
+            </div>
+            <div>
+              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Date Range</p>
+              <Calendar mode="range" selected={calendarRange} onSelect={setCalendarRange} numberOfMonths={2} />
+            </div>
+            <div>
+              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Disabled Dates (past)</p>
+              <Calendar mode="single" disabled={{ before: new Date() }} />
+            </div>
+          </div>
         </Section>
 
         <Section title="Chart">
-          <ChartContainer
-            config={{
-              value: { label: 'Value', color: 'var(--chart-1, #2563eb)' },
-            } satisfies ChartConfig}
-            className="h-[220px] w-full"
-          >
-            <LineChart data={[{ x: 'a', value: 10 }, { x: 'b', value: 22 }, { x: 'c', value: 14 }]}>
-              <Line dataKey="value" stroke="var(--color-value)" />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <ChartLegend content={<ChartLegendContent />} />
-            </LineChart>
-          </ChartContainer>
+          <div style={{ display: 'grid', gap: '12px' }}>
+            <div>
+              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Line Chart</p>
+              <ChartContainer config={{ value: { label: 'Value', color: 'var(--chart-1, #2563eb)' } } satisfies ChartConfig} className="h-[200px] w-full">
+                <LineChart data={[{ x: 'a', value: 10 }, { x: 'b', value: 22 }, { x: 'c', value: 14 }]}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="x" />
+                  <YAxis />
+                  <Line dataKey="value" stroke="var(--color-value)" />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                </LineChart>
+              </ChartContainer>
+            </div>
+            <div>
+              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Bar Chart</p>
+              <ChartContainer config={{ value: { label: 'Value', color: 'var(--chart-2, #16a34a)' } } satisfies ChartConfig} className="h-[200px] w-full">
+                <BarChart data={[{ x: 'a', value: 10 }, { x: 'b', value: 22 }, { x: 'c', value: 14 }]}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="x" />
+                  <YAxis />
+                  <Bar dataKey="value" fill="var(--color-value)" />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                </BarChart>
+              </ChartContainer>
+            </div>
+            <div>
+              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Area Chart</p>
+              <ChartContainer config={{ value: { label: 'Value', color: 'var(--chart-3, #9333ea)' } } satisfies ChartConfig} className="h-[200px] w-full">
+                <AreaChart data={[{ x: 'a', value: 10 }, { x: 'b', value: 22 }, { x: 'c', value: 14 }]}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="x" />
+                  <YAxis />
+                  <Area dataKey="value" stroke="var(--color-value)" fill="var(--color-value)" fillOpacity={0.3} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                </AreaChart>
+              </ChartContainer>
+            </div>
+            <div>
+              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Pie / Donut Chart</p>
+              <ChartContainer config={{ a: { label: 'A', color: '#2563eb' }, b: { label: 'B', color: '#16a34a' }, c: { label: 'C', color: '#9333ea' } } satisfies ChartConfig} className="h-[200px] w-full">
+                <PieChart>
+                  <Pie data={[{ name: 'a', value: 10 }, { name: 'b', value: 22 }, { name: 'c', value: 14 }]} dataKey="value" nameKey="name" innerRadius={40} outerRadius={70}>
+                    <Cell fill="#2563eb" />
+                    <Cell fill="#16a34a" />
+                    <Cell fill="#9333ea" />
+                  </Pie>
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <ChartLegend content={<ChartLegendContent />} />
+                </PieChart>
+              </ChartContainer>
+            </div>
+          </div>
+        </Section>
+
+        <Section title="Copy to Clipboard">
+          <Row>
+            <Button variant="outline" size="sm" onClick={() => copyToClipboard('https://gitira.example.com/share/abc123')}>
+              {isCopied ? 'Copied!' : 'Copy link'}
+            </Button>
+            <span style={{ fontSize: '12px', color: 'var(--muted-foreground)' }}>
+              {isCopied ? 'Success state shown' : 'Click to copy test link'}
+            </span>
+          </Row>
         </Section>
 
         <Section title="FileUpload">
