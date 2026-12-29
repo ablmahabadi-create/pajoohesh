@@ -108,12 +108,25 @@
   flex-direction: column;
 }
 
+/* The public site defines a global `.grid` (3 equal columns, 18px gap).
+   Reset it inside admin so Tailwind's `grid` utility only sets display: grid;
+   Tailwind `gap-*` / `grid-cols-*` utilities still apply because they are important. */
+[data-gitira-admin] .grid {
+  gap: normal;
+  grid-template-columns: none;
+}
+
 /* The toolbar now carries the page title; hide only the repeated page h1. */
 [data-gitira-admin] .admin-legacy-page h1 {
   display: none !important;
 }
 
-/* Undo public-site element rules (sticky header, footer) inside legacy page content. */
+/* Undo public-site element rules (sticky/blurred header) inside admin. */
+[data-gitira-admin] .admin-header,
+[data-gitira-admin] .admin-legacy-page header {
+  backdrop-filter: none;
+}
+
 [data-gitira-admin] .admin-legacy-page header {
   position: static;
   top: auto;

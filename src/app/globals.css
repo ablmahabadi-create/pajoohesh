@@ -19,19 +19,19 @@
    Raw tokens keep their legacy names; semantic tokens alias them. */
 :root {
   /* Raw brand palette (light) */
-  --surface: #fff;
-  --bg: #f7f9fc;
-  --ink: #102c43;
-  --text: #506376;
-  --line: #e1e8ef;
-  --teal: #007568;
-  --teal-strong: #007065;
-  --teal-strong-hover: #005c53;
-  --tint: #e3f7f3;
-  --mint: #5eead4;
-  --shadow: 0 12px 40px #0c365313;
+  --surface: #fdfbf7;
+  --bg: #f3f0e8;
+  --ink: #20251f;
+  --text: #5d5e57;
+  --line: #cfc2ad;
+  --teal: #963d28;
+  --teal-strong: #8e3825;
+  --teal-strong-hover: #742c1e;
+  --tint: #f1e5d9;
+  --mint: #963d28;
+  --shadow: 0 12px 40px #493c261a;
   --danger: #ae3824;
-  --navy: #061c31;
+  --navy: #272c27;
 
   /* Semantic colors */
   --color-primary: var(--teal);
@@ -140,6 +140,10 @@
   --text: #b4c4cf;
   --line: #294553;
   --teal: #5eead4;
+  --teal-strong: #007065;
+  --teal-strong-hover: #005c53;
+  --mint: #5eead4;
+  --navy: #061c31;
   --tint: #163d42;
   --danger: #ffae98;
   --shadow: 0 12px 40px #0008;
@@ -160,6 +164,10 @@
     --text: #b4c4cf;
     --line: #294553;
     --teal: #5eead4;
+    --teal-strong: #007065;
+    --teal-strong-hover: #005c53;
+    --mint: #5eead4;
+    --navy: #061c31;
     --tint: #163d42;
     --danger: #ffae98;
     --shadow: 0 12px 40px #0008;

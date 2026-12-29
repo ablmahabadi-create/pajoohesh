@@ -29,7 +29,7 @@ export function AdminSidebarHeader({ variant }: { variant: "desktop" | "mobile" 
           if (variant === "mobile") onMobileOpenChange(false);
         }}
         aria-label={adminText(lang, "گیتیرا — داشبورد مدیریت", "Gitira — Admin dashboard")}
-        className="flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#061c31]"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#061c31]"
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#5eead4] text-base font-extrabold leading-none text-[#061c31]">
           G

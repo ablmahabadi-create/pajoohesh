@@ -10,8 +10,10 @@ let observedPortal: HTMLElement | null = null;
 function syncAttributes(portal: HTMLElement) {
   if (typeof document === "undefined") return;
   const source =
-    document.querySelector<HTMLElement>("[data-gitira-admin][data-admin-theme]") ??
-    document.querySelector<HTMLElement>("[data-admin-theme]");
+    document.querySelector<HTMLElement>(
+      `[data-gitira-admin][data-admin-theme]:not(#${PORTAL_ID})`,
+    ) ??
+    document.querySelector<HTMLElement>(`[data-admin-theme]:not(#${PORTAL_ID})`);
   if (!source) return;
   for (const attribute of THEME_ATTRIBUTES) {
     const value = source.getAttribute(attribute);

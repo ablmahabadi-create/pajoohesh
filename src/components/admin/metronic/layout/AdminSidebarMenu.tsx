@@ -281,12 +281,15 @@ export function AdminSidebarMenu({ variant }: { variant: "desktop" | "mobile" })
             {groups.map((group) => {
               if (group.pages.length === 1) {
                 const page = group.pages[0];
+                const href = adminHref(lang, page.path);
+                const active = isAdminHrefActive(pathname, href, page.path);
                 return (
                   <div key={group.id} className="group relative">
-                    <AccordionMenuItem asChild value={adminHref(lang, page.path)}>
+                    <AccordionMenuItem asChild value={href}>
                       <Link
-                        href={adminHref(lang, page.path)}
+                        href={href}
                         onClick={closeMobile}
+                        aria-current={active ? "page" : undefined}
                         className="flex min-w-0 flex-1 items-center gap-2.5"
                       >
                         <page.icon className="size-4 shrink-0" aria-hidden />
@@ -310,21 +313,26 @@ export function AdminSidebarMenu({ variant }: { variant: "desktop" | "mobile" })
                     className="ps-3"
                   >
                     <AccordionMenuGroup>
-                      {group.pages.map((page) => (
-                        <div key={page.path} className="group relative">
-                          <AccordionMenuItem asChild value={adminHref(lang, page.path)}>
-                            <Link
-                              href={adminHref(lang, page.path)}
-                              onClick={closeMobile}
-                              className="flex min-w-0 flex-1 items-center gap-2.5"
-                            >
-                              <page.icon className="size-4 shrink-0" aria-hidden />
-                              <span className="truncate">{page[lang]}</span>
-                            </Link>
-                          </AccordionMenuItem>
-                          {renderPin(page)}
-                        </div>
-                      ))}
+                      {group.pages.map((page) => {
+                        const href = adminHref(lang, page.path);
+                        const active = isAdminHrefActive(pathname, href, page.path);
+                        return (
+                          <div key={page.path} className="group relative">
+                            <AccordionMenuItem asChild value={href}>
+                              <Link
+                                href={href}
+                                onClick={closeMobile}
+                                aria-current={active ? "page" : undefined}
+                                className="flex min-w-0 flex-1 items-center gap-2.5"
+                              >
+                                <page.icon className="size-4 shrink-0" aria-hidden />
+                                <span className="truncate">{page[lang]}</span>
+                              </Link>
+                            </AccordionMenuItem>
+                            {renderPin(page)}
+                          </div>
+                        );
+                      })}
                     </AccordionMenuGroup>
                   </AccordionMenuSubContent>
                 </AccordionMenuSub>
