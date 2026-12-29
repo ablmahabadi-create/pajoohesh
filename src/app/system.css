@@ -341,6 +341,116 @@ main#main .hero .pitch form {
   margin-top: 24px;
 }
 
+/* ---------- Record detail (R04) ---------- */
+
+/* The record title follows the same page-title scale as every other page. */
+main#main .detail-hero h1 {
+  font-size: clamp(26px, 3vw, 40px);
+}
+
+/* Sub-blocks on the record page snap to the 4px spacing scale. */
+.detail-original:not([data-gitira-admin] *) {
+  margin: 8px 0 16px;
+}
+
+.detail-org:not([data-gitira-admin] *) {
+  margin-block: 16px;
+}
+
+.detail-hero__meta:not([data-gitira-admin] *) {
+  margin-top: 20px;
+}
+
+.detail-text:not([data-gitira-admin] *) {
+  margin-top: 16px;
+}
+
+.detail-text:not([data-gitira-admin] *) h3 {
+  margin: 0 0 8px;
+}
+
+.detail-list:not([data-gitira-admin] *) {
+  margin-top: 8px;
+  gap: 8px;
+  font-size: var(--gitira-text-md);
+}
+
+.detail-flags:not([data-gitira-admin] *) {
+  margin: 0 0 16px;
+}
+
+.detail-flags:not([data-gitira-admin] *) li {
+  border-radius: var(--gitira-chip);
+}
+
+.detail-kv-grid:not([data-gitira-admin] *) {
+  column-gap: 24px;
+}
+
+.detail-similar:not([data-gitira-admin] *) {
+  gap: 16px;
+}
+
+.detail-sidebar__note:not([data-gitira-admin] *) {
+  font-size: var(--gitira-text-xs);
+}
+
+.detail-sidebar__facts:not([data-gitira-admin] *) .kv {
+  padding-block: 12px;
+}
+
+.kv:not([data-gitira-admin] *) {
+  padding-block: 16px;
+}
+
+.chip__tag:not([data-gitira-admin] *) {
+  font-size: var(--gitira-text-xs);
+}
+
+.timeline__item:not([data-gitira-admin] *) {
+  padding-bottom: 20px;
+}
+
+.criteria-item:not([data-gitira-admin] *) {
+  padding: 16px;
+}
+
+.criteria-item__badges:not([data-gitira-admin] *) {
+  gap: 8px;
+}
+
+.criteria-item__original:not([data-gitira-admin] *) {
+  margin-top: 12px;
+}
+
+.criteria-result:not([data-gitira-admin] *) {
+  padding: 12px 16px;
+  gap: 8px;
+  border-radius: var(--gitira-surface);
+}
+
+.eligibility-grid:not([data-gitira-admin] *) {
+  margin-top: 16px;
+}
+
+.eligibility-result:not([data-gitira-admin] *) {
+  gap: 16px;
+}
+
+.evidence-list:not([data-gitira-admin] *) {
+  margin-top: 16px;
+}
+
+.evidence-list:not([data-gitira-admin] *) li {
+  padding: 12px;
+}
+
+/* The last pill-shaped chips join the badge/chip radius used elsewhere. */
+.active-chip:not([data-gitira-admin] *),
+.filter-trigger__count:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-chip);
+}
+
 /* ---------- Responsive tightening ---------- */
 
 @media (max-width: 760px) {
@@ -369,6 +479,10 @@ main#main .hero .pitch form {
   }
 
   main#main .page-head > h1 {
+    font-size: clamp(24px, 6.4vw, 32px);
+  }
+
+  main#main .detail-hero h1 {
     font-size: clamp(24px, 6.4vw, 32px);
   }
 }
