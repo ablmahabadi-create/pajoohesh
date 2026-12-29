@@ -99,9 +99,19 @@ html[lang="en"] .logo:not([data-gitira-admin] *) {
   letter-spacing: normal;
 }
 
-/* Long-form reading width for prose blocks. */
+/* Long-form prose: one body size and one reading measure, so content pages,
+   the FAQ accordion and record descriptions all read the same. */
+.content-body:not([data-gitira-admin] *),
+.detail-text:not([data-gitira-admin] *),
+.faq-answer:not([data-gitira-admin] *) {
+  font-size: var(--gitira-text-base);
+  line-height: var(--gitira-leading-body);
+}
+
 .content-body:not([data-gitira-admin] *) p,
+.content-body:not([data-gitira-admin] *) li,
 .detail-text:not([data-gitira-admin] *) p,
+.faq-answer:not([data-gitira-admin] *) p,
 .lost-note:not([data-gitira-admin] *) {
   max-width: 72ch;
 }
@@ -184,6 +194,12 @@ html[lang="en"] .logo:not([data-gitira-admin] *) {
 
 :is(.card, .stats, .directory a, .calls section, .steps, .box, .panel, .notice, .auth-card, .calendar-card, .filter-bar, .discipline-group):not([data-gitira-admin] *) {
   padding: var(--gitira-space-card);
+}
+
+/* The FAQ accordion carries its own inner padding (summary + answer), so the
+   shared panel padding would double it. */
+.panel.faq-item:not([data-gitira-admin] *) {
+  padding: 0;
 }
 
 .goal:not([data-gitira-admin] *) {

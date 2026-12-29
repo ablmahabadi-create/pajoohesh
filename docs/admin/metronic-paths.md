@@ -37,3 +37,11 @@
 - پوشه مرجع خارج از پروژه است و در نتیجه در بررسی TypeScript و ESLint، اسکن Tailwind و ساخت برنامه پروژه قرار ندارد.
 - از نسخه‌های React فقط شاخه TypeScript و Next.js استخراج شد. پوشه‌های وابستگی، خروجی ساخت React و Git، فایل‌های محیطی، کلیدها و `.npmrc` استخراج نشدند.
 - هر نسخه کپی‌شده ZIP با SHA-256 با فایل اصلی مقایسه شد. محتوای قالب نصب یا اجرا نشد.
+
+## به‌روزرسانی مرحله ۰۸-A (۲۰۲۶-۱۲-۲۹)
+
+- منبع ممیزی 08-A، چهار ZIP ریشه پروژه است (نسخه 9.4.13 هر چهار؛ CRC سالم؛ SHA-256 یکسان با `../gitira-design-reference/archives/`؛ بدون ZIP تودرتو/رمز/مسیر ناامن/symlink). پوشه مرجع خارجی فقط برای مقایسه هش استفاده شد.
+- استخراج امن ممیزی در پوشه موقت سیستم (`C:\Users\royan\AppData\Local\Temp\phase08-audit\src\{demos,concepts,starter,html}`) و اسکریپت‌ها/لاگ‌ها در همان پوشه موقت است؛ هیچ‌کدام داخل پروژه، Git یا Docker build context نیستند. `public/`، `node_modules/`، `.next/`، `prisma/` و lockfileهای قالب استخراج نشدند و هیچ اسکریپت/نصب قالب اجرا نشد.
+- `.gitignore` و `.dockerignore` از قبل هر چهار ZIP را مستثنا می‌کنند؛ نیازی به تغییر نبود. هیچ فایل ZIP تغییر، جابه‌جا یا حذف نشد.
+- در هیچ آرشیوی `LICENSE` وجود ندارد؛ `SUPPORT-SUBSCRIPTION.txt` و `CHANGELOG.md` فقط در بسته HTML هستند و مجوز محسوب نمی‌شوند → `LICENSE_STATUS: PENDING`.
+- اسناد مرتبط: `metronic-archive-inventory.md`، `metronic-extraction-manifest.md`، `metronic-independence-report.md`، `metronic-remaining-gaps.md`.

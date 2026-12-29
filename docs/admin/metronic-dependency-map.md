@@ -43,3 +43,12 @@
 `npm install --save-exact radix-ui@1.4.3 class-variance-authority@0.7.1 clsx@2.1.1 tailwind-merge@3.4.0`
 
 این دستور تست یا اجرا نشده، ممکن است بسته‌های دیگری برای جزء انتخابی لازم شوند، و نصب اکنون مجاز نیست. برای حل واقعی از `--force` یا `--legacy-peer-deps` استفاده نشود. Prisma، NextAuth، auth adapter، سرویس S3، seed، کتابخانه‌های دمو و پکیج‌های بدون نیاز را نصب نکنید.
+
+## به‌روزرسانی مرحله ۰۸-A (۲۰۲۶-۱۲-۲۹)
+
+- `package.json` و `package-lock.json` در 08-A تغییر نکردند؛ هیچ بسته‌ای نصب نشد. جدول بالا سند تاریخی مرحله ۰۴ است.
+- بستار کامل و به‌روز اجزای منتخب در `metronic-dependency-closure.md` و فهرست نصب/تعویق/رد در `metronic-extraction-manifest.md` است.
+- کاندید دقیق نصب 08-B (منتظر تأیید مالک، همه MIT، نسخه‌های lock دموها): `@tanstack/react-table@8.21.3`، `react-hook-form@7.68.0`، `recharts@2.15.1` (تنها کتابخانه نمودار؛ ApexCharts@4.7.0 رد شد)، `react-day-picker@9.12.0` و `@radix-ui/react-slot@1.2.3` (افزودن به‌عنوان direct؛ از قبل transitive با همین نسخه در lock پروژه؛ باید dedupe با `npm ls` بررسی شود).
+- تعویق: `@hookform/resolvers@5.2.2` و `zod@4.6.7` (zod فعلاً فقط dev transitive است)، `date-fns@4.1.0`، `@dnd-kit/core@6.3.1` + `sortable@10.0.0` + `modifiers@9.0.0` + `utilities@3.2.2`، `@headless-tree/core@1.5.1`، `react-resizable-panels@3.0.6`، `@tanstack/react-query@5.90.12`، `react-aria-components@1.13.0`.
+- رد: `apexcharts@4.7.0` + `react-apexcharts@1.7.0`، `@remixicon/react@4.7.0`، `motion`، `framer-motion`، `vaul@1.1.2`، `embla-carousel-react@8.6.0`، `input-otp@1.4.2`، `next-themes@0.4.6`، `tw-animate-css@1.4.0` و همه وابستگی‌های دمو/بک‌اند (NextAuth، Prisma، S3، faker، leaflet، adapterهای auth و…).
+- `lucide-react@1.94.0` پروژه حفظ می‌شود؛ نام ۳۰ آیکون مورداستفاده اجزای منتخب در نسخه نصب‌شده موجود است (نسخه دموها 0.525.0).

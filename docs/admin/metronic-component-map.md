@@ -76,3 +76,10 @@ Button variant/disabled، Input focus و error، Checkbox، Switch، Select، Dr
 - دسترس‌پذیری کامل کیبورد و کنتراست همه حالت‌ها به‌صورت ابزار خودکار سنجیده نشد؛ کنتراست رنگ‌های توکن بر اساس محاسبه نسبی انتخاب شد و بازبینی بصری انجام شد.
 - AdminShell و صفحات داخلی پنل بازطراحی نشدند؛ ورود به پنل و مشاهده صفحات داخلی نیازمند اعتبارنامه است و در این مرحله آزمون نشد.
 - Build در مرحله TypeScript به دلیل دو خطای قدیمی `src/app/[lang]/layout.tsx` متوقف می‌شود (خطای جدیدی اضافه نشد)؛ به همین دلیل ۴۰۴ بودن مسیر پیش‌نمایش در خروجی production عملاً آزمون نشد.
+
+## به‌روزرسانی مرحله ۰۸-A (۲۰۲۶-۱۲-۲۹)
+
+- این نقشه برای ۲۶ کامپوننت موجود و ۱۳ جزء Layout همچنان معتبر است؛ هیچ‌یک در 08-A تغییر نکرد و هیچ فایلی به `src/` اضافه نشد.
+- ممیزی کامل چهار آرشیو 9.4.13 انجام شد (CRC سالم، هش یکسان با پوشه مرجع). از ۹۶ فایل UI یکتا: A=26، B=17، C=2، D=8 (+۱۷ فایل EventCalendar Concepts)، E=1 (`file-upload` بازسازی)، F=24 (+`rating`)؛ Starter و HTML انتقال ندارند. جزئیات: `metronic-full-component-audit.md` و `metronic-archive-inventory.md`.
+- برنامه انتقال 08-B (تأییدنشده، هنوز اجرا نشده) طبق `metronic-extraction-manifest.md`: ۶ فایل در `data-grid/`، `forms/form.tsx`، `forms/file-upload.tsx` (بازسازی مستقل)، `charts/chart.tsx`، `calendar/calendar.tsx`، ۱۰ جزء در `ui/` (accordion، collapsible، kbd، pagination، radio-group، slider، stepper، table، toggle، toggle-group) و دو hook در `src/hooks/admin/`؛ جمعاً ۲۲ فایل. نیازمندی‌ها و استثناها در `metronic-dependency-closure.md`.
+- الگوهای صفحه‌های آینده (CRM، Mail، تقویم رویداد، Todo/Kanban، AI، Store Inventory، Real Estate، حساب/امنیت/Audit) در `metronic-design-pattern-library.md` مستند شد و راهنمای توسعه‌دهنده در `metronic-design-system-guide.md` و پوشش ماژول‌ها در `metronic-module-coverage.md` است.
