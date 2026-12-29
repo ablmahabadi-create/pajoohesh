@@ -15,7 +15,7 @@ export default function Layout({
   useEffect(() => {
     try {
       document.documentElement.dataset.theme =
-        localStorage.getItem("atlas-theme") || "system";
+        localStorage.getItem("atlas-theme") === "dark" ? "dark" : "light";
     } catch (e) {
       // ignore
     }

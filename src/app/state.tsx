@@ -18,7 +18,7 @@ const GlobeDialog = dynamic(() => import("./globe-dialog"), {
   ),
 });
 
-type Theme = "system" | "light" | "dark";
+type Theme = "light" | "dark";
 export type AtlasState = {
   en: boolean;
   t: (text: string) => string;
@@ -34,7 +34,8 @@ export type AtlasState = {
 function useStore(en: boolean, today: string): AtlasState {
   const [panel, open] = useState("");
   const [globeRegion, setGlobeRegion] = useState("");
-  const [theme, setTheme] = useState<Theme>("system");
+  const [theme, setTheme] = useState<Theme>("light");
+  const [themeLoaded, setThemeLoaded] = useState(false);
 
   useEffect(() => {
     const saved = (() => {
@@ -44,19 +45,22 @@ function useStore(en: boolean, today: string): AtlasState {
         return null;
       }
     })();
-    if (saved !== "light" && saved !== "dark") return;
-    const frame = requestAnimationFrame(() => setTheme(saved));
+    const frame = requestAnimationFrame(() => {
+      setTheme(saved === "dark" ? "dark" : "light");
+      setThemeLoaded(true);
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
+    if (!themeLoaded) return;
     document.documentElement.dataset.theme = theme;
     try {
       localStorage.setItem("atlas-theme", theme);
     } catch {
       // Storage may be unavailable; the theme still applies for this view.
     }
-  }, [theme]);
+  }, [theme, themeLoaded]);
 
   return {
     en,

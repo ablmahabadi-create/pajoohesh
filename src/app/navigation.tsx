@@ -18,7 +18,6 @@ import {
   Layers,
   LayoutGrid,
   Menu,
-  Monitor,
   Moon,
   Search,
   SlidersHorizontal,
@@ -58,7 +57,7 @@ export function Preferences() {
   const other = en ? "fa" : "en";
   const rest = pathname.replace(/^\/(fa|en)(?=\/|$)/, "");
   const href = `/${other}${rest}`;
-  const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
+  const Icon = theme === "dark" ? Moon : Sun;
   const themeLabel =
     t("تغییر پوسته|Switch theme") +
     ": " +
@@ -67,7 +66,6 @@ export function Preferences() {
         {
           light: "روشن|Light",
           dark: "تاریک|Dark",
-          system: "سیستم|System",
         } as Record<string, string>
       )[theme] || "",
     );
@@ -79,7 +77,7 @@ export function Preferences() {
         aria-label={themeLabel}
         title={themeLabel}
         onClick={() =>
-          setTheme(theme === "dark" ? "system" : theme === "system" ? "light" : "dark")
+          setTheme(theme === "dark" ? "light" : "dark")
         }
       >
         <Icon />

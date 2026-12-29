@@ -737,3 +737,24 @@ header nav > a[aria-current="page"]:after { display: block; }
   .preview-list > div { grid-template-columns:minmax(0,1fr); gap:2px; }
   .form-step-count { margin-inline-start:0; }
 }
+
+body { background-image:none; }
+header:not(.detail-hero) { background:var(--bg); backdrop-filter:none; }
+.hero { background:var(--hero-background); }
+.planet::before,.planet::after { display:none; }
+.planet canvas { filter:drop-shadow(0 12px 14px #55482c29); }
+.planet button,.filters button,.scope { backdrop-filter:none; box-shadow:none; }
+.pitch .eyebrow { padding:0; border:0; border-radius:0; background:none; }
+.pitch .eyebrow i { width:32px; height:2px; border-radius:0; background:var(--teal); box-shadow:none; animation:none; }
+.pitch em { color:var(--teal); text-shadow:none; }
+.searchbox { box-shadow:none; }
+.searchbox:focus-within { box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent); }
+.searchbox input { color:var(--ink); }
+.goal { border-radius:8px; background-image:none; box-shadow:none; }
+.primary { background:var(--teal-strong); box-shadow:none; }
+.searchbox .primary { border-radius:5px; }
+.page-main .page-head,.detail-hero { background:var(--surface); color:var(--ink); border:1px solid var(--line); box-shadow:none; }
+:is(.page-head,.detail-hero) p { color:var(--text); }
+.page-head :is(.page-eyebrow,.eyebrow) { color:var(--teal); }
+.page-head .outline { color:var(--teal); background:transparent; border-color:var(--line); }
+.page-head .outline:hover { background:var(--tint); }

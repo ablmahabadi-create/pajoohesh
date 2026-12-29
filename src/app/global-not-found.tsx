@@ -22,7 +22,7 @@ export default function GlobalNotFound() {
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.dataset.theme=localStorage.getItem('atlas-theme')||'system'}catch{}
+            __html: `try{document.documentElement.dataset.theme=localStorage.getItem('atlas-theme')==='dark'?'dark':'light'}catch{}
 if(location.pathname.split('/')[1]==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}`,
           }}
         />

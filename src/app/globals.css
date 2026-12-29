@@ -14,8 +14,7 @@
   font-display: swap;
 }
 /* ── Design tokens (R02) ────────────────────────────────────
-   One source of truth for the approved Gitira identity:
-   brand teal, deep navy, calm light background, white surfaces.
+   Shared warm palette for the public site.
    Raw tokens keep their legacy names; semantic tokens alias them. */
 :root {
   /* Raw brand palette (light) */
@@ -155,31 +154,6 @@
   --color-info: #60a5fa;
   --color-focus: #7cc4ff;
   color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --surface: #102531;
-    --bg: #07151f;
-    --ink: #f1f5f9;
-    --text: #b4c4cf;
-    --line: #294553;
-    --teal: #5eead4;
-    --teal-strong: #007065;
-    --teal-strong-hover: #005c53;
-    --mint: #5eead4;
-    --navy: #061c31;
-    --tint: #163d42;
-    --danger: #ffae98;
-    --shadow: 0 12px 40px #0008;
-    --elevation-1: 0 4px 10px #0006;
-    --elevation-2: 0 12px 40px #0008;
-    --elevation-3: 0 22px 44px -22px #000a, 0 4px 12px #0006;
-    --color-success: #4ade80;
-    --color-warning: #fbbf24;
-    --color-info: #60a5fa;
-    --color-focus: #7cc4ff;
-    color-scheme: dark;
-  }
 }
 * {
   box-sizing: border-box;
@@ -1884,4 +1858,131 @@ dialog:has(.explorer) {
 }
 .lost-page p {
   max-width: 38em;
+}
+
+:root {
+  --hero-background: var(--bg);
+  --hero-foreground: var(--ink);
+  --hero-muted: var(--text);
+  --hero-control: var(--surface);
+}
+:root[data-theme="dark"] {
+  --hero-background: #102531;
+  --hero-foreground: var(--ink);
+  --hero-muted: var(--text);
+  --hero-control: var(--surface);
+}
+header {
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--line);
+}
+.hero,
+:lang(en) .hero {
+  background: var(--hero-background);
+  color: var(--hero-foreground);
+  border-bottom: 1px solid var(--line);
+}
+.sky,
+.curve {
+  display: none;
+}
+.intro {
+  min-height: clamp(535px, 43.5vw, 626px);
+  padding-bottom: 0;
+}
+.eyebrow {
+  color: var(--teal);
+  font-size: 14px;
+}
+.eyebrow i,
+.eyebrow:after {
+  background: var(--teal);
+}
+.pitch > p {
+  color: var(--hero-muted);
+}
+.searchbox {
+  border: 1px solid #ac987b;
+  border-radius: 6px;
+  background: var(--hero-control);
+  color: var(--hero-foreground);
+  box-shadow: none;
+}
+.searchbox:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 25%, transparent);
+}
+.searchbox input {
+  background: var(--hero-control);
+}
+.searchbox .primary {
+  border-radius: 5px;
+}
+.filters button,
+.filters a,
+.scope {
+  color: var(--hero-foreground);
+  background: var(--hero-control);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0 10px;
+}
+.scope:after {
+  display: none;
+}
+.filters button:hover,
+.filters a:hover,
+.scope:hover {
+  color: var(--teal);
+  text-decoration: none;
+}
+.planet canvas {
+  filter: drop-shadow(0 12px 14px #55482c29);
+}
+.planet img {
+  mix-blend-mode: normal;
+  mask-image: none;
+  filter: none;
+}
+.planet button {
+  border: 1px solid var(--line);
+  background: var(--hero-control);
+  color: var(--hero-foreground);
+  border-radius: 5px;
+  backdrop-filter: none;
+}
+.planet strong {
+  background: var(--hero-control);
+  color: var(--hero-foreground);
+}
+.goal {
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+footer {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+footer .logo,
+footer strong {
+  color: var(--ink);
+}
+footer > .wrap > .line {
+  border-color: var(--line);
+}
+@media (max-width: 760px) {
+  .intro {
+    min-height: 0;
+    padding-bottom: 20px;
+  }
+  .filters {
+    justify-content: center;
+    gap: 6px;
+  }
+  .scope,
+  .filters a {
+    padding-inline: 6px;
+  }
 }

@@ -10,7 +10,6 @@ import {
   LayoutDashboard,
   LogIn,
   Menu,
-  Monitor,
   Moon,
   Sun,
   X,
@@ -26,7 +25,7 @@ const nav = [
   { href: "/atlas", icon: LayoutDashboard, fa: "کاوش علمی", en: "Research atlas" },
 ];
 
-type Theme = "system" | "light" | "dark";
+type Theme = "light" | "dark";
 
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
@@ -38,7 +37,7 @@ function applyTheme(theme: Theme) {
 }
 
 function ThemeToggle({ en }: { en: boolean }) {
-  const [theme, setTheme] = useState<Theme>("system");
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
     const saved = (() => {
@@ -49,14 +48,14 @@ function ThemeToggle({ en }: { en: boolean }) {
       }
     })();
     const initial: Theme =
-      saved === "light" || saved === "dark" ? saved : "system";
+      saved === "dark" ? "dark" : "light";
     const frame = requestAnimationFrame(() => setTheme(initial));
     return () => cancelAnimationFrame(frame);
   }, []);
 
   function cycle() {
     const next: Theme =
-      theme === "system" ? "light" : theme === "light" ? "dark" : "system";
+      theme === "light" ? "dark" : "light";
     setTheme(next);
     applyTheme(next);
   }
@@ -66,14 +65,10 @@ function ThemeToggle({ en }: { en: boolean }) {
       ? en
         ? "Light theme"
         : "پوسته روشن"
-      : theme === "dark"
-        ? en
-          ? "Dark theme"
-          : "پوسته تیره"
-        : en
-          ? "System theme"
-          : "پوسته سامانه";
-  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+      : en
+        ? "Dark theme"
+        : "پوسته تیره";
+  const Icon = theme === "light" ? Sun : Moon;
 
   return (
     <button
