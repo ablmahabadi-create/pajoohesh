@@ -18,12 +18,12 @@
    Raw tokens keep their legacy names; semantic tokens alias them. */
 :root {
   /* Raw brand palette (light) */
-  --surface: #fdfbf7;
-  --bg: #f3f0e8;
-  --ink: #20251f;
+  --surface: #fffdf8;
+  --bg: #f6f3ea;
+  --ink: #252922;
   --text: #5d5e57;
   --line: #cfc2ad;
-  --teal: #963d28;
+  --teal: #913b25;
   --teal-strong: #8e3825;
   --teal-strong-hover: #742c1e;
   --tint: #f1e5d9;

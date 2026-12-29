@@ -47,6 +47,10 @@
   --gitira-space-block: 20px;
   --gitira-space-gap: 20px;
   --gitira-space-card: 24px;
+
+  /* The legacy --radius token drifted to 22px; pull it onto the surface
+     scale so every component that still reads it stays uniform. */
+  --radius: var(--gitira-radius-lg);
 }
 
 /* ---------- Base typography ---------- */
@@ -449,6 +453,115 @@ main#main .detail-hero h1 {
 .active-chip:not([data-gitira-admin] *),
 .filter-trigger__count:not([data-gitira-admin] *) {
   border-radius: var(--gitira-chip);
+}
+
+/* ---------- Discovery list & opportunity cards (R04) ---------- */
+
+/* The filter sidebar and the metrics block read the shared surface/control
+   radii, so the sidebar card matches the opportunity cards beside it. */
+.filter-panel:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-surface);
+  padding: var(--gitira-space-card);
+}
+
+.opp-card__facts:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-control);
+}
+
+/* Meta rows move up to the shared gap (no 14px column gap). */
+.opp-card__meta:not([data-gitira-admin] *) {
+  column-gap: 16px;
+  row-gap: 8px;
+}
+
+/* Every page-level block above the results shares one 20px rhythm instead of
+   18px, and the breadcrumb above it uses 16px. */
+.discovery-search:not([data-gitira-admin] *),
+.active-filters:not([data-gitira-admin] *),
+.results-toolbar:not([data-gitira-admin] *) {
+  margin-bottom: var(--gitira-space-block);
+}
+
+.crumbs ol:not([data-gitira-admin] *),
+.page-main .breadcrumb:not([data-gitira-admin] *) {
+  margin-bottom: 16px;
+}
+
+.active-filters:not([data-gitira-admin] *) {
+  gap: 12px;
+}
+
+/* Flex/grid gaps inside the discovery blocks step onto the 4px scale
+   (10px -> 12px, 18px -> 16px). */
+.crumbs:not([data-gitira-admin] *),
+.crumbs ol:not([data-gitira-admin] *) {
+  gap: 16px;
+}
+
+.amount-range:not([data-gitira-admin] *),
+.amount-range__actions:not([data-gitira-admin] *),
+.results-toolbar__controls:not([data-gitira-admin] *),
+.opp-card__top:not([data-gitira-admin] *),
+.opp-card__facts:not([data-gitira-admin] *),
+.opp-card__foot:not([data-gitira-admin] *),
+.chip-wrap:not([data-gitira-admin] *),
+.meta:not([data-gitira-admin] *),
+.detail-hero__badges:not([data-gitira-admin] *) {
+  gap: 12px;
+}
+
+.detail-hero__meta:not([data-gitira-admin] *) {
+  margin-bottom: 16px;
+}
+
+/* Text snaps to the shared type scale (no 13.5/12.5/17/19px). */
+.results-toolbar__count:not([data-gitira-admin] *) strong,
+.opp-card--list .opp-card__title:not([data-gitira-admin] *) {
+  font-size: var(--gitira-text-lg);
+}
+
+.opp-card__facts:not([data-gitira-admin] *) dd {
+  font-size: var(--gitira-text-md);
+}
+
+.opp-card__support:not([data-gitira-admin] *) {
+  font-size: var(--gitira-text-sm);
+}
+
+.discovery-search__box:not([data-gitira-admin] *) input {
+  font-size: var(--gitira-text-base) !important;
+}
+
+/* ---------- Record detail spacing details (R04) ---------- */
+
+/* Panel headings join the shared title scale (20px, not 22px). */
+.panel-title:not([data-gitira-admin] *) {
+  font-size: var(--gitira-text-xl);
+}
+
+/* Inline icon/label gaps inside the record hero use the shared 8px step. */
+.detail-hero__meta:not([data-gitira-admin] *) dt,
+.detail-hero__meta:not([data-gitira-admin] *) dd,
+.detail-org__countries:not([data-gitira-admin] *) {
+  gap: 8px;
+}
+
+/* ---------- Conferences & skeletons ---------- */
+
+.conf-card__title:not([data-gitira-admin] *) {
+  font-size: var(--gitira-text-lg);
+}
+
+.conf-card__meta:not([data-gitira-admin] *) {
+  gap: 8px;
+}
+
+.skeleton:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-control);
+}
+
+.skeleton-hero:not([data-gitira-admin] *) {
+  border-radius: var(--gitira-radius-xl);
 }
 
 /* ---------- Responsive tightening ---------- */
