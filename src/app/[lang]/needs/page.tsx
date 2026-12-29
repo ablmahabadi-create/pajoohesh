@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, Search, SearchX, Telescope } from "lucide-react";
-import { SiteShell, formatDate } from "../../../components/SiteShell";
 import { StateNotice } from "@/components/StateNotice";
 import {
   buildQuery,
@@ -101,7 +100,12 @@ export default async function NeedsPage({
                 {item.summary && <p className="clamp-3">{item.summary}</p>}
                 <small>
                   <CalendarClock size={14} />
-                  {formatDate(item.publication_date, lang)}
+                  {item.publication_date && !isNaN(new Date(item.publication_date).getTime())
+                    ? new Intl.DateTimeFormat(lang === "en" ? "en" : "fa-IR", {
+                        dateStyle: "medium",
+                        timeZone: "UTC",
+                      }).format(new Date(item.publication_date))
+                    : "—"}
                 </small>
               </article>
             ))}
