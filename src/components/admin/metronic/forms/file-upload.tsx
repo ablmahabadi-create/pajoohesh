@@ -108,7 +108,8 @@ export function FileUpload({
       onFilesAdded,
     });
 
-  const inputId = id || React.useId();
+  const generatedId = React.useId();
+  const inputId = id || generatedId;
 
   return (
     <div data-slot="file-upload" className={cn('flex flex-col gap-4', className)}>
