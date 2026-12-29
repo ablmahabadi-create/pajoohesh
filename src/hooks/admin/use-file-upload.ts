@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useCallback, useRef, useState, type ChangeEvent, type DragEvent, type InputHTMLAttributes } from 'react';
+import { useCallback, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type InputHTMLAttributes } from 'react';
 
 export type FileMetadata = {
   name: string;
@@ -76,7 +76,7 @@ export const useFileUpload = (options: FileUploadOptions = {}): [FileUploadState
     onFilesAdded,
   } = options;
 
-  const msg = { ...DEFAULT_MESSAGES, ...messages };
+  const msg = useMemo(() => ({ ...DEFAULT_MESSAGES, ...messages }), [messages]);
 
   const [state, setState] = useState<FileUploadState>({
     files: initialFiles.map((file) => ({

@@ -11,7 +11,8 @@ import { notFound } from "next/navigation";
 export default function Layout({
   children,
 }: LayoutProps<"/[lang]">) {
-  const { lang } = useParams();
+  const params = useParams();
+  const lang = typeof params.lang === "string" ? params.lang : "";
   if (!["fa", "en"].includes(lang)) notFound();
   useEffect(() => {
     try {

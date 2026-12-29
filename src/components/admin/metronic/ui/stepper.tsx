@@ -199,10 +199,9 @@ function StepperTrigger({ asChild = false, className, children, tabIndex, ...pro
     return () => registerTrigger(btn);
   }, [registerTrigger]);
 
-  // Find our index among triggers for navigation
-  const myIdx = triggerNodes.findIndex((n: HTMLButtonElement) => n === btnRef.current);
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    // Resolve this trigger's index lazily (reading a ref during render is not allowed).
+    const myIdx = triggerNodes.findIndex((n: HTMLButtonElement) => n === btnRef.current);
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowDown':

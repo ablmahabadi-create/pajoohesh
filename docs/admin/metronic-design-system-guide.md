@@ -1,4 +1,4 @@
-# راهنمای Design System مدیریت Gitira (Metronic) — وضعیت پس از 08-A
+# راهنمای Design System مدیریت Gitira (Metronic) — وضعیت پس از 08-B2
 
 تاریخ: ۲۹ دسامبر ۲۰۲۶. این راهنما برای توسعه‌دهندگان Gitira است. بخش‌های «موجود» وضعیت فعلی پروژه را توصیف می‌کنند؛ بخش‌های «پس از 08-B» برنامه تأییدنشده‌اند و تا اجرای 08-B در کد وجود ندارند.
 
@@ -17,7 +17,7 @@
 | پیش‌نمایش (فقط dev) | `src/app/[lang]/admin-design-preview/` |
 | صفحات مدیریت | `src/app/[lang]/admin/` |
 
-پوشه‌های جدید 08-B (هنوز ساخته نشده‌اند؛ پوشه خالی ساخته نمی‌شود): `src/components/admin/metronic/data-grid/`، `forms/`، `charts/`، `calendar/`، `src/hooks/admin/`.
+پوشه‌های 08-B (ساخته شده و فعال): `src/components/admin/metronic/data-grid/` (۶ فایل)، `forms/` (۲ فایل)، `charts/` (۱ فایل)، `calendar/` (۱ فایل)، `src/hooks/admin/` (۲ هوک). جزئیات در `metronic-integration-validation.md`.
 
 ## ۲. قواعد ثابت
 
