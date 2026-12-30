@@ -134,19 +134,23 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         can_manage_users = user_has_role(request.user, "admin")
         is_system = group.name in {name for names in ROLE_GROUPS.values() for name in names}
         protected = not metadata or metadata.protected or is_system
-        can_delete = editable and not group.user_set.exists() and request.user.has_perm("auth.gitira_delete_role")
+        has_members = group.member_count > 0
+        allowed = {f"auth.{code}" for code in delegable_for(request.user)}
+        can_copy_permissions = all(f"{item.content_type.app_label}.{item.codename}" in allowed for item in group.permissions.select_related("content_type"))
+        can_duplicate = editable and can_copy_permissions and request.user.has_perm("auth.gitira_duplicate_role")
+        can_delete = editable and not has_members and request.user.has_perm("auth.gitira_delete_role")
         return Response({
             "editable": editable,
             "update": editable and request.user.has_perm("auth.gitira_update_role"),
             "delete": can_delete,
-            "duplicate": editable and request.user.has_perm("auth.gitira_duplicate_role"),
+            "duplicate": can_duplicate,
             "assign": editable and can_manage_users and request.user.has_perm("auth.gitira_assign_role"),
             "remove": editable and can_manage_users and request.user.has_perm("auth.gitira_remove_role"),
             "manage_permissions": editable and request.user.has_perm("auth.gitira_manage_role_permissions"),
             "can_create": request.user.has_perm("auth.gitira_create_role"),
             "can_view": True,
             "can_edit": editable and request.user.has_perm("auth.gitira_update_role"),
-            "can_duplicate": editable and request.user.has_perm("auth.gitira_duplicate_role"),
+            "can_duplicate": can_duplicate,
             "can_delete": can_delete,
             "can_view_members": request.user.has_perm("auth.gitira_view_role_members"),
             "can_assign_members": editable and can_manage_users and request.user.has_perm("auth.gitira_assign_role"),
@@ -155,7 +159,7 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
             "can_manage_permissions": editable and request.user.has_perm("auth.gitira_manage_role_permissions"),
             "is_system": is_system,
             "is_protected": protected,
-            "restriction_reasons": (["protected_or_unmanaged"] if protected else ["outside_authority"] if not editable else []) + (["has_members"] if group.user_set.exists() else []),
+            "restriction_reasons": (["protected_or_unmanaged"] if protected else ["outside_authority"] if not editable else []) + (["has_members"] if has_members else []) + (["permissions_not_delegable"] if not can_copy_permissions else []),
         })
 
     def create(self, request):
