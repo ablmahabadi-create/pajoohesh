@@ -10,8 +10,8 @@
 [data-gitira-admin] {
   --admin-font-sans: "Vazirmatn", Vazir, Inter, sans-serif;
 
-  --background: #f7f9fc;
-  --foreground: #102c43;
+  --background: #f5f7fa;
+  --foreground: #172b45;
 
   --card: #ffffff;
   --card-foreground: #102c43;
@@ -19,7 +19,7 @@
   --popover: #ffffff;
   --popover-foreground: #102c43;
 
-  --primary: #007065;
+  --primary: #0f766e;
   --primary-foreground: #ffffff;
 
   --secondary: #e3f7f3;
@@ -59,7 +59,7 @@
   --mono: #061c31;
   --mono-foreground: #ffffff;
 
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
   /* Runtime line-height vars referenced by Metronic arbitrary values. */
   --text-sm--line-height: 1.5;

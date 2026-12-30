@@ -2,6 +2,7 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .admin_views import AdminUserViewSet
+from .role_views import AdminRoleViewSet
 from .views import (
     ActiveSessionsView,
     ChangePasswordView,
@@ -25,6 +26,7 @@ from .views import (
 
 router = DefaultRouter()
 router.register("admin/users", AdminUserViewSet, basename="admin-user")
+router.register("admin/roles", AdminRoleViewSet, basename="admin-role")
 
 urlpatterns = [
     path("auth/register/", RegisterView.as_view(), name="auth-register"),

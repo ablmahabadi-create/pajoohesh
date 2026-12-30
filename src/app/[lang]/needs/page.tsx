@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, Search, SearchX, Telescope } from "lucide-react";
 import { StateNotice } from "@/components/StateNotice";
+import { SiteShell } from "@/components/SiteShell";
 import {
   buildQuery,
   localizeTitle,

@@ -1,8 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.db import DatabaseError
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+from unittest.mock import patch
 
 from audit.models import AuditLog
 
@@ -121,11 +123,48 @@ class AdminUserApiTests(APITestCase):
         self.client.force_authenticate(self.admin)
         response = self.client.post(reverse("admin-user-deactivate", args=[self.admin.pk]))
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-
         response = self.client.post(
             reverse("admin-user-roles", args=[self.admin.pk]), {"roles": ["Editor"]}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_bulk_status_previews_and_reports_each_target(self):
+        self.client.force_authenticate(self.admin)
+        url = reverse("admin-user-bulk-status")
+        ids = [self.plain_user.pk, self.admin.pk, self.super_admin.pk, 99999999]
+        payload = {"ids": ids, "action": "deactivate", "preview": True}
+        response = self.client.post(url, payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual([item["status"] for item in response.data["results"]], ["eligible", "forbidden", "forbidden", "not_found"])
+        self.plain_user.refresh_from_db()
+        self.assertTrue(self.plain_user.is_active)
+        response = self.client.post(url, {**payload, "preview": False}, format="json")
+        self.assertEqual([item["status"] for item in response.data["results"]], ["updated", "forbidden", "forbidden", "not_found"])
+        self.plain_user.refresh_from_db()
+        self.assertFalse(self.plain_user.is_active)
+        self.assertTrue(AuditLog.objects.filter(action="admin:user_deactivated", target_id=str(self.plain_user.pk)).exists())
+        response = self.client.post(url, {**payload, "preview": False}, format="json")
+        self.assertEqual(response.data["results"][0]["status"], "unchanged")
+
+    def test_bulk_status_rejects_invalid_or_unauthorized_requests(self):
+        url = reverse("admin-user-bulk-status")
+        self.client.force_authenticate(self.plain_user)
+        self.assertEqual(self.client.post(url, {"ids": [self.admin.pk], "action": "deactivate", "preview": False}, format="json").status_code, 403)
+        self.client.force_authenticate(self.admin)
+        for ids in ([], [self.plain_user.pk, self.plain_user.pk], [True], [0], list(range(1, 102))):
+            self.assertEqual(self.client.post(url, {"ids": ids, "action": "activate", "preview": False}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {"ids": [self.plain_user.pk], "action": "activate"}, format="json").status_code, 400)
+
+    def test_bulk_status_rolls_back_only_failed_target(self):
+        other = User.objects.create_user(username="other", password=STRONG_PASSWORD)
+        self.client.force_authenticate(self.super_admin)
+        with patch("accounts.admin_views._audit", side_effect=[DatabaseError("failure"), None]):
+            response = self.client.post(reverse("admin-user-bulk-status"), {"ids": [self.plain_user.pk, other.pk], "action": "deactivate", "preview": False}, format="json")
+        self.assertEqual([item["status"] for item in response.data["results"]], ["error", "updated"])
+        self.plain_user.refresh_from_db()
+        other.refresh_from_db()
+        self.assertTrue(self.plain_user.is_active)
+        self.assertFalse(other.is_active)
 
     def test_admin_cannot_grant_privileged_role_via_roles_action(self):
         self.client.force_authenticate(self.admin)

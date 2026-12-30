@@ -1,0 +1,65 @@
+.section {
+  margin-block-start: 24px;
+  padding: 24px;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.heading h2, .columns h3, .group h4 {
+  margin: 0;
+}
+
+.heading p, .columns p {
+  margin-block: 8px 0;
+  line-height: 1.7;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px;
+  margin-block-start: 24px;
+}
+
+.roles, .group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+
+.roles li {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.groups {
+  display: grid;
+  gap: 16px;
+  margin-block-start: 16px;
+}
+
+.group a {
+  display: inline-block;
+  padding: 4px 8px;
+  color: var(--primary);
+  border-radius: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.group a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .section { padding: 16px; }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}

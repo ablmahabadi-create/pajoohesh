@@ -7,6 +7,17 @@ from common.choices import AcademicDegree, ApplicantType, CareerStage, SupportTy
 from common.models import TimeStampedModel
 
 
+class RoleMetadata(models.Model):
+    group = models.OneToOneField("auth.Group", on_delete=models.CASCADE, related_name="gitira_role_metadata")
+    protected = models.BooleanField(default=False)
+    version = models.PositiveIntegerField(default=1)
+    description = models.CharField(max_length=2000, blank=True, default="")
+    created_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+
 class UserProfile(TimeStampedModel):
     """Private researcher profile. Kept fully separate from public records."""
 

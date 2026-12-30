@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/admin/metr
 import { useAdminLayout } from "./AdminLayoutProvider";
 
 export function AdminSidebarHeader({ variant }: { variant: "desktop" | "mobile" }) {
-  const { lang, collapsed, onToggleCollapsed, onMobileOpenChange } = useAdminLayout();
+  const { lang, pages, collapsed, onToggleCollapsed, onMobileOpenChange } = useAdminLayout();
   const compact = variant === "desktop" && collapsed;
   const toggledLabel = collapsed
     ? adminText(lang, "باز کردن منو", "Expand sidebar")
@@ -24,7 +24,7 @@ export function AdminSidebarHeader({ variant }: { variant: "desktop" | "mobile" 
       )}
     >
       <Link
-        href={`/${lang}/admin`}
+        href={`/${lang}/admin${pages[0]?.path ?? ""}`}
         onClick={() => {
           if (variant === "mobile") onMobileOpenChange(false);
         }}

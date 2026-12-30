@@ -48,7 +48,7 @@ function ThemeIcon({ theme, className }: { theme: AdminTheme; className?: string
 
 export function AdminHeader() {
   const router = useRouter();
-  const { lang, theme, pathname, user, onThemeChange, onLogout } = useAdminLayout();
+  const { lang, theme, pathname, pages, user, onThemeChange, onLogout } = useAdminLayout();
   const [paletteOpen, setPaletteOpen] = React.useState(false);
 
   React.useEffect(() => {
@@ -95,7 +95,7 @@ export function AdminHeader() {
         <AdminMobileNavigation />
 
         <Link
-          href={`/${lang}/admin`}
+          href={`/${lang}/admin${pages[0]?.path ?? ""}`}
           aria-label={adminText(lang, "گیتیرا — داشبورد مدیریت", "Gitira — Admin dashboard")}
           className="flex items-center gap-2 lg:hidden"
         >

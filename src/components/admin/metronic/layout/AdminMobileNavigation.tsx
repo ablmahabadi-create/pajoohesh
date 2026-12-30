@@ -33,7 +33,7 @@ export function AdminMobileNavigation() {
         </Button>
       </SheetTrigger>
       <SheetContent
-        side="left"
+        side={lang === "fa" ? "right" : "left"}
         close={false}
         aria-describedby={undefined}
         className="admin-mobile-sheet w-[280px] max-w-[85vw] gap-0 border-0 bg-sidebar p-0 text-sidebar-foreground shadow-xl sm:max-w-[280px]"

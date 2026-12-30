@@ -1,7 +1,7 @@
 """URL configuration for config project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
+    https://docs.djangoproject.com/en/6.0/topics/http/url/
 Examples:
 Function views
     1. Add an import:  from my_app import views
@@ -11,25 +11,13 @@ Class-based views
     1. Add a URL to urlpatterns: path('', Home.as_view(), name='home')
 Including another URLconf
     1. Import the include() function: from django.urls import include, path
-    1. Add a URL to urlpatterns: path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
 from django.urls import path
 
-from django.urls import include
-
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-
-from common.views import HealthView
-
-admin.site.site_header = "Gitira"
-admin.site.site_title = "Gitira"
-admin.site.index_title = "Gitira"
+from common.views import health
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("health/", HealthView.as_view(), name="health"),
-    path("api/v1/", include("config.api")),
-    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
+    path("health/", health, name="health"),
 ]

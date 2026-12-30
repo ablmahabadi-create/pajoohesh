@@ -1,8 +1,8 @@
 from django.urls import include, path
-from .analytics_views import AdminDashboardAnalyticsView
+from .analytics_views import admin_dashboard_analytics
 
 urlpatterns = [
-    path("admin/dashboard/analytics/", AdminDashboardAnalyticsView.as_view(), name="admin-dashboard-analytics"),
+    path("admin/dashboard/analytics/", admin_dashboard_analytics, name="admin-dashboard-analytics"),
     path("", include("opportunities.api_urls")),
     path("", include("conferences.api_urls")),
     path("", include("research_needs.api_urls")),

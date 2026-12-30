@@ -1,16 +1,16 @@
 /* Demo 1 layout tokens (from Metronic Demo 1 css/demos/demo1.css),
    scoped to the admin root. */
 [data-gitira-admin] {
-  --admin-sidebar-width: 280px;
-  --admin-sidebar-width-collapsed: 80px;
-  --admin-header-height: 70px;
+  --admin-sidebar-width: 264px;
+  --admin-sidebar-width-collapsed: 76px;
+  --admin-header-height: 64px;
   --admin-sidebar-transition-duration: 0.3s;
   --admin-sidebar-transition-timing: ease;
 }
 
 @media (max-width: 63.999rem) {
   [data-gitira-admin] {
-    --admin-header-height: 60px;
+    --admin-header-height: 64px;
   }
 }
 

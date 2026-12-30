@@ -58,8 +58,8 @@ export const ADMIN_THEME_OPTIONS: { id: AdminTheme; fa: string; en: string }[] =
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     id: "overview",
-    fa: "مرکز فرماندهی",
-    en: "Overview",
+    fa: "عملیات",
+    en: "Operations",
     icon: LayoutDashboard,
     pages: [
       {
@@ -74,8 +74,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: "information",
-    fa: "مدیریت اطلاعات",
-    en: "Information",
+    fa: "انتشار",
+    en: "Publishing",
     icon: BookOpen,
     pages: [
       {
@@ -86,20 +86,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         icon: BookOpen,
         allowed: (caps) => caps.canAccessContent,
       },
-      {
-        path: "/imports",
-        fa: "ورود گروهی اطلاعات",
-        en: "Bulk data import",
-        keywords: "import upload bulk ورود گروهی داده",
-        icon: FileInput,
-        allowed: (caps) => caps.canUseImports,
-      },
     ],
   },
   {
     id: "editorial",
-    fa: "تحریریه",
-    en: "Editorial",
+    fa: "بررسی و تحریریه",
+    en: "Review and editorial",
     icon: Clock3,
     pages: [
       {
@@ -121,9 +113,16 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
+    id: "data",
+    fa: "داده",
+    en: "Data",
+    icon: FileInput,
+    pages: [{ path: "/imports", fa: "ورود گروهی اطلاعات", en: "Bulk data import", keywords: "import upload bulk ورود گروهی داده", icon: FileInput, allowed: (caps) => caps.canUseImports }],
+  },
+  {
     id: "access",
-    fa: "مدیریت دسترسی",
-    en: "Access",
+    fa: "کاربران",
+    en: "Users",
     icon: Users,
     pages: [
       {
@@ -134,12 +133,20 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         icon: Users,
         allowed: (caps) => caps.isAdmin,
       },
+      {
+        path: "/roles",
+        fa: "نقش‌ها",
+        en: "Roles",
+        keywords: "roles groups access نقش گروه دسترسی",
+        icon: ShieldCheck,
+        allowed: (caps) => caps.isAdmin,
+      },
     ],
   },
   {
     id: "security",
-    fa: "نظارت و امنیت",
-    en: "Security",
+    fa: "سامانه",
+    en: "System",
     icon: ShieldCheck,
     pages: [
       {
@@ -199,10 +206,15 @@ export function isAdminHrefActive(pathname: string, href: string, path: string):
 }
 
 export function getAdminNavGroups(caps: AdminCapabilities): AdminNavGroup[] {
-  return ADMIN_NAV_GROUPS.map((group) => ({
+  const groups = ADMIN_NAV_GROUPS.map((group) => ({
     ...group,
     pages: group.pages.filter((page) => page.allowed(caps)),
   })).filter((group) => group.pages.length > 0);
+  const overview = groups.find((group) => group.id === "overview");
+  const accountPages = groups.flatMap((group) => group.pages).filter((page) => ["/users", "/roles", "/sessions", "/audit"].includes(page.path));
+  const access = accountPages.length ? { id: "access", fa: "کاربران و دسترسی‌ها", en: "Users and access", icon: Users, pages: accountPages } : undefined;
+  const other = groups.map((group) => ({ ...group, pages: group.pages.filter((page) => !["/users", "/roles", "/sessions", "/audit"].includes(page.path)) })).filter((group) => group.id !== "overview" && group.pages.length);
+  return [...(overview ? [overview] : []), ...(access ? [access] : []), ...other];
 }
 
 export function flattenAdminPages(groups: AdminNavGroup[]): AdminNavPage[] {
@@ -222,7 +234,7 @@ export function resolveAdminRoute(
     const usersPage = pages.find((page) => page.path === "/users");
     if (usersPage) {
       const group = groups.find((item) => item.pages.includes(usersPage));
-      const detailTitle = adminText(lang, "جزئیات کاربر", "User details");
+      const detailTitle = detailMatch[1] === "new" ? adminText(lang, "ایجاد کاربر", "Create user") : adminText(lang, "جزئیات کاربر", "User details");
       return {
         page: usersPage,
         group,

@@ -2,26 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Pin, Search } from "lucide-react";
+import { ChevronDown, Pin, Search } from "lucide-react";
 import {
   adminHref,
   adminText,
   isAdminHrefActive,
-  normalizeAdminPath,
   type AdminLanguage,
   type AdminNavPage,
 } from "@/config/admin/navigation";
 import { cn } from "@/lib/admin/utils";
-import {
-  AccordionMenu,
-  AccordionMenuGroup,
-  AccordionMenuItem,
-  AccordionMenuLabel,
-  AccordionMenuSub,
-  AccordionMenuSubContent,
-  AccordionMenuSubTrigger,
-  type AccordionMenuClassNames,
-} from "@/components/admin/metronic/ui/accordion-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/admin/metronic/ui/tooltip";
 import { useAdminLayout } from "./AdminLayoutProvider";
 
@@ -95,6 +84,16 @@ function SidebarPageRow({
   );
 }
 
+function SidebarGroup({ group, pathname, lang, children }: { group: { id: string; fa: string; en: string; icon: React.ElementType; pages: AdminNavPage[] }; pathname: string; lang: AdminLanguage; children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(() => group.id === "access" || group.pages.some((page) => isAdminHrefActive(pathname, adminHref(lang, page.path), page.path)));
+  return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="group/nav mb-1">
+    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-lg px-3 text-[13px] font-semibold text-white/85 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+      <group.icon className="size-4 shrink-0" aria-hidden /><span className="flex-1">{group[lang]}</span><ChevronDown className="size-4 transition-transform group-open/nav:rotate-180" aria-hidden />
+    </summary>
+    <div className="ps-2">{children}</div>
+  </details>;
+}
+
 export function AdminSidebarMenu({ variant }: { variant: "desktop" | "mobile" }) {
   const {
     lang,
@@ -109,7 +108,6 @@ export function AdminSidebarMenu({ variant }: { variant: "desktop" | "mobile" })
   } = useAdminLayout();
   const [query, setQuery] = React.useState("");
   const isCollapsed = variant === "desktop" && collapsed;
-  const cleanPath = normalizeAdminPath(pathname);
 
   const closeMobile = () => {
     if (variant === "mobile") onMobileOpenChange(false);
@@ -165,41 +163,6 @@ export function AdminSidebarMenu({ variant }: { variant: "desktop" | "mobile" })
     .map((path) => pages.find((page) => page.path === path))
     .filter((page): page is AdminNavPage => page !== undefined && !pinned.includes(page.path));
 
-  const activeGroupId =
-    groups.find((group) =>
-      group.pages.some((page) =>
-        isAdminHrefActive(pathname, adminHref(lang, page.path), page.path),
-      ),
-    )?.id ?? "";
-
-  const matchPath = (value: string): boolean => {
-    if (!value.startsWith("/")) return false;
-    const target = normalizeAdminPath(value);
-    if (target === `/${lang}/admin`) return cleanPath === target;
-    return cleanPath === target || cleanPath.startsWith(`${target}/`);
-  };
-
-  const classNames: AccordionMenuClassNames = {
-    root: "space-y-0.5",
-    group: "gap-0.5",
-    label: "px-3 pb-1.5 pt-4 text-[10px] font-semibold uppercase tracking-wider text-white/60",
-    separator: "bg-white/10",
-    item: "h-9 rounded-lg px-3 pe-9 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white data-[selected=true]:bg-sidebar-active data-[selected=true]:text-white [&_svg]:opacity-85",
-    subTrigger:
-      "h-9 rounded-lg px-3 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white [&_[data-slot=accordion-menu-sub-indicator]]:text-white/60",
-    subContent: "ps-3",
-    indicator: "",
-  };
-
-  const renderPin = (page: AdminNavPage) => (
-    <SidebarPinButton
-      page={page}
-      pinned={pinned.includes(page.path)}
-      onToggle={onTogglePinned}
-      lang={lang}
-    />
-  );
-
   return (
     <nav aria-label={adminText(lang, "ناوبری مدیریت", "Admin navigation")} className="block h-auto w-full min-w-0">
       <div className="px-4 pb-2 pt-4">
@@ -248,6 +211,16 @@ export function AdminSidebarMenu({ variant }: { variant: "desktop" | "mobile" })
         </div>
       ) : (
         <div className="px-3 pb-4">
+          {groups.map((group) => group.id === "overview" ? (
+            <section key={group.id} aria-label={group[lang]} className="mb-2">
+              {group.pages.map((page) => <SidebarPageRow key={page.path || "dashboard"} page={page} lang={lang} pathname={pathname} pinned={pinned.includes(page.path)} onTogglePinned={onTogglePinned} onNavigate={closeMobile} />)}
+            </section>
+          ) : (
+            <SidebarGroup key={`${group.id}:${pathname}`} group={group} pathname={pathname} lang={lang}>
+              {group.pages.map((page) => <SidebarPageRow key={page.path || "dashboard"} page={page} lang={lang} pathname={pathname} pinned={pinned.includes(page.path)} onTogglePinned={onTogglePinned} onNavigate={closeMobile} />)}
+            </SidebarGroup>
+          ))}
+
           {pinnedPages.length > 0 ? (
             <section aria-label={adminText(lang, "علاقه‌مندی‌ها", "Pinned")} className="mb-1">
               <p className="m-0 px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-white/60">
@@ -269,82 +242,11 @@ export function AdminSidebarMenu({ variant }: { variant: "desktop" | "mobile" })
             </section>
           ) : null}
 
-          <AccordionMenu
-            key={`${lang}:${activeGroupId}:${normalizedQuery}`}
-            selectedValue={cleanPath}
-            matchPath={matchPath}
-            type="single"
-            collapsible
-            classNames={classNames}
-            aria-label={adminText(lang, "ناوبری مدیریت", "Admin navigation")}
-          >
-            {groups.map((group) => {
-              if (group.pages.length === 1) {
-                const page = group.pages[0];
-                const href = adminHref(lang, page.path);
-                const active = isAdminHrefActive(pathname, href, page.path);
-                return (
-                  <div key={group.id} className="group relative">
-                    <AccordionMenuItem asChild value={href}>
-                      <Link
-                        href={href}
-                        onClick={closeMobile}
-                        aria-current={active ? "page" : undefined}
-                        className="flex min-w-0 flex-1 items-center gap-2.5"
-                      >
-                        <page.icon className="size-4 shrink-0" aria-hidden />
-                        <span className="truncate">{page[lang]}</span>
-                      </Link>
-                    </AccordionMenuItem>
-                    {renderPin(page)}
-                  </div>
-                );
-              }
-              return (
-                <AccordionMenuSub key={group.id} value={`group:${group.id}`}>
-                  <AccordionMenuSubTrigger>
-                    <group.icon className="size-4 shrink-0" aria-hidden />
-                    <span data-slot="accordion-menu-title">{group[lang]}</span>
-                  </AccordionMenuSubTrigger>
-                  <AccordionMenuSubContent
-                    type="single"
-                    collapsible
-                    parentValue={`group:${group.id}`}
-                    className="ps-3"
-                  >
-                    <AccordionMenuGroup>
-                      {group.pages.map((page) => {
-                        const href = adminHref(lang, page.path);
-                        const active = isAdminHrefActive(pathname, href, page.path);
-                        return (
-                          <div key={page.path} className="group relative">
-                            <AccordionMenuItem asChild value={href}>
-                              <Link
-                                href={href}
-                                onClick={closeMobile}
-                                aria-current={active ? "page" : undefined}
-                                className="flex min-w-0 flex-1 items-center gap-2.5"
-                              >
-                                <page.icon className="size-4 shrink-0" aria-hidden />
-                                <span className="truncate">{page[lang]}</span>
-                              </Link>
-                            </AccordionMenuItem>
-                            {renderPin(page)}
-                          </div>
-                        );
-                      })}
-                    </AccordionMenuGroup>
-                  </AccordionMenuSubContent>
-                </AccordionMenuSub>
-              );
-            })}
-          </AccordionMenu>
-
           {recentPages.length > 0 ? (
             <section aria-label={adminText(lang, "صفحات اخیر", "Recent")} className="mt-2">
-              <AccordionMenuLabel className="px-3 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+              <p className="m-0 px-3 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-wider text-white/60">
                 {adminText(lang, "صفحات اخیر", "Recent")}
-              </AccordionMenuLabel>
+              </p>
               <div className="grid grid-cols-1 gap-0.5">
                 {recentPages.map((page) => (
                   <SidebarPageRow

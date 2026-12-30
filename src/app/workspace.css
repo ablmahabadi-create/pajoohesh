@@ -53,6 +53,11 @@
   overflow-wrap: anywhere;
 }
 
+nav.ws-nav {
+  display: block;
+  min-width: 0;
+}
+
 .ws-nav ul {
   display: grid;
   gap: 2px;
@@ -78,6 +83,14 @@
   font-size: 14px;
   color: var(--color-foreground);
   text-decoration: none;
+}
+
+nav.ws-nav .ws-nav-link {
+  justify-content: flex-start;
+}
+
+.ws-nav-link svg {
+  flex: none;
 }
 
 .ws-nav-link:hover {
@@ -110,6 +123,23 @@
   display: grid;
   gap: 16px;
   min-width: 0;
+}
+
+.ws-content {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.gate > strong,
+.ws-empty > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gate > .actions {
+  margin-top: 14px;
 }
 
 .ws-topbar {
@@ -235,6 +265,9 @@
 .ws-list {
   display: grid;
   gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ws-row {
@@ -650,9 +683,21 @@ button.danger:hover {
   color: var(--color-heading);
 }
 
+main#main .ws-section-title {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
 .ws-section-title a {
   font-size: 13px;
   font-weight: 500;
+}
+
+.ws-section-title > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .ws-columns {
@@ -671,6 +716,23 @@ button.danger:hover {
   min-width: 0;
 }
 
+.ws-panel .ws-empty {
+  margin: 0;
+  padding: 14px;
+  text-align: start;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.ws-panel .ws-empty p {
+  margin: 8px 0 0;
+  line-height: 1.7;
+}
+
+.ws-panel .ws-empty .actions {
+  margin-top: 12px;
+}
+
 /* ---- Responsive -------------------------------------------------------------- */
 @media (max-width: 960px) {
   .ws-frame {
@@ -678,6 +740,7 @@ button.danger:hover {
   }
   .ws-sidebar {
     position: static;
+    min-width: 0;
   }
   .ws-nav ul {
     grid-auto-flow: column;
