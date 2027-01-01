@@ -123,14 +123,14 @@ const editorialPanels:[Source,string,string][]=[[queue,'queue',t('صف فرصت�
 <TabsContent value="overview">
   {c.isAdmin?(data?<>
   <div className={s.split}>
-  <Panel title={t('روند ثبت‌نام‌ها','Signup trend')} note={t(`۳۰ روز گذشته (UTC) در برابر ۳۰ روز قبل · ${n(data.signups.current)} در بازهٔ جاری`,`Last 30 days (UTC) vs previous 30 · ${n(data.signups.current)} in the current window`)} action={open('users?status=true&ordering=-date_joined',t('کاربران فعال','Active users'))}>
-  <div className={s.trend} role="img" aria-label={t(`روند ثبت‌نام ۳۰ روز گذشته: ${n(data.signups.current)} ثبت‌نام`,`Last 30 days signup trend: ${n(data.signups.current)}`)}>
-  {data.signups.series.map(point=>{const max=Math.max(1,...data.signups.series.map(item=>item.count));return <span key={point.date} title={`${point.date}: ${n(point.count)}`} style={{height:`${Math.round((point.count/max)*100)}%`}}/>})}
+  <Panel title={t('روند ثبت‌نام‌ها','Signup trend')} note={t(`۳۰ روز گذشته (UTC) در برابر ۳۰ روز قبل · ${n(data?.signups?.current)} در بازهٔ جاری`,`Last 30 days (UTC) vs previous 30 · ${n(data?.signups?.current)} in the current window`)} action={open('users?status=true&ordering=-date_joined',t('کاربران فعال','Active users'))}>
+  <div className={s.trend} role="img" aria-label={t(`روند ثبت‌نام ۳۰ روز گذشته: ${n(data?.signups?.current)} ثبت‌نام`,`Last 30 days signup trend: ${n(data?.signups?.current)}`)}>
+  {data?.signups?.series.map(point=>{const max=Math.max(1,...(data?.signups?.series?.map(item=>item.count)||[]));return <span key={point.date} title={`${point.date}: ${n(point.count)}`} style={{height:`${Math.round((point.count/max||1)*100)}%`}}/>})}
   </div>
   <div className={s.trendMeta}>
-  <span><b>{n(data.signups.current)}</b>{t('۳۰ روز اخیر','last 30 days')}</span>
-  <span><b>{n(data.signups.previous)}</b>{t('۳۰ روز قبل','previous 30 days')}</span>
-  <span>{data.signups.change_percent===null?t('مقایسهٔ ناتمام','Not comparable'):`${n(data.signups.change_percent)}%`}</span>
+  <span><b>{n(data?.signups?.current)}</b>{t('۳۰ روز اخیر','last 30 days')}</span>
+  <span><b>{n(data?.signups?.previous)}</b>{t('۳۰ روز قبل','previous 30 days')}</span>
+  <span>{data?.signups?.change_percent===null?t('مقایسهٔ ناتمام','Not comparable'):`${n(data?.signups?.change_percent)}%`}</span>
   </div>
   </Panel>
   <Panel title={t('توزیع نقش‌ها','Role distribution')} note={t('تخصیص‌های فعال، نه کاربران یکتا','Active assignments, not unique users')} action={open('roles',t('مدیریت نقش‌ها','Manage roles'))}>
