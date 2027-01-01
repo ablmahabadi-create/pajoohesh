@@ -134,7 +134,7 @@ const editorialPanels:[Source,string,string][]=[[queue,'queue',t('صف فرصت�
   </div>
   </Panel>
   <Panel title={t('توزیع نقش‌ها','Role distribution')} note={t('تخصیص‌های فعال، نه کاربران یکتا','Active assignments, not unique users')} action={open('roles',t('مدیریت نقش‌ها','Manage roles'))}>
-  <div className={s.roleSummary}><strong>{n(data.roles.groups)}</strong><span>{t('گروه','groups')}</span><em>{n(data.roles.total_assignments)}</em><span>{t('تخصیص','assignments')}</span></div>
+  <div className={s.roleSummary}><strong>{n(data?.roles?.groups)}</strong><span>{t('گروه','groups')}</span><em>{n(data?.roles?.total_assignments)}</em><span>{t('تخصیص','assignments')}</span></div>
   <div className={s.scroll}>
   {data.roles.distribution.length?data.roles.distribution.slice(0,8).map(row=>{const max=Math.max(1,...data.roles.distribution.map(item=>item.count));return <div className={s.roleRow} key={row.name}><bdi>{row.name}</bdi><div className={s.track}><i style={{width:`${Math.round((row.count/max)*100)}%`}}/></div><strong>{n(row.count)}</strong></div>}):<p>{t('تخصیص فعالی وجود ندارد.','No active assignments.')}</p>}</div>
   </Panel>
