@@ -266,23 +266,23 @@ export function RoleDirectory({ en }: DirectoryProps) {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() => setEditing(role)}
-                                  disabled={!canManage || role.system || role.version === null}
-                                >
-                                  {text("ویرایش", "Edit")}
+disabled={!canManage || (role.system && role.name === "Super Admin") || role.version === null}
+                                 >
+                                   {text("ویرایش", "Edit")}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() => setDuplicating(role)}
-                                  disabled={!canManage || role.system || role.version === null}
-                                >
-                                  {text("تکرار", "Duplicate")}
+disabled={!canManage || (role.system && role.name === "Super Admin") || role.version === null}
+                                 >
+                                   {text("تکرار", "Duplicate")}
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   variant="destructive"
                                   onClick={() => void confirmDelete(role)}
-                                  disabled={!canManage || role.system || role.version === null}
-                                >
-                                  {text("حذف", "Delete")}
+disabled={!canManage || (role.system && role.name === "Super Admin") || role.version === null}
+                                 >
+                                   {text("حذف", "Delete")}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -356,7 +356,7 @@ function RoleCard({
   onDelete: () => void;
 }) {
   const text = (fa: string, english: string) => (en ? english : fa);
-  const editable = canManage && !role.system && role.version !== null;
+  const editable = canManage && !(role.system && role.name === "Super Admin") && role.version !== null;
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-2">
