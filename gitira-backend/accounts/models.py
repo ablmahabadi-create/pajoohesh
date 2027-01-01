@@ -2,6 +2,8 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models import F, Q
+from django.utils import timezone
 
 from common.choices import AcademicDegree, ApplicantType, CareerStage, SupportType
 from common.models import TimeStampedModel
@@ -17,6 +19,85 @@ class RoleMetadata(models.Model):
     updated_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+
+class RoleAssignment(models.Model):
+    """Temporal, scoped membership of a user in a role Group.
+
+    Group remains the role definition (permissions, metadata). This table is
+    the membership source during cutover: a row is active only between
+    ``starts_at`` (inclusive) and ``ends_at`` (exclusive), and only while
+    ``revoked_at`` is null.
+    """
+
+    class Scope(models.TextChoices):
+        GLOBAL = "global", "Global"
+        ORGANIZATION = "organization", "Organization"
+
+    source = models.CharField(max_length=20, default="api", db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="role_assignments",
+    )
+    role = models.ForeignKey(
+        "auth.Group",
+        on_delete=models.CASCADE,
+        related_name="role_assignments",
+    )
+    scope = models.CharField(max_length=20, choices=Scope.choices, default=Scope.GLOBAL)
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="role_memberships",
+    )
+    reason = models.CharField(max_length=500, blank=True)
+    starts_at = models.DateTimeField(default=timezone.now)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    revoke_reason = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(scope="global", organization__isnull=True)
+                    | Q(scope="organization", organization__isnull=False)
+                ),
+                name="role_assignment_scope_organization_consistency",
+            ),
+            models.CheckConstraint(
+                condition=Q(ends_at__isnull=True) | Q(ends_at__gt=F("starts_at")),
+                name="role_assignment_end_after_start",
+            ),
+            models.UniqueConstraint(
+                fields=["user", "role", "scope", "organization"],
+                condition=Q(revoked_at__isnull=True),
+                name="unique_active_role_assignment",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id}:{self.role_id}:{self.scope}"
 
 
 class UserProfile(TimeStampedModel):
