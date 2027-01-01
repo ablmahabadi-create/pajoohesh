@@ -107,7 +107,7 @@ export function adminDate(value: string | null | undefined, en: boolean, withTim
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR", {
+  return new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR-u-ca-persian", {
     dateStyle: "medium",
     ...(withTime ? { timeStyle: "short" as const } : {}),
   }).format(date);
