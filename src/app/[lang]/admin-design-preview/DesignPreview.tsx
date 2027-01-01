@@ -79,11 +79,18 @@ import { Line, LineChart, Bar, BarChart, Area, AreaChart, Pie, PieChart, Cell, X
 import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender, createColumnHelper } from "@tanstack/react-table";
 import { useCopyToClipboard } from "@/hooks/admin/use-copy-to-clipboard";
 import type { DateRange } from "react-day-picker";
-import { DataGrid, DataGridContainer } from "@/components/admin/metronic/data-grid/data-grid";
-import { DataGridTable, DataGridTableRowSelect, DataGridTableRowSelectAll } from "@/components/admin/metronic/data-grid/data-grid-table";
-import { DataGridPagination } from "@/components/admin/metronic/data-grid/data-grid-pagination";
+import { DataGridTableRowSelect, DataGridTableRowSelectAll } from "@/components/admin/metronic/data-grid/data-grid-table";
 import { DataGridColumnHeader } from "@/components/admin/metronic/data-grid/data-grid-column-header";
 import { DataGridColumnVisibility } from "@/components/admin/metronic/data-grid/data-grid-column-visibility";
+import { AdminDataTable } from "@/components/admin/patterns/data-table";
+import { PageIntro } from "@/components/admin/patterns/page-intro";
+import { KpiCard } from "@/components/admin/patterns/kpi-card";
+import { StatusBadge } from "@/components/admin/patterns/status-badge";
+import { EmptyState } from "@/components/admin/patterns/empty-state";
+import { ErrorState } from "@/components/admin/patterns/error-state";
+import { BulkActionBar } from "@/components/admin/patterns/bulk-action-bar";
+import { ConfirmDialog } from "@/components/admin/patterns/confirm-dialog";
+import { Activity, ClipboardList, Inbox, Users } from "lucide-react";
 
 type Theme = "light" | "dark";
 type Direction = "rtl" | "ltr";
@@ -125,6 +132,8 @@ export function DesignPreview({ lang }: { lang: "fa" | "en" }) {
   const form = useForm<{ name: string; role: string }>({ defaultValues: { name: '', role: 'editor' } });
 
   type Row = { id: string; name: string; role: string };
+  const en = lang === "en";
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [dataGridEmpty, setDataGridEmpty] = React.useState(false);
   const dataGridData: Row[] = dataGridEmpty
     ? []
@@ -671,19 +680,113 @@ export function DesignPreview({ lang }: { lang: "fa" | "en" }) {
           </Form>
         </Section>
 
-        <Section title="DataGrid">
+        <Section title="Admin patterns">
+          <PageIntro
+            eyebrow={en ? "IDENTITY & ACCESS" : "هویت و دسترسی"}
+            description={
+              en
+                ? "Shared Gitira patterns composed from the Metronic components above."
+                : "الگوهای مشترک گیتیرا که از کامپوننت‌های مترونیک بالا ساخته شده‌اند."
+            }
+            actions={<Button size="sm">{en ? "Primary action" : "عملیات اصلی"}</Button>}
+          />
+          <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))' }}>
+            <KpiCard
+              label={en ? "Users" : "کاربران"}
+              value="1,284"
+              detail={en ? "All accounts" : "همه حساب‌ها"}
+              icon={Users}
+              href={`/${lang}/admin/users`}
+            />
+            <KpiCard
+              label={en ? "Opportunity queue" : "صف فرصت‌ها"}
+              value="37"
+              detail={en ? "Drafts and revisions" : "پیش‌نویس‌ها و نسخه‌ها"}
+              icon={ClipboardList}
+            />
+            <KpiCard
+              label={en ? "Suggestions inbox" : "صندوق پیشنهادها"}
+              value="—"
+              detail={en ? "Loading sample" : "نمونهٔ در حال بارگذاری"}
+              icon={Inbox}
+              loading
+            />
+            <KpiCard
+              label={en ? "Recorded events" : "رویدادهای ثبت‌شده"}
+              value="9,410"
+              detail={en ? "All activity" : "همه فعالیت‌ها"}
+              icon={Activity}
+            />
+          </div>
+          <Row>
+            <StatusBadge value="draft" en={en} />
+            <StatusBadge value="pending_review" en={en} />
+            <StatusBadge value="published" en={en} />
+            <StatusBadge value="rejected" en={en} />
+            <StatusBadge value="needs_revision" en={en} />
+            <StatusBadge value="independently_verified" en={en} />
+            <StatusBadge value="applied" en={en} />
+            <StatusBadge value="rolled_back" en={en} />
+            <StatusBadge value="unknown_value" en={en} />
+          </Row>
+          <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))' }}>
+            <EmptyState
+              icon={Inbox}
+              title={en ? "No records found" : "موردی یافت نشد"}
+              description={
+                en ? "Try a different filter or clear the search." : "فیلتر دیگری را امتحان کنید یا جست‌وجو را پاک کنید."
+              }
+              action={
+                <Button size="sm" variant="outline">
+                  {en ? "Clear filters" : "پاک کردن فیلترها"}
+                </Button>
+              }
+            />
+            <ErrorState en={en} onRetry={() => undefined} />
+            <ErrorState en={en} denied />
+          </div>
+          <BulkActionBar count={2} en={en} onClear={() => undefined}>
+            <Button size="sm" variant="outline">
+              {en ? "Activate" : "فعال‌سازی"}
+            </Button>
+            <Button size="sm" variant="destructive">
+              {en ? "Deactivate" : "غیرفعال‌سازی"}
+            </Button>
+          </BulkActionBar>
+          <Row>
+            <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
+              {en ? "Open confirm dialog" : "باز کردن دیالوگ تأیید"}
+            </Button>
+            <ConfirmDialog
+              open={confirmOpen}
+              onOpenChange={setConfirmOpen}
+              title={en ? "Deactivate 2 selected accounts?" : "۲ حساب انتخاب‌شده غیرفعال شوند؟"}
+              description={
+                en
+                  ? "This is a demonstration of the confirmation pattern. No request is sent."
+                  : "این نمایش الگوی تأیید است؛ درخواستی ارسال نمی‌شود."
+              }
+              confirmLabel={en ? "Confirm" : "تأیید"}
+              cancelLabel={en ? "Cancel" : "انصراف"}
+              onConfirm={() => setConfirmOpen(false)}
+              destructive
+            />
+          </Row>
+        </Section>
+
+        <Section title="AdminDataTable (bilingual labels)">
           <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
             <Button size="sm" variant="outline" onClick={() => setDataGridEmpty((v) => !v)}>
               Toggle empty ({String(dataGridEmpty)})
             </Button>
             <DataGridColumnVisibility table={table} trigger={<Button size="sm" variant="outline">Columns</Button>} />
           </div>
-          <DataGrid table={table} recordCount={dataGridData.length} tableLayout={{ columnsVisibility: true }}>
-            <DataGridContainer>
-              <DataGridTable />
-            </DataGridContainer>
-            <DataGridPagination />
-          </DataGrid>
+          <AdminDataTable
+            table={table}
+            recordCount={dataGridData.length}
+            en={en}
+            tableLayout={{ columnsVisibility: true }}
+          />
         </Section>
       </div>
     </div>

@@ -5,7 +5,7 @@
 @import "tailwindcss/utilities.css" source(none) important;
 @import "./tokens.css";
 
-@source "../../components/admin/metronic";
+@source "../../components/admin";
 @source "../../app/[lang]/admin";
 @source "../../app/[lang]/admin-design-preview";
 

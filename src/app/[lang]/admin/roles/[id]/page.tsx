@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { rolesSuffix } from "@/components/admin/roles-location";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { adminFetch } from "@/lib/admin-session";
 import styles from "../roles.module.css";
 import RoleMembers from "./RoleMembers";
 
 type Role = { id: number; name: string; system: boolean; member_count: number; effective_roles: string[] };
+
+function DirectoryLink({ lang }: { lang: string }) {
+  const params = useSearchParams();
+  return <Link href={`/${lang}/admin/roles${rolesSuffix(params)}`}>{lang === "en" ? "All roles" : "همه نقش‌ها"}</Link>;
+}
 
 export default function RolePage() {
   const id = String(useParams().id);
@@ -28,7 +34,7 @@ export default function RolePage() {
   const current = state?.id === id ? state : undefined;
   const labels: Record<string, [string, string]> = { admin: ["مدیریت", "Administration"], editor: ["ویرایش", "Editing"], reviewer: ["بررسی", "Review"], source_manager: ["مدیریت منابع", "Source management"], support: ["پشتیبانی", "Support"] };
   return <section className={styles.page}>
-    <Link href={`/${lang}/admin/roles`}>{en ? "All roles" : "همه نقش‌ها"}</Link>
+    <Suspense fallback={null}><DirectoryLink lang={lang} /></Suspense>
     {!current ? <p role="status">{en ? "Loading…" : "در حال بارگذاری…"}</p> : current.error ? <div role="alert">{current.error === 404 ? (en ? "Role not found." : "نقش یافت نشد.") : current.error === 403 ? (en ? "Access denied." : "دسترسی مجاز نیست.") : (en ? "Could not load role." : "بارگذاری نقش انجام نشد.")} <button onClick={() => { setState(undefined); setRetry(value => value + 1); }}>{en ? "Retry" : "تلاش دوباره"}</button></div> : current.data && <>
       <header><h1><bdi dir="auto">{current.data.name}</bdi></h1><p>{current.data.system ? (en ? "System group" : "گروه سیستمی") : (en ? "Other group" : "گروه دیگر")}</p></header>
       <div className={styles.surface}><h2>{en ? "Role summary" : "خلاصه نقش"}</h2><dl><dt>{en ? "Group ID" : "شناسه گروه"}</dt><dd><bdi>{current.data.id}</bdi></dd><dt>{en ? "Members" : "اعضا"}</dt><dd>{new Intl.NumberFormat(lang).format(current.data.member_count)}</dd></dl><h2>{en ? "Effective role classifications" : "دسته‌های نقش مؤثر"}</h2><p>{en ? "These classifications reflect the server's current role checks. They are not an editable permission list." : "این دسته‌ها بررسی نقش در سرور فعلی را نشان می‌دهند و فهرست مجوزهای قابل ویرایش نیستند."}</p>{current.data.effective_roles.length ? <ul>{current.data.effective_roles.map(role => <li key={role}>{labels[role]?.[en ? 1 : 0] ?? role}</li>)}</ul> : <p>{en ? "No classification in the current admin access policy." : "در سیاست دسترسی فعلی مدیریت، دسته‌ای برای این گروه تعریف نشده است."}</p>}</div>

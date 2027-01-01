@@ -35,6 +35,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/admin/metronic/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/admin/metronic/ui/tooltip";
+import { rolesSuffix } from "@/components/admin/roles-location";
 import { AdminBreadcrumb } from "./AdminBreadcrumb";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { AdminMobileNavigation } from "./AdminMobileNavigation";
@@ -79,7 +80,10 @@ export function AdminHeader() {
 
   const switchLanguage = () => {
     const next = pathname.replace(/^\/(fa|en)(?=\/|$)/, lang === "fa" ? "/en" : "/fa");
-    router.push(next);
+    const suffix = /^\/(fa|en)\/admin\/roles(?:\/\d+)?\/?$/.test(pathname)
+      ? rolesSuffix(new URLSearchParams(window.location.search))
+      : "";
+    router.push(next + suffix);
   };
 
   const themeItems = ADMIN_THEME_OPTIONS.map((option) => (
