@@ -10,7 +10,7 @@
 | Source Manager | `/admin/content` | content مربوط به منابع، profile، sessions |
 | Support | `/admin/profile` | profile و sessions |
 
-پیشوند زبان `/{lang}` است. Shell فهرست صفحه و نقش را کنترل می‌کند، اما امنیت نهایی backend است. `IsAdminRole` مدیر یا superuser؛ `IsEditor` مدیر/Editor؛ `IsReviewer` مدیر/Editor/Reviewer؛ `IsSourceManager` مدیر/Source Manager؛ `IsOwnerOrStaff` در سطح شیء مالک یا admin/support است. منبع: `src/lib/admin-roles.ts`, `src/components/admin/AdminShell.tsx`, `pajouhnama-backend/common/permissions.py`.
+پیشوند زبان `/{lang}` است. Shell فهرست صفحه و نقش را کنترل می‌کند، اما امنیت نهایی backend است. `IsAdminRole` مدیر یا superuser؛ `IsEditor` مدیر/Editor؛ `IsReviewer` مدیر/Editor/Reviewer؛ `IsSourceManager` مدیر/Source Manager؛ `IsOwnerOrStaff` در سطح شیء مالک یا admin/support است. منبع: `src/lib/admin-roles.ts`, `src/components/admin/AdminShell.tsx`, `gitira-backend/common/permissions.py`.
 
 ## ماتریس عملیات و تفاوت رابط/سرور
 

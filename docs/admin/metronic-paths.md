@@ -4,7 +4,7 @@
 
 ## ریشه‌ها
 
-- پروژه اصلی: `E:\project\PajouhNama`
+- پروژه اصلی: `E:\project\Gitira`
 - پوشه مستقل مرجع: `E:\project\gitira-design-reference`؛ نسبت به ریشه پروژه: `../gitira-design-reference/`
 - نسخه‌های سالم ZIP: `../gitira-design-reference/archives/`
 - مستندات انتخاب‌شده: `../gitira-design-reference/metronic/documentation/`

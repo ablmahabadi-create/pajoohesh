@@ -7,13 +7,13 @@ import { api, getAccessToken, setAccessToken, setRefreshHandler } from "@/lib/ap
  * Client-side auth session glue for signed-in features (saved searches,
  * saved opportunities, eligibility prefill).
  *
- * The refresh token lives in sessionStorage under `pajouhnama-refresh` — the
+ * The refresh token lives in sessionStorage under `gitira-refresh` — the
  * same key SiteShell and the workspace gate already read to detect a session.
  * The access token stays in module memory (never written to storage) and is
  * restored from the refresh token on page load.
  */
 
-const REFRESH_KEY = "pajouhnama-refresh";
+const REFRESH_KEY = "gitira-refresh";
 
 export function readRefreshToken(): string | null {
   try {
@@ -139,3 +139,4 @@ export function initAuthSession() {
   });
   if (!getAccessToken() && readRefreshToken()) void refreshAccessToken();
 }
+

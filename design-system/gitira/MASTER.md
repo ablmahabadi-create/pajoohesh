@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** PajouhNama
+**Project:** Gitira
 **Generated:** 2027-01-01 13:50:37
 **Category:** Citizen Science Platform
 **Design Dials:** Variance 7/10 (Balanced / Modern) | Motion 5/10 (Standard) | Density 7/10 (Standard)

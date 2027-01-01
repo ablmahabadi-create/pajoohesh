@@ -3,6 +3,7 @@
 import React, { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { adminFetch } from "@/lib/admin-session";
 import { usePathname } from 'next/navigation';
+import { isoToJalali, jalaliToIso } from "@/lib/admin/jalali";
 import styles from "../admin.module.css";
 
 interface AuditLog {
@@ -107,8 +108,8 @@ export default function AuditPage() {
       <div className={styles.listToolbar}>
         <input type="text" aria-label={en ? 'Filter by action' : 'فیلتر بر اساس عملیات'} placeholder={en ? 'Filter by action…' : 'فیلتر بر اساس عملیات…'} className={styles.input} value={filter.action} onChange={e => updateFilter({ action: e.target.value })} />
         <input type="search" aria-label={en ? 'Search path or request ID' : 'جستجو در مسیر یا شناسهٔ درخواست'} placeholder={en ? 'Search path or request ID…' : 'جستجو در مسیر یا شناسهٔ درخواست…'} className={styles.input} value={filter.search} onChange={e => updateFilter({ search: e.target.value })} />
-        <label className={styles.label} style={{ margin: 0 }}>{en ? 'From' : 'از تاریخ'}<input type="date" className={styles.input} value={filter.from} max={filter.to || undefined} onChange={e => updateFilter({ from: e.target.value })} /></label>
-        <label className={styles.label} style={{ margin: 0 }}>{en ? 'To' : 'تا تاریخ'}<input type="date" className={styles.input} value={filter.to} min={filter.from || undefined} onChange={e => updateFilter({ to: e.target.value })} /></label>
+        <label className={styles.label} style={{ margin: 0 }}>{en ? 'From' : 'از تاریخ'}<input type="text" inputMode="numeric" placeholder={en ? 'YYYY-MM-DD' : '۱۴۰۳/۰۱/۰۱'} className={styles.input} value={isoToJalali(filter.from)} onChange={e => { const iso = jalaliToIso(e.target.value); if (iso) updateFilter({ from: iso }); }} /></label>
+        <label className={styles.label} style={{ margin: 0 }}>{en ? 'To' : 'تا تاریخ'}<input type="text" inputMode="numeric" placeholder={en ? 'YYYY-MM-DD' : '۱۴۰۳/۰۱/۰۱'} className={styles.input} value={isoToJalali(filter.to)} onChange={e => { const iso = jalaliToIso(e.target.value); if (iso) updateFilter({ to: iso }); }} /></label>
       </div>
       <div className={styles.listToolbar}>
         <span>{en ? 'Export current filters:' : 'خروجی با فیلترهای فعلی:'}</span>

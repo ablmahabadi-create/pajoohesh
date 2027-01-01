@@ -32,7 +32,7 @@ Server components read `API_BASE_URL` (falls back to `NEXT_PUBLIC_API_BASE_URL`)
 ## Backend
 
 ```powershell
-cd pajouhnama-backend
+cd gitira-backend
 Copy-Item .env.example .env
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt

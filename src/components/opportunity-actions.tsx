@@ -120,7 +120,7 @@ export function OpportunityActions({
     () => () => {},
     () => {
       try {
-        return Boolean(sessionStorage.getItem("pajouhnama-refresh"));
+        return Boolean(sessionStorage.getItem("gitira-refresh"));
       } catch {
         return false;
       }

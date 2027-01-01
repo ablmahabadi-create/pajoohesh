@@ -10,7 +10,7 @@ Gitira Intelligence Center مرکز مدیریت تخصصی اطلاعات پژ�
 
 ## اولویت و محل منابع Metronic
 
-مسیرهای زیر نسبت به ریشه `E:\project\PajouhNama` هستند و فقط وقتی معتبرند که پوشه مرجع در کنار پروژه باشد. جزئیات و محدودیت‌ها در `docs/admin/metronic-paths.md` است. منابع مرجع فقط خواندنی‌اند.
+مسیرهای زیر نسبت به ریشه `E:\project\Gitira` هستند و فقط وقتی معتبرند که پوشه مرجع در کنار پروژه باشد. جزئیات و محدودیت‌ها در `docs/admin/metronic-paths.md` است. منابع مرجع فقط خواندنی‌اند.
 
 1. `../gitira-design-reference/metronic/react-demos/nextjs/`؛ اولویت اول. مسیرهای واقعی بررسی‌شده: `app/components/layouts/demo1/` برای ساختار و `components/ui/` برای اجزای رابط. وجود فایل‌ها به معنی نصب یا استفاده در پروژه نیست.
 2. `../gitira-design-reference/metronic/react-concepts/nextjs/`؛ الگوهای تخصصی.
@@ -21,7 +21,7 @@ Gitira Intelligence Center مرکز مدیریت تخصصی اطلاعات پژ�
 
 ## وضعیت فنی و معماری بررسی‌شده
 
-- `package.json`: Next.js 16.4.6، React و React DOM 19.2.6، TypeScript 5.9.3، Tailwind 4.1.17، فونت‌های Vazirmatn و Inter، `lucide-react` و `playwright-core`. بک‌اند در `pajouhnama-backend/requirements/base.txt`: Django 6.0.11 و DRF 3.18.3.
+- `package.json`: Next.js 16.4.6، React و React DOM 19.2.6، TypeScript 5.9.3، Tailwind 4.1.17، فونت‌های Vazirmatn و Inter، `lucide-react` و `playwright-core`. بک‌اند در `gitira-backend/requirements/base.txt`: Django 6.0.11 و DRF 3.18.3.
 - App Router از فایل‌های صفحه و Layout استفاده می‌کند. `src/app/[lang]/layout.tsx` زبان و جهت را تعیین و `globals.css` و `spatial.css` را وارد می‌کند؛ بنابراین پنل به استایل و اجزای مشترک بالادستی وابسته است. `src/app/[lang]/admin/layout.tsx` صفحات را در `AdminShell` می‌گذارد؛ استایل‌های اختصاصی فعلی `admin.module.css` و `AdminShell.module.css` هستند. `workspace.css` جداست؛ نباید تغییر کند.
 - مستندات نصب‌شده `node_modules/next/dist/docs/01-app/01-getting-started/03-layouts-and-pages.md`، `05-server-and-client-components.md` و `11-css.md` را پیش از توسعه مجدد بخوانید. Layoutها مشترک‌اند، صفحات و Layoutها به‌طور پیش‌فرض Server Component هستند و تعامل مرورگر به مرز Client Component نیاز دارد. CSS Modules و Tailwind قابل استفاده‌اند؛ تغییر استایل عمومی به بهانه قالب مجاز نیست.
 - `src/lib/admin-session.ts` توکن‌ها را در حافظه ماژول نگه می‌دارد؛ با بارگذاری مجدد ورود دوباره لازم است. تنظیمات ظاهری Shell در مرورگر ذخیره می‌شوند، نه توکن. مسیر پیش‌فرض درخواست‌ها `/api/v1` است و `next.config.ts` آن را به بک‌اند هدایت می‌کند. این رفتارها نباید در این مرحله‌ها دستکاری شوند.
@@ -34,7 +34,7 @@ Gitira Intelligence Center مرکز مدیریت تخصصی اطلاعات پژ�
 
 ## نقش‌ها و کنترل دسترسی
 
-نام گروه‌ها در `src/lib/admin-roles.ts` و `pajouhnama-backend/common/permissions.py`: `Super Admin`، `Admin`، `Editor`، `Reviewer`، `Source Manager` و `Support`. superuser نیز در بک‌اند از بررسی گروه عبور می‌کند. در رابط، مدیر به داشبورد و کاربران؛ مدیر/Editor به ویرایش و ورود گروهی؛ مدیر/Editor/Reviewer به بررسی و صندوق؛ و مدیر/Source Manager به مدیریت منابع دسترسی نمایشی دارند. Support به عنوان کارمند شناخته می‌شود و مسیر اولیه او پروفایل است. ترکیب نقش‌ها قابلیت‌ها را ترکیب می‌کند. این خلاصه جای بررسی تک‌تک عملیات و کنترل سرور را نمی‌گیرد.
+نام گروه‌ها در `src/lib/admin-roles.ts` و `gitira-backend/common/permissions.py`: `Super Admin`، `Admin`، `Editor`، `Reviewer`، `Source Manager` و `Support`. superuser نیز در بک‌اند از بررسی گروه عبور می‌کند. در رابط، مدیر به داشبورد و کاربران؛ مدیر/Editor به ویرایش و ورود گروهی؛ مدیر/Editor/Reviewer به بررسی و صندوق؛ و مدیر/Source Manager به مدیریت منابع دسترسی نمایشی دارند. Support به عنوان کارمند شناخته می‌شود و مسیر اولیه او پروفایل است. ترکیب نقش‌ها قابلیت‌ها را ترکیب می‌کند. این خلاصه جای بررسی تک‌تک عملیات و کنترل سرور را نمی‌گیرد.
 
 در بک‌اند `IsAdminRole`، `IsEditor`، `IsReviewer` و `IsSourceManager` گروه‌ها را کنترل می‌کنند؛ `IsOwnerOrStaff` برای شیء، مالک یا Admin/Support را می‌پذیرد. مثلاً مدیریت کاربران و تحلیل داشبورد از `IsAdminRole` استفاده می‌کنند. برای تغییر نقش‌های حساس و تمام عملیات دیگر، محدودیت دقیق را در view مربوط بررسی کنید؛ نمایش یا پنهان‌کردن دکمه به‌تنهایی مجوز محسوب نمی‌شود. هیچ نقش یا مجوز جدید نسازید.
 

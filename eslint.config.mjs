@@ -10,6 +10,6 @@ export default defineConfig([
     "build/**",
     "next-env.d.ts",
     // The Django backend lives inside this folder but is out of frontend scope.
-    "pajouhnama-backend/**",
+    "gitira-backend/**",
   ]),
 ]);

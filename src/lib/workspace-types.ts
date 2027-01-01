@@ -1,7 +1,7 @@
 /**
  * R07 — precise TypeScript contracts for the Gitira workspace APIs.
  *
- * Source of truth: `pajouhnama-backend/workspace/models.py`,
+ * Source of truth: `gitira-backend/workspace/models.py`,
  * `workspace/serializers.py` and `workspace/api_urls.py`. Every resource the
  * frontend consumes under `/api/v1/me/` has an exact type here; generic
  * `Record<string, unknown>` payloads are not used for workspace operations.

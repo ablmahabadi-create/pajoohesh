@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** PajouhNama Profiles
+**Project:** Gitira Profiles
 **Generated:** 2027-01-01 13:50:37
 **Category:** Dating App
 **Design Dials:** Variance 6/10 (Balanced / Modern) | Motion 4/10 (Standard) | Density 6/10 (Standard)

@@ -248,7 +248,7 @@ class HttpSMSBackendTests(TestCase):
         env = {
             "SMS_API_URL": "https://sms.example.org/send",
             "SMS_API_KEY": "secret-key",
-            "SMS_SENDER": "PajouhNama",
+            "SMS_SENDER": "Gitira",
             "SMS_TIMEOUT": "5",
         }
         with override_settings(SMS_BACKEND="accounts.sms.HttpSMSBackend"), patch.dict(
@@ -259,6 +259,6 @@ class HttpSMSBackendTests(TestCase):
         self.assertEqual(captured["url"], "https://sms.example.org/send")
         self.assertEqual(captured["body"]["to"], "+989121234567")
         self.assertEqual(captured["body"]["message"], "code 123456")
-        self.assertEqual(captured["body"]["sender"], "PajouhNama")
+        self.assertEqual(captured["body"]["sender"], "Gitira")
         self.assertEqual(captured["timeout"], 5)
         self.assertIn("Bearer secret-key", captured["headers"].get("Authorization", ""))

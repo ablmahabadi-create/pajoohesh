@@ -1,6 +1,6 @@
 import { tr } from "@/app/catalog";
 
-// Bilingual label maps for backend choice values (pajouhnama-backend/common/choices.py).
+// Bilingual label maps for backend choice values (gitira-backend/common/choices.py).
 // Values not present here fall back to the raw value so nothing ever renders blank.
 export const OPPORTUNITY_TYPES: Record<string, string> = {
   commissioned_research: "پروژه سفارشی|Commissioned research project",
