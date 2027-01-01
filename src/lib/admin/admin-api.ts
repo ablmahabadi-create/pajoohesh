@@ -165,7 +165,12 @@ export type RoleCapabilities = {
   manage_permissions: boolean;
   can_create: boolean;
   can_view: boolean;
+  can_edit: boolean;
+  can_duplicate: boolean;
+  can_delete: boolean;
   can_view_members: boolean;
+  can_assign_members: boolean;
+  can_remove_members: boolean;
   can_view_permissions: boolean;
   can_manage_permissions: boolean;
   is_system: boolean;
