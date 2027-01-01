@@ -111,7 +111,6 @@ export default function Dashboard(){
  </Panel>;
  return <section className={s.dashboard} dir={en?'ltr':'rtl'}>
  <header className={s.hero}>
- <svg viewBox="0 0 540 160" preserveAspectRatio="none" aria-hidden>{Array.from({length:25},(_,i)=><path key={i} d={`M0 ${108+i*3} C125 ${-100+i*6} 176 ${260-i*6} 300 ${80+i*3} S460 ${-32+i*8} 540 ${44+i*6}`}/>)}</svg>
  <div><small><i/>{t('گیتیرا  /  مرکز مدیریت پژوهش','GITIRA  /  RESEARCH ADMIN')}</small><h2>{t('پایش پژوهش و تحریریه','Research & editorial monitor')}</h2><p aria-live="polite">{current?.time?t('دریافت آمار: ','Analytics loaded: ')+adminDate(current.time,en):pending?t('در حال دریافت داده‌ها…','Loading data…'):t('دسترسی‌های مدیریتی','Admin shortcuts')}</p></div>
  <nav>{c.canAccessContent&&open('content',t('مدیریت محتوا','Manage content'))}{c.canUseImports&&<Link href={href('imports')}><UploadCloud size={16}/>{t('ورود گروهی','Bulk import')}</Link>}<button type="button" onClick={refreshAll} disabled={pending} aria-label={t('به‌روزرسانی همه','Refresh all')} title={t('به‌روزرسانی همه','Refresh all')}><RefreshCw size={16}/></button></nav>
  </header>
