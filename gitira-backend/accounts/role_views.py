@@ -11,10 +11,19 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.response import Response
 
 from common.exceptions import Conflict
-from common.permissions import ROLE_GROUPS, user_has_role
+from common.permissions import ROLE_GROUPS
+from common.role_policy import (
+    can_edit_role,
+    can_manage_membership,
+    delegable_for,
+    editable_group,
+    require_can_edit_role,
+    require_can_manage_membership,
+)
 from common.pagination import StandardPagination
 from audit.models import AuditLog
 from .authentication import VersionedJWTAuthentication
+from .membership import sync_membership
 from .models import RoleMetadata
 
 

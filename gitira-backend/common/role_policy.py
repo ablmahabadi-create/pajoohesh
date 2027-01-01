@@ -35,6 +35,18 @@ MANAGEMENT = {
 ADMIN_PERMISSIONS = DELEGABLE | MANAGEMENT
 
 
+def delegable_for(user) -> set[str]:
+    if user is None or not user.is_authenticated:
+        return set()
+    if user.is_superuser:
+        return DELEGABLE | MANAGEMENT
+    return {code for code in DELEGABLE if user.has_perm(f"auth.{code}")}
+
+
+def editable_group(user, group, metadata, *, action: str = "update") -> bool:
+    return can_edit_role(user, group, metadata, action=action)
+
+
 def can(user, operation: str) -> bool:
     return permission_policy.evaluate(user, operation).allowed
 
