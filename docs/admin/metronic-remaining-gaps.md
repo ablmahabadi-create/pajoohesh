@@ -7,7 +7,7 @@
 | نیاز Gitira | یافته بررسی سورس | تصمیم/راهکار مستقل |
 | --- | --- | --- |
 | File Upload (`components/ui/file-upload.tsx`) | **صفر بایت در هر چهار آرشیو و نسخه‌های JS/Vite**؛ الگوی `settings-plain/files-upload` پیشرفت/تصاویر نمایشی دارد | بازسازی مستقل در 08-B بر پایه `hooks/use-file-upload.ts` (واقعی) + Lucide + Alert/Button؛ بدون پیشرفت جعلی و بدون اتصال شبکه/S3 |
-| جلالی/شمسی | جست‌وجوی `jalaali|jalali|shamsi|persian date|hijri` در آرشیوها **۰ نتیجه**؛ react-day-picker/date-fns میلادی‌اند | ثبت به‌عنوان Gap؛ معماری: ذخیره/ارسال ISO میلادی (بدون تغییر API) + لایه نمایش/ورودی جلالی با `jalaali-js@2.0.1` موجود؛ در آینده adapter `dateLib` یا کامپوننت اختصاصی |
+| جلالی/شمسی | جست‌وجوی `jalaali|jalali|shamsi|persian date|hijri` در آرشیوها **۰ نتیجه**؛ react-day-picker/date-fns میلادی‌اند | نمایش تاریخ در صفحات جدید ادمین با `Intl.DateTimeFormat("fa-IR-u-ca-persian")` پیاده شد (بدون تغییر API/ذخیره). ورودی تاریخ، تقویم و DatePicker همچنان Gap است. |
 | Combobox / Searchable Select / Multi Select / Async Select / Cascading Select | در `components/ui` وجود ندارد؛ فقط Select ساده Radix و Command | بازسازی با `Popover` + `Command` + `Badge`/`Checkbox` (مولتی‌سلکت با چیپ)؛ یا Select برای داده کم؛ بدون کتابخانه جدید |
 | Tags Input | وجود ندارد | بازسازی با Input/Command/Badge در فاز ماژول‌های برچسب |
 | Rich Text Editor / Markdown Editor / Content Preview | هیچ ادیتوری در UI یا وابستگی‌های قالب نیست (فقط `code.tsx` نمایشی برای نمونه‌کد) | Gap؛ نیازمند تصمیم مالک برای انتخاب کتابخانه یا ادیتور ساده Markdown با پیش‌نمایش |

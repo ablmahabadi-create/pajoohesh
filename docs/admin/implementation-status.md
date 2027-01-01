@@ -1,6 +1,6 @@
 # وضعیت پیاده‌سازی پنل مدیریت گیتیرا
 
-این فایل پیگیری واقعی کار است؛ وجود مسیر، برنامه یا هدف به معنی تکمیل یا موفقیت آزمون نیست. آخرین ثبت: ۲۹ دسامبر ۲۰۲۶.
+این فایل پیگیری واقعی کار است؛ وجود مسیر، برنامه یا هدف به معنی تکمیل یا موفقیت آزمون نیست. آخرین ثبت: ۱ ژانویه ۲۰۲۷.
 
 ## وضعیت فعلی
 
@@ -10,7 +10,7 @@
 | راهنمای یکپارچه‌سازی | تهیه شد | `METRONIC-INTEGRATION.md`؛ این مرحله فقط مستندسازی است. |
 | ادغام واقعی اجزای Metronic در پنل | مرحله ۰۸-B2: ۲۲ فایل منتقل‌شده و آزمون‌شده | ۲۲ فایل در مسیرهای صحیح؛ ۵ وابستگی نصب‌شده؛ typecheck ۰ خطا؛ lint ۰ error ۶ warning؛ build موفق. جزئیات در `metronic-integration-validation.md`. |
 | Shell مدیریت | مرحله ۰۷: پیاده و در مرورگر آزمون شد (با محدودیت نقش‌ها) | پوسته Metronic Demo 1 (سایدبار تیره، محتوای روشن) جایگزین شد؛ ۲۳/۲۳ بررسی مرورگری موفق؛ فقط Super Admin و رد یک حساب غیرکارمند آزمون شد. جزئیات در `admin-shell-implementation.md`. |
-| صفحات مدیریت و نقش‌ها | موجود در سورس؛ آزمون عملی جامع انجام نشده | فهرست مسیرها و خلاصه مجوزها در راهنمای یکپارچه‌سازی است. کنترل هر عملیات باید در بک‌اند نیز بررسی شود. |
+| صفحات مدیریت، نقش‌ها و کاربران | صفحات جدید ساخته شد؛ مرورگر همه نقش‌ها/صفحات هنوز آزمون نشده | `/admin/roles`، `/admin/roles/[id]`، `/admin/users`، `/admin/users/new`، `/admin/users/[id]`، `/admin/content` و `/admin/queue` با API واقعی؛ `AdminConfirmProvider`/`Toaster`؛ نمایش Jalali و RTL برای `fa`. بقیه صفحات (`inbox`، `imports`، `profile`، `sessions`، `audit`) قدیمی‌ماند. مرورگری همه نقش‌ها/صفحات و smoke نهایی اجرا نشده. |
 | Design Preview | تکمیل شد (08-C) | `src/app/[lang]/admin-design-preview/` با همه کامپوننت‌ها + Chart (Line/Bar/Area/Pie) + Calendar (Single/Range/Disabled) + Copy to Clipboard؛ محافظ production با `notFound()`. |
 | مستندسازی این مرحله | تکمیل پس از ثبت فایل‌ها | بدون تغییر ظاهر، API، احراز هویت، داده یا وابستگی. |
 
@@ -141,3 +141,13 @@
 - اسکرین‌شات‌ها: `qa/admin/phase08/` (fa-light-1280، en-light-1280).
 - استقلال ایستا: هیچ import خارجی Metronic در src/ یافت نشد؛ هیچ وابستگی اجرایی به ZIP/مسیر مرجع/مطلق/symlink/file:.
 - محدودیت‌ها: مجوز Metronic PENDING؛ آزمون همه نقش‌ها BLOCKED (نیاز به credentials); خطای تعویض زبان و پارامتر `current` نشست‌ها خارج از محدوده 08-C (مشکلات جداگانه محصول).
+
+## مرحله ۰۹ — صفحات مدیریت/نقش‌ها، کاربران و تاریخ جلالی (۱ ژانویه ۲۰۲۷)
+
+- وضعیت: پیاده‌سازی ایستا و اعتبارسنجی فنی انجام شد؛ مرورگر کامل همه نقش‌ها/صفحات و smoke نهایی اجرا نشده است. API، بک‌اند، DB، احراز هویت، مجوزها و وابستگی‌ها تغییر نکرده‌اند.
+- فایل‌های ایجادشده: `src/components/admin/roles/role-form.tsx` و `role-directory.tsx`، `src/components/admin/users/user-form.tsx`، `src/components/admin/records/record-editor.tsx`، `src/components/admin/records/records-page.tsx`، `src/lib/admin/admin-api.ts`، `src/lib/admin/editorial.ts`، `src/components/admin/patterns/feedback.ts`، `confirm-provider.tsx`، `list.tsx` و `server-list.ts`.
+- فایل‌های تغییرشده: `src/app/[lang]/admin/roles/page.tsx`، `src/app/[lang]/admin/roles/[id]/page.tsx`، `src/app/[lang]/admin/users/page.tsx`، `.../users/new/page.tsx`، `.../users/[id]/page.tsx`، `.../admin/content/page.tsx`، `.../admin/queue/page.tsx`، `.../admin/page.tsx`، `.../admin/sessions/page.tsx`، `.../admin/audit/page.tsx`، `src/components/admin/patterns/i18n.ts` و `src/components/admin/metronic/layout/AdminLayout.tsx`.
+- رفتار: فهرست نقش‌ها با جست‌وجوی سرور، کارت/جدول، صفحه‌بندی، ساخت/ویرایش/تکرار/حذف؛ جزئیات نقش با تمیزکردن مشخصات، دسترسی‌های قابل تفویض و اعضا. تغییر نقش/اعضا/دسترسی با تأیید و نسخهٔ نقش انجام می‌شود؛ خطای `409`/۴۰۳ از API نشان داده و بازخوانی خواسته می‌شود. کاربران شامل فهرست، فیلتر، انتخاب گروهی پیش‌نمایش/تأیید، ایجاد و ویرایش هستند. محتوا/صف صفحه با `RecordsPage` و editor واقعی ساخته شد. داشبورد نیز `/admin/dashboard/analytics/` را برای جمع‌کردن واقعی کاربران/فرصت‌ها/همایش‌ها/نیازها/سازمان‌ها/لاگ فعال می‌کند.
+- تاریخ/جهت: `adminDate` برای `fa` از `fa-IR-u-ca-persian` استفاده می‌کند و برای `en` همچنان `en-GB`؛ تاریخ نشست/آزمایشی هم Jalali شد. `/fa` از layout `dir="rtl"` می‌گیرد و صفحات جدید به آن ارث می‌برند؛ اعداد با `fa-IR` و رشته‌های برچسب دوزبانه‌اند. `ui-ux-pro-max` برای جهت داخلی ادمین سازمانی بررسی شد و نظام توکن/شکل فعلی Metronic حفظ شد.
+- آزمون فنی: `npm run typecheck` → ۰ خطا؛ `npm run lint` → ۰ error (۶ warning پیشین در account/workspace)؛ `npm run build` → Compiled successfully و مسیرهای `/fa|/en/admin/roles` و `/admin/roles/[id]` در فهرست route‌ها ظاهر شدند. `npm run test:browser`/smoke مرورگر پس از این تغییرات اجرا نشده است.
+- محدودیت/باقی‌مانده: آزمون مرورگری همه نقش‌ها و صفحات با ورود معتبر؛ رفع/بررسی warningهای قدیمی؛ موبایل/تاریک/روشن برای نقش‌ها در مرورگر؛ تاریخ‌پicker/ورودی تاریخ و تقویم مدیریتی همچنان gap است؛ صفحات `inbox`، `imports` و `profile` بازطراحی نشده‌اند؛ `RoleDirectory` فقط مجوز کلی Admin/Super Admin را برای نمایش دکمه‌ها می‌بیند و سرور همچنان اعتبارسنجی نهایی را انجام می‌دهد. تصمیم مالک برای smoke مرورگری و ادامه صفحات باقی‌مانده لازم است.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal, Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { Badge } from "@/components/admin/metronic/ui/badge";
@@ -60,7 +60,6 @@ export function RoleDirectory({ en }: DirectoryProps) {
   const [refresh, setRefresh] = useState(0);
   const [editing, setEditing] = useState<"new" | ManagedRole | null>(null);
   const [duplicating, setDuplicating] = useState<ManagedRole | null>(null);
-  const [deleting, setDeleting] = useState<ManagedRole | null>(null);
 
   const text = (fa: string, english: string) => (en ? english : fa);
   const canManage = caps.isAdmin || isSuperuser;
@@ -94,11 +93,9 @@ export function RoleDirectory({ en }: DirectoryProps) {
     try {
       await deleteRole(role.id, role.version ?? 1, en);
       adminToast.success(text("نقش حذف شد", "Role deleted"), role.name);
-      setDeleting(null);
       setRefresh((value) => value + 1);
     } catch (error) {
       adminToast.error(text("حذف نقش ناموفق بود", "Could not delete the role"), error instanceof Error ? error.message : String(error));
-      setDeleting(null);
     }
   }
 
@@ -190,7 +187,7 @@ export function RoleDirectory({ en }: DirectoryProps) {
                       onOpen={() => openRole(role.id)}
                       onEdit={() => setEditing(role)}
                       onDuplicate={() => setDuplicating(role)}
-                      onDelete={() => setDeleting(role)}
+                      onDelete={() => void confirmDelete(role)}
                     />
                   ))
                 ) : (
@@ -282,7 +279,7 @@ export function RoleDirectory({ en }: DirectoryProps) {
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   variant="destructive"
-                                  onClick={() => setDeleting(role)}
+                                  onClick={() => void confirmDelete(role)}
                                   disabled={!canManage || role.system || role.version === null}
                                 >
                                   {text("حذف", "Delete")}
@@ -336,14 +333,6 @@ export function RoleDirectory({ en }: DirectoryProps) {
         en={en}
         onClose={() => setDuplicating(null)}
         onConfirm={confirmDuplicate}
-      />
-
-      <DeleteRoleDialog
-        open={deleting !== null}
-        role={deleting}
-        en={en}
-        onClose={() => setDeleting(null)}
-        onConfirm={confirmDelete}
       />
     </>
   );
@@ -404,7 +393,7 @@ function RoleCard({
   );
 }
 
-function DuplicateRoleForm({
+export function DuplicateRoleForm({
   open,
   role,
   en,
@@ -417,11 +406,22 @@ function DuplicateRoleForm({
   onClose: () => void;
   onConfirm: (role: ManagedRole, name: string) => Promise<void>;
 }) {
-  const [name, setName] = useState("");
-  useEffect(() => {
-    if (open && role) setName(`${role.name}-copy`);
-  }, [open, role]);
   if (!open || !role) return null;
+  return <DuplicateRoleBody key={role.id} role={role} en={en} onClose={onClose} onConfirm={onConfirm} />;
+}
+
+function DuplicateRoleBody({
+  role,
+  en,
+  onClose,
+  onConfirm,
+}: {
+  role: ManagedRole;
+  en: boolean;
+  onClose: () => void;
+  onConfirm: (role: ManagedRole, name: string) => Promise<void>;
+}) {
+  const [name, setName] = useState(`${role.name}-copy`);
   return (
     <dialog
       role="dialog"
@@ -475,51 +475,4 @@ function DuplicateRoleForm({
   );
 }
 
-function DeleteRoleDialog({
-  open,
-  role,
-  en,
-  onClose,
-  onConfirm,
-}: {
-  open: boolean;
-  role: ManagedRole | null;
-  en: boolean;
-  onClose: () => void;
-  onConfirm: (role: ManagedRole) => Promise<void>;
-}) {
-  if (!open || !role) return null;
-  return (
-    <dialog
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="delete-role-title"
-      className="fixed inset-0 z-50 grid place-items-center bg-navy/40 p-4"
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <div className="w-full max-w-sm space-y-3 rounded-xl bg-card p-5 shadow-xl">
-        <h2 id="delete-role-title" className="text-sm font-semibold">
-          {en ? "Delete role" : "حذف نقش"}
-        </h2>
-        <p className="text-2xs text-muted-foreground">
-          {en ? `${role.name} will be deleted permanently.` : `${role.name} دائماً حذف خواهد شد.`}
-        </p>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            {en ? "Cancel" : "انصراف"}
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              void onConfirm(role);
-              onClose();
-            }}
-          >
-            {en ? "Delete" : "حذف"}
-          </Button>
-        </div>
-      </div>
-    </dialog>
-  );
-}
+

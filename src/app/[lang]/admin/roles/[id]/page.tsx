@@ -98,7 +98,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
   const [membersPage, setMembersPage] = useState(1);
   const [membersRefresh, setMembersRefresh] = useState(0);
   const [state, setState] = useState<LoadState>("loading");
-  const [membersState, setMembersState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [membersState, setMembersState] = useState<"idle" | "loading" | "ready" | "error">("loading");
   const [memberError, setMemberError] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [savingPermissions, setSavingPermissions] = useState(false);
@@ -115,7 +115,6 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
 
   useEffect(() => {
     const controller = new AbortController();
-    setState("loading");
     Promise.all([
       getRole(id, en, controller.signal),
       getRoleCapabilities(id, en, controller.signal),
@@ -147,8 +146,6 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
   useEffect(() => {
     if (state !== "ready" || !role) return;
     const controller = new AbortController();
-    setMembersState("loading");
-    setMemberError("");
     listRoleMembers(role.id, membersPage, en, controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return;
@@ -161,13 +158,11 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
         setMembersState("error");
       });
     return () => controller.abort();
-  }, [id, role?.id, membersPage, en, state, membersRefresh]);
+  }, [id, role, membersPage, en, state, membersRefresh]);
 
   useEffect(() => {
     if (!addOpen) return;
     const controller = new AbortController();
-    setMemberSearching(true);
-    setMemberErrorSearch("");
     const timer = window.setTimeout(() => {
       searchEligibleMembers(id, { search: memberSearch.trim() }, en)
         .then((data) => {
@@ -241,6 +236,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
         en,
       );
       setRole((current) => (current ? { ...current, version: result.version } : current));
+      setPermissions((current) => (current ? { ...current, version: result.version } : current));
       setMembersPage(1);
       setMembersRefresh((value) => value + 1);
       setAddOpen(false);
@@ -278,6 +274,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
         en,
       );
       setRole((current) => (current ? { ...current, version: result.version } : current));
+      setPermissions((current) => (current ? { ...current, version: result.version } : current));
       setMembersRefresh((value) => value + 1);
       adminToast.success(text("عضو حذف شد", "Member removed"), member.username);
     } catch (error) {
@@ -293,6 +290,25 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
   function retry() {
     setState("loading");
     setRefreshToken((value) => value + 1);
+  }
+
+  function openAdd() {
+    setAddOpen(true);
+    setMemberSearch("");
+    setMemberResults(null);
+    setMemberErrorSearch("");
+    setMemberSearching(true);
+  }
+
+  function closeAdd() {
+    setAddOpen(false);
+    setMemberSearching(false);
+  }
+
+  function searchMemberChange(value: string) {
+    setMemberSearch(value);
+    setMemberErrorSearch("");
+    setMemberSearching(true);
   }
 
   if (state === "loading") {
@@ -402,10 +418,9 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
           en={en}
           denied={false}
           title={text("محدودیت‌های این نقش", "Role restrictions")}
-          description={text(
-            capabilities.restriction_reasons.map(reasonLabel).join(" · "),
-            capabilities.restriction_reasons.map(reasonLabelEn).join(" · "),
-          )}
+          description={capabilities.restriction_reasons
+            .map((reason) => (en ? reasonLabelEn(reason) : reasonLabel(reason)))
+            .join(" · ")}
           className="my-0"
         />
       ) : null}
@@ -541,7 +556,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
                   )}
                 </CardDescription>
               </div>
-              <Button size="sm" disabled={!canAssign} onClick={() => setAddOpen(true)}>
+              <Button size="sm" disabled={!canAssign} onClick={openAdd}>
                 <Plus aria-hidden />
                 {text("افزودن عضو", "Add member")}
               </Button>
@@ -550,7 +565,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
               {membersState === "loading" ? (
                 <AdminTableSkeleton rows={6} columns={4} />
               ) : membersState === "error" ? (
-                <ErrorState en={en} onRetry={() => setMembersRefresh((value) => value + 1)} />
+                <ErrorState en={en} onRetry={() => setMembersRefresh((value) => value + 1)} description={memberError || undefined} />
               ) : members?.results.length ? (
                 <>
                   <AdminTableFrame>
@@ -601,7 +616,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
                     <Button
                       size="sm"
                       variant="outline"
-                      disabled={!members.previous || membersState === "loading"}
+                      disabled={!members.previous}
                       onClick={() => setMembersPage((value) => Math.max(1, value - 1))}
                     >
                       {text("قبلی", "Previous")}
@@ -609,7 +624,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
                     <Button
                       size="sm"
                       variant="outline"
-                      disabled={!members.next || membersState === "loading"}
+                      disabled={!members.next}
                       onClick={() => setMembersPage((value) => value + 1)}
                     >
                       {text("بعدی", "Next")}
@@ -635,7 +650,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
         onSaved={() => setRefreshToken((value) => value + 1)}
       />
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+      <Dialog open={addOpen} onOpenChange={(open) => (open ? openAdd() : closeAdd())}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{text("افزودن عضو", "Add member")}</DialogTitle>
@@ -661,7 +676,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
                   value={memberSearch}
                   className="ps-8"
                   placeholder={text("نام، نام کاربری…", "Name, username…")}
-                  onChange={(event) => setMemberSearch(event.target.value)}
+                  onChange={(event) => searchMemberChange(event.target.value)}
                 />
               </div>
             </div>

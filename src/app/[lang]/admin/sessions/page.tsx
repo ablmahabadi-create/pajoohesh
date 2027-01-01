@@ -31,7 +31,11 @@ export default function AdminSessionsPage() {
     catch { setError(en ? "Could not revoke this session." : "ابطال این نشست انجام نشد."); }
     finally { setBusy(null); }
   };
-  const date = (value: string) => new Date(value).toLocaleString(en ? "en" : "fa-IR");
+  const date = (value: string) =>
+    new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR-u-ca-persian", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(value));
   return <section data-admin-sessions-page>
     <header className={styles.pageHeader}><h1>{en ? "Active sessions" : "نشست‌های فعال"}</h1><p>{en ? "Review and revoke sessions associated with your account." : "نشست‌های حساب خود را بررسی و در صورت نیاز باطل کنید."}</p></header>
     {error && <div className={styles.error} role="alert">{error}</div>}{notice && <div className={styles.success} role="status">{notice}</div>}

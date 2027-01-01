@@ -12,6 +12,7 @@ class RoleMetadata(models.Model):
     protected = models.BooleanField(default=False)
     version = models.PositiveIntegerField(default=1)
     description = models.CharField(max_length=2000, blank=True, default="")
+    display_name = models.CharField(max_length=200, blank=True, default="")
     created_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")

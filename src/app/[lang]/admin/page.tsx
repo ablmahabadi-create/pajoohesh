@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Activity, ArrowUpRight, ClipboardList, Inbox, UploadCloud, Users, type LucideIcon } from "lucide-react";
+import { Activity, ArrowUpRight, Building2, ClipboardList, Inbox, UploadCloud, Users, type LucideIcon } from "lucide-react";
 import { useAdminAccess } from "@/components/admin/AdminAccessContext";
 import { Button } from "@/components/admin/metronic/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/metronic/ui/card";
@@ -14,6 +15,7 @@ import { KpiCard } from "@/components/admin/patterns/kpi-card";
 import { PageIntro } from "@/components/admin/patterns/page-intro";
 import { useServerList, type ServerListResult } from "@/components/admin/patterns/server-list";
 import { StatusBadge } from "@/components/admin/patterns/status-badge";
+import { ApiError, getAnalytics, type Analytics } from "@/lib/admin/admin-api";
 
 type Row = {
   id: string | number;
@@ -131,6 +133,27 @@ export default function Dashboard() {
     pageSize: 1,
     enabled: caps.isAdmin,
   });
+  const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [analyticsState, setAnalyticsState] = useState<"loading" | "ready" | "denied" | "error">("loading");
+  const [analyticsRefresh, setAnalyticsRefresh] = useState(0);
+
+  useEffect(() => {
+    if (!caps.isAdmin) return;
+    const controller = new AbortController();
+    getAnalytics(en, controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setAnalytics(data);
+        setAnalyticsState("ready");
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setAnalyticsState(error instanceof ApiError && error.status === 403 ? "denied" : "error");
+      });
+    return () => controller.abort();
+  }, [caps.isAdmin, en, analyticsRefresh]);
+
+  const retryAnalytics = () => setAnalyticsRefresh((value) => value + 1);
 
   const metrics: { label: string; detail: string; source: ServerListResult<Row>; path: string; icon: LucideIcon }[] = [
     ...(caps.canReview
@@ -229,6 +252,117 @@ export default function Dashboard() {
             />
           ))}
         </div>
+      ) : null}
+
+      {caps.isAdmin ? (
+        <Card>
+          <CardHeader className="flex-wrap">
+            <div className="min-w-0">
+              <CardTitle className="text-sm">{text("خلاصهٔ سازمان", "Organisation overview")}</CardTitle>
+              <CardDescription className="mt-1 text-xs">
+                {text(
+                  "تعداد واقعی حساب‌ها و محتوای ثبت‌شده در سرور.",
+                  "Live counts of accounts and content recorded on the server.",
+                )}
+              </CardDescription>
+            </div>
+            <Button size="sm" variant="outline" onClick={retryAnalytics}>
+              {text("به‌روزرسانی", "Refresh")}
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4 border-t border-border">
+            {analyticsState === "loading" ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <Skeleton key={index} className="h-24 w-full" />
+                ))}
+              </div>
+            ) : analyticsState === "denied" ? (
+              <ErrorState en={en} denied />
+            ) : analyticsState === "error" || !analytics ? (
+              <ErrorState en={en} onRetry={retryAnalytics} />
+            ) : (
+              <>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <KpiCard
+                    label={text("کاربران", "Users")}
+                    value={adminNumber(analytics.users.total, en)}
+                    detail={`${adminNumber(analytics.users.active, en)} ${text("فعال", "active")}`}
+                    icon={Users}
+                    href={adminHref("/users")}
+                  />
+                  <KpiCard
+                    label={text("فرصت‌ها", "Opportunities")}
+                    value={adminNumber(analytics.counts.opportunities, en)}
+                    detail={text("فرصت ثبت‌شده", "Recorded opportunities")}
+                    icon={ClipboardList}
+                    href={adminHref("/content")}
+                  />
+                  <KpiCard
+                    label={text("همایش‌ها", "Conferences")}
+                    value={adminNumber(analytics.counts.conferences, en)}
+                    detail={text("همایش ثبت‌شده", "Recorded conferences")}
+                    icon={Inbox}
+                    href={adminHref("/content")}
+                  />
+                  <KpiCard
+                    label={text("نیازهای پژوهشی", "Research needs")}
+                    value={adminNumber(analytics.counts.research_needs, en)}
+                    detail={text("نیاز ثبت‌شده", "Recorded research needs")}
+                    icon={ClipboardList}
+                    href={adminHref("/content")}
+                  />
+                  <KpiCard
+                    label={text("سازمان‌ها", "Organizations")}
+                    value={adminNumber(analytics.counts.organizations, en)}
+                    detail={text("سازمان ثبت‌شده", "Recorded organizations")}
+                    icon={Building2}
+                    href={adminHref("/content")}
+                  />
+                  <KpiCard
+                    label={text("رویدادهای فعالیت", "Audit events")}
+                    value={adminNumber(analytics.counts.audit_logs, en)}
+                    detail={text("ثبت‌شده در گزارش فعالیت", "Recorded in the activity log")}
+                    icon={Activity}
+                    href={adminHref("/audit")}
+                  />
+                </div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold">{text("ترکیب محتوا", "Content mix")}</p>
+                    <p className="text-2xs text-muted-foreground">
+                      {text("تعداد هر نوع در سرور", "Counts from the server")}
+                    </p>
+                  </div>
+                  <div className="space-y-2.5">
+                    {[
+                      { label: text("فرصت‌ها", "Opportunities"), value: analytics.content.opportunities, href: "/content" },
+                      { label: text("همایش‌ها", "Conferences"), value: analytics.content.conferences, href: "/content" },
+                      { label: text("نیازهای پژوهشی", "Research needs"), value: analytics.content.research_needs, href: "/content" },
+                      { label: text("سازمان‌ها", "Organizations"), value: analytics.content.organizations, href: "/content" },
+                    ].map((item) => {
+                      const max = Math.max(1, ...Object.values(analytics.content));
+                      return (
+                        <Link key={item.label} href={adminHref(item.href)} className="block rounded-md px-1 py-1 hover:bg-background/60">
+                          <div className="mb-1 flex items-center justify-between gap-2 text-2xs">
+                            <span>{item.label}</span>
+                            <bdi dir="ltr">{adminNumber(item.value, en)}</bdi>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-border">
+                            <div
+                              className="h-full rounded-full bg-primary"
+                              style={{ width: `${Math.min(100, (item.value / max) * 100)}%` }}
+                            />
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
       ) : null}
 
       {caps.isAdmin && (users.state === "error" || users.state === "denied" || users.state === "expired") ? (

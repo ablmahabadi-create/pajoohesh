@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { Alert, AlertContent, AlertDescription, AlertIcon, AlertTitle } from "@/components/admin/metronic/ui/alert";
 import { Button } from "@/components/admin/metronic/ui/button";
@@ -37,19 +37,16 @@ export type RoleFormProps = {
  * instead of overwriting a newer role.
  */
 export function RoleForm({ open, mode, en, role, onClose, onSaved }: RoleFormProps) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  if (!open) return null;
+  return <RoleFormBody key={`${mode}:${role?.id ?? "new"}`} mode={mode} en={en} role={role} onClose={onClose} onSaved={onSaved} />;
+}
+
+function RoleFormBody({ mode, en, role, onClose, onSaved }: Omit<RoleFormProps, "open">) {
+  const [name, setName] = useState(role?.name ?? "");
+  const [description, setDescription] = useState(role?.description ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState("");
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setName(role?.name ?? "");
-    setDescription(role?.description ?? "");
-    setErrors({});
-    setFailure("");
-  }, [open, role]);
 
   const text = (fa: string, english: string) => (en ? english : fa);
 
@@ -85,7 +82,7 @@ export function RoleForm({ open, mode, en, role, onClose, onSaved }: RoleFormPro
 
   return (
     <Dialog
-      open={open}
+      open
       onOpenChange={(value) => {
         if (!value && !saving) onClose();
       }}

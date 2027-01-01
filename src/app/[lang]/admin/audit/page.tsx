@@ -137,7 +137,7 @@ export default function AuditPage() {
             <tbody>
               {logs.map((log) => (
                 <tr key={log.id}>
-                  <td>{new Date(log.created_at).toLocaleString(en ? 'en-GB' : 'fa-IR')}</td>
+                  <td>{new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR-u-ca-persian", { dateStyle: "medium", timeStyle: "short" }).format(new Date(log.created_at))}</td>
                   <td>{log.actor_username || log.actor || '—'}</td>
                   <td>{log.action}</td>
                   <td><details><summary dir="ltr">{log.method} {log.path} {log.status_code}</summary><pre dir="ltr">{JSON.stringify(log.metadata,null,2)}</pre></details></td>

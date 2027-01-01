@@ -92,10 +92,11 @@ class RoleReadSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Group
-        fields = ("id", "name", "member_count", "system", "effective_roles", "version", "description", "created_at", "updated_at", "created_by_id", "updated_by_id")
+        fields = ("id", "name", "display_name", "member_count", "system", "effective_roles", "version", "description", "created_at", "updated_at", "created_by_id", "updated_by_id")
 
     version = serializers.SerializerMethodField()
     description = serializers.CharField(source="gitira_role_metadata.description", read_only=True, allow_null=True)
+    display_name = serializers.CharField(source="gitira_role_metadata.display_name", read_only=True, allow_null=True, allow_blank=True)
     created_at = serializers.DateTimeField(source="gitira_role_metadata.created_at", read_only=True, allow_null=True)
     updated_at = serializers.DateTimeField(source="gitira_role_metadata.updated_at", read_only=True, allow_null=True)
     created_by_id = serializers.IntegerField(source="gitira_role_metadata.created_by_id", read_only=True, allow_null=True)
@@ -120,7 +121,7 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
     authentication_classes = [VersionedJWTAuthentication, SessionAuthentication]
     pagination_class = StandardPagination
     filter_backends = [filters.SearchFilter]
-    search_fields = ["name"]
+    search_fields = ["name", "gitira_role_metadata__display_name"]
 
     @action(detail=False, methods=["get"])
     def effective(self, request):
@@ -163,20 +164,21 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         })
 
     def create(self, request):
-        if set(request.data) - {"name", "description"} or not isinstance(request.data.get("name"), str) or not isinstance(request.data.get("description", ""), str) or len(request.data.get("description", "")) > 2000:
+        if set(request.data) - {"name", "description", "display_name"} or not isinstance(request.data.get("name"), str) or not isinstance(request.data.get("description", ""), str) or len(request.data.get("description", "")) > 2000 or ("display_name" in request.data and (not isinstance(request.data.get("display_name"), str) or len(request.data.get("display_name", "")) > 200)):
             raise ValidationError("Provide a role name.")
         name = request.data["name"].strip()
+        display_name = request.data.get("display_name", "").strip() if isinstance(request.data.get("display_name"), str) else ""
         if not name or len(name) > 150 or name.casefold() in {value.casefold() for names in ROLE_GROUPS.values() for value in names} or Group.objects.filter(name__iexact=name).exists():
             raise ValidationError("Invalid or duplicate role name.")
         with transaction.atomic():
             group = Group.objects.create(name=name)
             now = timezone.now()
-            RoleMetadata.objects.create(group=group, description=request.data.get("description", ""), created_at=now, updated_at=now, created_by=request.user, updated_by=request.user)
+            RoleMetadata.objects.create(group=group, description=request.data.get("description", ""), display_name=display_name, created_at=now, updated_at=now, created_by=request.user, updated_by=request.user)
             AuditLog.objects.create(actor=request.user, action="admin:role_created", target_type="role", target_id=str(group.pk))
-        return Response({"id": group.pk, "name": group.name, "version": 1}, status=201)
+        return Response({"id": group.pk, "name": group.name, "display_name": display_name, "version": 1}, status=201)
 
     def partial_update(self, request, pk=None):
-        if set(request.data) - {"name", "description", "version"} or not ({"name", "description"} & set(request.data)) or type(request.data.get("version")) is not int or ("name" in request.data and not isinstance(request.data["name"], str)) or ("description" in request.data and (not isinstance(request.data["description"], str) or len(request.data["description"]) > 2000)):
+        if set(request.data) - {"name", "description", "display_name", "version"} or not ({"name", "description", "display_name"} & set(request.data)) or type(request.data.get("version")) is not int or ("name" in request.data and not isinstance(request.data["name"], str)) or ("description" in request.data and (not isinstance(request.data["description"], str) or len(request.data["description"]) > 2000)) or ("display_name" in request.data and (not isinstance(request.data["display_name"], str) or len(request.data["display_name"]) > 200)):
             raise ValidationError("Provide a name or description and version.")
         name = request.data.get("name", "").strip() if "name" in request.data else None
         if name is not None and (not name or len(name) > 150):
@@ -197,10 +199,13 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
             if "description" in request.data:
                 metadata.description = request.data["description"]
                 metadata.save(update_fields=["description"])
+            if "display_name" in request.data:
+                metadata.display_name = request.data["display_name"].strip()
+                metadata.save(update_fields=["display_name"])
             metadata.version += 1
             stamp(metadata, request.user)
-            AuditLog.objects.create(actor=request.user, action="admin:role_renamed", target_type="role", target_id=str(group.pk), metadata={"before": previous, "after": group.name, "description_changed": "description" in request.data})
-        return Response({"id": group.pk, "name": group.name, "version": metadata.version})
+            AuditLog.objects.create(actor=request.user, action="admin:role_renamed", target_type="role", target_id=str(group.pk), metadata={"before": previous, "after": group.name, "description_changed": "description" in request.data, "display_name_changed": "display_name" in request.data})
+        return Response({"id": group.pk, "name": group.name, "display_name": metadata.display_name, "version": metadata.version})
 
     @action(detail=True, methods=["post"], url_path="membership")
     def membership(self, request, pk=None):
@@ -256,10 +261,10 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
                 raise PermissionDenied("Source has permissions outside your delegation authority.")
             group = Group.objects.create(name=name)
             now = timezone.now()
-            RoleMetadata.objects.create(group=group, description=metadata.description, created_at=now, updated_at=now, created_by=request.user, updated_by=request.user)
+            RoleMetadata.objects.create(group=group, description=metadata.description, display_name=metadata.display_name, created_at=now, updated_at=now, created_by=request.user, updated_by=request.user)
             group.permissions.add(*permissions)
             AuditLog.objects.create(actor=request.user, action="admin:role_duplicated", target_type="role", target_id=str(group.pk), metadata={"source_role_id": source.pk})
-        return Response({"id": group.pk, "name": group.name, "version": 1}, status=201)
+        return Response({"id": group.pk, "name": group.name, "display_name": group.gitira_role_metadata.display_name if hasattr(group, "gitira_role_metadata") else metadata.display_name, "version": 1}, status=201)
 
     def destroy(self, request, pk=None):
         if set(request.data) != {"version"} or type(request.data.get("version")) is not int:
