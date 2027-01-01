@@ -242,3 +242,97 @@ export default function Dashboard() {
         </Panel>
       ) : null}
 
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+        {caps.isAdmin ? (
+          <Panel
+            title={text("آخرین فعالیت‌ها", "Recent activity")}
+            description={text("رویدادهای ثبت‌شده در گزارش فعالیت", "Events recorded in the activity log")}
+            href={adminHref("/audit")}
+            linkLabel={text("گزارش کامل", "Full log")}
+          >
+            {audit.state === "ready" ? (
+              (audit.data?.results ?? []).length ? (
+                <div className="w-full overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{text("زمان", "Time")}</TableHead>
+                        <TableHead>{text("عامل", "Actor")}</TableHead>
+                        <TableHead>{text("عملیات", "Action")}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {(audit.data?.results ?? []).slice(0, 5).map((row) => (
+                        <TableRow key={row.id}>
+                          <TableCell className="whitespace-nowrap text-muted-foreground">
+                            {adminDate(row.created_at, en)}
+                          </TableCell>
+                          <TableCell className="max-w-[10rem] truncate">
+                            <bdi dir="auto">{row.actor_username || "—"}</bdi>
+                          </TableCell>
+                          <TableCell className="max-w-[12rem] truncate">
+                            <StatusBadge value={row.action} en={en} />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {text("رویدادی برای نمایش نیست.", "No events to show.")}
+                </p>
+              )
+            ) : (
+              <PanelState source={audit} en={en} />
+            )}
+          </Panel>
+        ) : null}
+
+        {caps.canUseImports ? (
+          <Panel
+            title={text("دسته‌های ورود با خطا", "Import batches with errors")}
+            description={text("دسته‌هایی که ردیف ناموفق دارند", "Batches that reported failed rows")}
+            href={adminHref("/imports")}
+            linkLabel={text("ورود گروهی", "Bulk import")}
+          >
+            {imports.state === "ready" ? (
+              errorBatches.length ? (
+                <div className="w-full overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{text("دسته", "Batch")}</TableHead>
+                        <TableHead>{text("وضعیت", "Status")}</TableHead>
+                        <TableHead>{text("ردیف‌های ناموفق", "Failed rows")}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {errorBatches.slice(0, 5).map((row) => (
+                        <TableRow key={row.id}>
+                          <TableCell className="max-w-[12rem] truncate">
+                            <bdi dir="ltr">{String(row.id)}</bdi>
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge value={row.status} en={en} />
+                          </TableCell>
+                          <TableCell>{adminNumber(Number(row.error_rows), en)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {text("هیچ دسته‌ای با ردیف ناموفق ثبت نشده است.", "No batch has failed rows.")}
+                </p>
+              )
+            ) : (
+              <PanelState source={imports} en={en} />
+            )}
+          </Panel>
+        ) : null}
+      </div>
+    </section>
+  );
+}
