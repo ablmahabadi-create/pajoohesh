@@ -331,6 +331,31 @@ export default function Dashboard() {
     ...(caps.isAdmin ? [{ id: "فعالیت", label: text("فعالیت", "Activity") }] : []),
   ];
 
+  const contentChartData = analytics
+    ? [
+        { key: "opportunities", label: text("ÙØ±ØµØªâ€ŒÙ‡Ø§", "Opportunities"), value: analytics.content.opportunities },
+        { key: "conferences", label: text("Ù‡Ù…Ø§ÛŒØ´â€ŒÙ‡Ø§", "Conferences"), value: analytics.content.conferences },
+        { key: "research_needs", label: text("Ù†ÛŒØ§Ø²Ù‡Ø§ÛŒ Ù¾Ú˜ÙˆÙ‡Ø´ÛŒ", "Research needs"), value: analytics.content.research_needs },
+        { key: "organizations", label: text("Ø³Ø§Ø²Ù…Ø§Ù†â€ŒÙ‡Ø§", "Organizations"), value: analytics.content.organizations },
+      ]
+    : [];
+  const userChartData = analytics
+    ? [
+        { name: text("ÙØ¹Ø§Ù„", "Active"), value: analytics.users.active, fill: "var(--primary)" },
+        {
+          name: text("ØºÛŒØ±ÙØ¹Ø§Ù„", "Inactive"),
+          value: Math.max(0, analytics.users.total - analytics.users.active),
+          fill: "var(--muted-foreground)",
+        },
+      ]
+    : [];
+  const dashboardTabs = [
+    { id: "overview", label: text("Ù†Ù…Ø§ÛŒ Ú©Ù„ÛŒ", "Overview") },
+    ...(caps.canAccessContent ? [{ id: "content", label: text("Ù…Ø­ØªÙˆØ§", "Content") }] : []),
+    ...(caps.isAdmin ? [{ id: "users", label: text("Ú©Ø§Ø±Ø¨Ø±Ø§Ù†", "Users") }] : []),
+    ...(caps.isAdmin ? [{ id: "ÙØ¹Ø§Ù„ÛŒØª", label: text("ÙØ¹Ø§Ù„ÛŒØª", "Activity") }] : []),
+  ];
+
   const quickLinks: { href: string; label: string; icon: LucideIcon }[] = [
     ...(caps.canAccessContent
       ? [{ href: adminHref("/content"), label: text("مدیریت محتوا", "Manage content"), icon: ArrowUpRight }]
