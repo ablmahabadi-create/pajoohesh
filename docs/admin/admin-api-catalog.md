@@ -84,6 +84,9 @@
 | POST | `/api/v1/admin/users/{pk}/activate/` | `activate` | `accounts.admin_views.AdminUserViewSet` | `IsAdminRole` | بله |
 | POST | `/api/v1/admin/users/{pk}/deactivate/` | `deactivate` | `accounts.admin_views.AdminUserViewSet` | `IsAdminRole` | بله |
 | POST | `/api/v1/admin/users/{pk}/roles/` | `set_roles` | `accounts.admin_views.AdminUserViewSet` | `IsAdminRole` | بله |
+| GET | `/api/v1/admin/users/{pk}/assignable-roles/` | `assignable_roles` | `accounts.admin_views.AdminUserViewSet` | `RoleAssignmentPermission` | بله |
+| GET | `/api/v1/admin/users/assignable-roles/` | `assignable_roles_for_create` | `accounts.admin_views.AdminUserViewSet` | `RoleAssignmentPermission` | بله |
+| POST | `/api/v1/admin/users/{pk}/role-assignments/` | `role_assignment` | `accounts.admin_views.AdminUserViewSet` | `RoleAssignmentPermission` | بله |
 | GET | `/api/v1/editorial/submissions/` | `list` | `submissions.views.EditorialSubmissionViewSet` | `IsReviewer` | بله |
 | GET | `/api/v1/editorial/submissions/{pk}/` | `retrieve` | `submissions.views.EditorialSubmissionViewSet` | `IsReviewer` | خیر |
 | POST | `/api/v1/editorial/submissions/{pk}/approve/` | `approve` | `submissions.views.EditorialSubmissionViewSet` | `IsReviewer` | بله |
@@ -159,11 +162,11 @@
 | method و مسیر | ورودی و پاسخ | مجوز و اثر |
 |---|---|---|
 | GET `admin/users/` | `search` بر username/email/name؛ `is_active`, `groups__name`؛ `ordering` برای id/username/date_joined/last_login و `page`, `page_size`. پاسخ صفحه‌بندی معمول و `AdminUserSerializer`. | `IsAdminRole`؛ خواندن. |
-| POST `admin/users/` | `AdminUserCreateSerializer`؛ username/password ضروری و فیلدهای اختیاری در نقشه serializer؛ پاسخ serializer ساخت با password و roles فقط‌نوشتنی. | `IsAdminRole`؛ ساخت حساب و audit. کنترل نقش ممتاز در serializer؛ خطای اعتبارسنجی احتمالی 400. |
+| POST `admin/users/` | `AdminUserCreateSerializer`؛ username/password ضروری؛ `roles` names can now include known custom groups; unknown 400; privileged/protected grants require Super Admin; response built with password/roles write-only. | `IsAdminRole`؛ account creation and audit. Privileged role control in serializer; validation errors likely 400. |
 | GET `admin/users/{pk}/` | بدون body؛ `AdminUserSerializer`؛ شناسه ناموجود 404. | `IsAdminRole`؛ خواندن. |
 | PUT/PATCH `admin/users/{pk}/` | `AdminUserSerializer`؛ PATCH بخشی و PUT با قواعد serializer کامل؛ فیلدهای امنیتی read-only. | `IsAdminRole`، ممنوعیت ویرایش حساب خود و حفاظت حساب ممتاز؛ تغییر و audit؛ رد مجوز 403. رابط فعلی PATCH استفاده می‌کند. |
 | POST `admin/users/{pk}/activate/` و `deactivate/` | body الزامی در view تعریف نشده؛ پاسخ `AdminUserSerializer`. | `IsAdminRole` و guard هدف؛ تغییر `is_active` و audit، رد guard با 403. |
-| POST `admin/users/{pk}/roles/` | body شامل `roles` از نوع آرایه نام نقش‌های شناخته‌شده؛ پاسخ `AdminUserSerializer`. آرایه نامعتبر/نام ناشناخته 400. | `IsAdminRole` و guard هدف؛ اعطای Admin یا Super Admin فقط برای Super Admin یا superuser، وگرنه 403؛ فهرست گروه‌های کاربر با آرایه جایگزین و audit ثبت می‌شود؛ در صورت نبود، گروه نام‌گذاری‌شده ساخته می‌شود. |
+| POST `admin/users/{pk}/roles/` | body شامل `roles` از نوع آرایه نام نقش‌های مدیریت‌شده؛ پاسخ `AdminUserSerializer`. فقط نقش‌های مدیریت‌شده جایگزین/ویرایش می‌شوند، گروه‌های سفارشی حفظ می‌شوند و نام ناشناخته 400 می‌دهد. | `IsAdminRole` و guard هدف؛ اعطای Admin/Super Admin یا نقش محافظت‌شده فقط برای Super Admin/superuser وگرنه 403؛ حساب خود و آخرین مدیر با 403/409؛ audit ثبت می‌شود؛ گروه‌های نام‌گذاری‌شده ساخته نمی‌شوند. |
 | POST `auth/login/` | username/password؛ access و refresh؛ `AllowAny` و `AuthScopedThrottle`؛ خطای اعتبار یا 429 ممکن است. | ورود واقعی و ساخت token/profile در صورت نیاز؛ مسیر Next `/api/dev-login` فقط رابط توسعه محلی به همین ورود است. |
 | POST `auth/refresh/` | refresh و پاسخ serializer توکن؛ `AllowAny`؛ قواعد version و rotation در serializer/settings. | به حساب جاری پنل وابسته نیست و نباید به‌عنوان مجوز مستقل نمایش داده شود. |
 | POST `auth/logout/` | body دارای refresh اجباری؛ `{detail}`؛ refresh غایب، نامعتبر یا متعلق به دیگری 400. | `IsAuthenticated`؛ refresh متعلق به کاربر blacklist می‌شود. Shell فعلی تنها توکن محلی را پاک می‌کند و این مسیر را صدا نمی‌زند. |

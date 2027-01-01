@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, MoreHorizontal, Plus, Search, ShieldCheck, UserCheck, UserX, X } from "lucide-react";
 import { Badge } from "@/components/admin/metronic/ui/badge";
 import { Button } from "@/components/admin/metronic/ui/button";
@@ -48,7 +48,7 @@ import { adminToast } from "@/components/admin/patterns/feedback";
 import { useServerList } from "@/components/admin/patterns/server-list";
 import { useAdminAccess } from "@/components/admin/AdminAccessContext";
 import { ALLOWED_ROLES } from "@/lib/admin-session";
-import { bulkStatus, type BulkItem, type ManagedUser } from "@/lib/admin/admin-api";
+import { bulkStatus, getAssignableRoles, type BulkItem, type ManagedUser } from "@/lib/admin/admin-api";
 import { cn } from "@/lib/admin/utils";
 
 type Status = "" | "true" | "false";
@@ -70,19 +70,19 @@ const BULK_LABEL: Record<BulkItem["status"], { fa: string; en: string; tone: "su
   unchanged: { fa: "بدون تغییر", en: "Unchanged", tone: "outline" },
   forbidden: { fa: "غیرمجاز", en: "Not permitted", tone: "destructive" },
   not_found: { fa: "یافت نشد", en: "Not found", tone: "outline" },
+  conflict: { fa: "تعارض نسخه", en: "Version conflict", tone: "outline" },
   error: { fa: "ناموفق", en: "Failed", tone: "destructive" },
 };
 
 export default function UsersPage() {
   const en = usePathname()?.startsWith("/en/") ?? false;
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { caps, roles: myRoles, isSuperuser } = useAdminAccess();
   const confirm = useAdminConfirm();
   const lang = en ? "en" : "fa";
 
   const [page, setPage] = useState(1);
-  const [role, setRole] = useState("");
-  const [status, setStatus] = useState<Status>("");
-  const [ordering, setOrdering] = useState<Ordering>("id");
   const [search, setSearch] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [selection, setSelection] = useState<number[]>([]);
@@ -91,11 +91,31 @@ export default function UsersPage() {
   const [batchResult, setBatchResult] = useState<BulkItem[] | null>(null);
   const [batchBusy, setBatchBusy] = useState(false);
   const [batchUncertain, setBatchUncertain] = useState(false);
+  const [roleOptions, setRoleOptions] = useState<string[]>(ALLOWED_ROLES);
   const [review, setReview] = useState<ManagedUser | null>(null);
   const batchLock = useRef(false);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    getAssignableRoles(undefined, en, controller.signal)
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setRoleOptions(Array.from(new Set([...ALLOWED_ROLES, ...response.roles.map((role) => role.name)])));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRoleOptions(ALLOWED_ROLES);
+      });
+    return () => controller.abort();
+  }, [en]);
+
   const text = (fa: string, english: string) => (en ? english : fa);
   const privileged = isSuperuser || myRoles.includes("Super Admin");
+  const role = searchParams.get("groups__name") ?? "";
+  const statusParam = searchParams.get("is_active");
+  const status: Status = statusParam === "true" || statusParam === "false" ? statusParam : "";
+  const orderingParam = searchParams.get("ordering");
+  const ordering: Ordering = ORDERINGS.some((item) => item.value === orderingParam) ? (orderingParam as Ordering) : "id";
 
   const list = useServerList<ManagedUser>({
     endpoint: "/admin/users/",
@@ -114,13 +134,22 @@ export default function UsersPage() {
     : rows;
 
   function updateFilter(next: { role?: string; status?: Status; ordering?: Ordering }) {
-    if (next.role !== undefined) setRole(next.role);
-    if (next.status !== undefined) setStatus(next.status);
-    if (next.ordering !== undefined) setOrdering(next.ordering);
     setPage(1);
     setSelection([]);
     setBatchResult(null);
     setBatchPhase("idle");
+    const query = new URLSearchParams(window.location.search);
+    if (next.role !== undefined) {
+      if (next.role) query.set("groups__name", next.role);
+      else query.delete("groups__name");
+    }
+    if (next.status !== undefined) {
+      if (next.status) query.set("is_active", next.status);
+      else query.delete("is_active");
+    }
+    query.set("ordering", next.ordering ?? ordering);
+    const qs = query.toString();
+    router.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
   }
 
   const allSelected = visible.length > 0 && selection.length === visible.length;
@@ -155,8 +184,8 @@ export default function UsersPage() {
     try {
       const response = await bulkStatus(selection, batchAction, preview, en);
       const expected = preview
-        ? ["eligible", "unchanged", "forbidden", "not_found", "error"]
-        : ["updated", "unchanged", "forbidden", "not_found", "error"];
+        ? ["eligible", "unchanged", "forbidden", "not_found", "conflict", "error"]
+        : ["updated", "unchanged", "forbidden", "not_found", "conflict", "error"];
       const valid =
         Array.isArray(response.results) &&
         response.results.length === selection.length &&
@@ -211,10 +240,8 @@ export default function UsersPage() {
               size="sm"
               variant="ghost"
               onClick={() => {
-                setRole("");
-                setStatus("");
                 setSearch("");
-                setPage(1);
+                updateFilter({ role: "", status: "", ordering: "id" });
               }}
             >
               <X aria-hidden />
@@ -260,7 +287,7 @@ export default function UsersPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__all__">{text("همه نقش‌ها", "All roles")}</SelectItem>
-              {ALLOWED_ROLES.map((item) => (
+              {roleOptions.map((item) => (
                 <SelectItem key={item} value={item}>
                   <bdi dir="ltr">{item}</bdi>
                 </SelectItem>

@@ -148,7 +148,7 @@ class JWTSessionTests(TestCase):
 
 class AdminUserManagementTests(TestCase):
     def setUp(self):
-        self.super_admin = User.objects.create_user(username="root", password=PASSWORD)
+        self.super_admin = User.objects.create_superuser(username="root", password=PASSWORD)
         self.super_admin.groups.add(Group.objects.get_or_create(name="Super Admin")[0])
         self.admin = User.objects.create_user(username="admin", password=PASSWORD)
         self.admin.groups.add(Group.objects.get(name="Super Admin"))
@@ -161,7 +161,7 @@ class AdminUserManagementTests(TestCase):
         client = _client_for(self.plain)
         self.assertEqual(client.get("/api/v1/admin/users/").status_code, 403)
 
-    def test_admin_can_list_deactivate_and_set_roles(self):
+    def test_admin_can_list_and_deactivate_super_admin_can_set_roles(self):
         client = _client_for(self.admin)
         listing = client.get("/api/v1/admin/users/")
         self.assertEqual(listing.status_code, 200)
@@ -169,7 +169,7 @@ class AdminUserManagementTests(TestCase):
         self.assertEqual(deactivate.status_code, 200)
         self.target.refresh_from_db()
         self.assertFalse(self.target.is_active)
-        roles = client.post(
+        roles = _client_for(self.super_admin).post(
             f"/api/v1/admin/users/{self.target.pk}/roles/", {"roles": ["Editor"]}, format="json"
         )
         self.assertEqual(roles.status_code, 200)

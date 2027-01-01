@@ -1,5 +1,9 @@
 from django.contrib.auth import get_user_model
 from drf_spectacular.utils import extend_schema_field
+from django.contrib.auth.models import Group
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import serializers
 from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
@@ -197,8 +201,6 @@ class AdminUserCreateSerializer(serializers.ModelSerializer):
         read_only_fields = ('id',)
 
     def validate(self, attrs):
-        from django.contrib.auth.password_validation import validate_password
-        from django.core.exceptions import ValidationError as DjangoValidationError
         candidate = User(username=attrs.get('username', ''), email=attrs.get('email', ''),
                          first_name=attrs.get('first_name', ''), last_name=attrs.get('last_name', ''))
         try:
@@ -212,26 +214,30 @@ class AdminUserCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'email': 'This email is already registered.'})
         return attrs
 
+
     def create(self, validated_data):
-        from django.contrib.auth.models import Group
-        from django.db import transaction
-        from accounts.models import UserProfile
         roles = validated_data.pop('roles', [])
         password = validated_data.pop('password')
-        allowed = {'Super Admin', 'Admin', 'Editor', 'Reviewer', 'Source Manager', 'Support'}
         if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
             raise serializers.ValidationError({'roles': 'Provide a list of role names.'})
-        unknown = sorted(set(roles) - allowed)
+        groups = {group.name: group for group in Group.objects.filter(name__in=roles)}
+        unknown = sorted(set(roles) - set(groups))
         if unknown:
-            raise serializers.ValidationError({'roles': f"Unknown roles: {', '.join(unknown)}"})
+            raise serializers.ValidationError({'roles': f'Unknown roles: {", ".join(unknown)}'})
+        from common.role_policy import MANAGEMENT
         request = self.context.get('request')
-        is_super_admin = bool(request and (request.user.is_superuser or request.user.groups.filter(name='Super Admin').exists()))
-        if set(roles) & {'Super Admin', 'Admin'} and not is_super_admin:
-            raise serializers.ValidationError({'roles': 'Only a Super Admin can grant privileged roles.'})
+        if request is not None and not request.user.is_superuser:
+            privileged = [
+                name for name in roles
+                if (groups[name].gitira_role_metadata.protected if hasattr(groups[name], 'gitira_role_metadata') and groups[name].gitira_role_metadata else False)
+                or groups[name].permissions.filter(codename__in=MANAGEMENT).exists()
+            ]
+            if privileged:
+                raise serializers.ValidationError({'roles': 'Only a Super Admin can grant privileged roles.'})
         with transaction.atomic():
             user = User(**validated_data)
             user.set_password(password)
             user.save()
-            user.groups.set([Group.objects.get_or_create(name=name)[0] for name in roles])
+            user.groups.set([groups[name] for name in roles])
             UserProfile.objects.get_or_create(user=user)
         return user

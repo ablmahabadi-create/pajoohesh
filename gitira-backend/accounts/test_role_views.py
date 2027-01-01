@@ -83,8 +83,11 @@ class RolePermissionIntegrationTests(APITestCase):
         self.assertEqual(self.client.get(reverse("admin-role-list")).status_code, 403)
         self.assertEqual(self.client.get(reverse("admin-role-effective")).data["permissions"], [])
 
-    def test_direct_permission_and_inactive_user(self):
+    def test_direct_permission_does_not_bypass_role_policy(self):
         self.user.user_permissions.add(Permission.objects.get(content_type__app_label="auth", codename="gitira_list_roles"))
+        self.authenticate_subject()
+        self.assertEqual(self.client.get(reverse("admin-role-list")).status_code, 403)
+        self.user.groups.add(Group.objects.get(name="Admin"))
         self.authenticate_subject()
         self.assertEqual(self.client.get(reverse("admin-role-list")).status_code, 200)
         self.user.is_active = False

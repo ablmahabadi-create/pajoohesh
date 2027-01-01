@@ -94,14 +94,12 @@ class PermissionPolicyTests(APITestCase):
         decision = evaluate(self.admin, "role.list", at=at)
         self.assertEqual(decision.decided_at, at)
 
-    def test_api_behavior_unchanged_while_engine_is_not_enabled(self):
-        # Existing endpoints still honor Django permissions. The engine is a
-        # strict role policy and is not wired into the views yet, so direct-only
-        # access remains a documented divergence rather than a silent change.
+    def test_direct_permission_does_not_bypass_role_policy(self):
+        # The strict role policy is wired into the API; a direct Django permission
+        # alone is not sufficient for role-management endpoints.
         self.plain.user_permissions.add(self.permission("gitira_list_roles"))
         self.client.force_authenticate(self.plain)
-        response = self.client.get(reverse("admin-role-list"))
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin-role-list")).status_code, 403)
         self.assertFalse(evaluate(self.plain, "role.list").allowed)
 
         self.client.force_authenticate(self.editor)

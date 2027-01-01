@@ -66,7 +66,8 @@ class RoleCompletionTests(APITestCase):
         self.subject.is_active = True
         self.subject.save(update_fields=["is_active"])
         self.assertEqual(self.client.post(url, data, format="json").status_code, 200)
-        self.assertEqual(self.client.post(url, data, format="json").status_code, 409)
+        data["version"] = 2
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 400)
 
     def test_capabilities_and_delegation_boundaries(self):
         self.client.force_authenticate(self.root)

@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/admin/metronic/ui/button";
 import {
@@ -50,7 +51,20 @@ type QueueFilter = "all" | "reviews" | "revisions";
  * the page by remounting the inner list instead of syncing state in an effect.
  */
 export function RecordsPage({ en, queue = false, title, description, resources, canCreate }: ResourcesPageProps) {
-  const [selection, setSelection] = useState({ resource: resources[0]?.value ?? "opportunities", filter: "all" as QueueFilter });
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedResource = searchParams.get("resource");
+  const requestedFilter = searchParams.get("filter");
+  const resource = resources.some((item) => item.value === requestedResource) ? (requestedResource as string) : resources[0]?.value ?? "opportunities";
+  const filter: QueueFilter = requestedFilter === "all" || requestedFilter === "reviews" || requestedFilter === "revisions" ? (requestedFilter as QueueFilter) : "all";
+  const selection = { resource, filter };
+
+  function handleSelect(next: { resource: string; filter: QueueFilter }) {
+    const params = new URLSearchParams(window.location.search);
+    params.set("resource", next.resource);
+    params.set("filter", next.filter);
+    router.replace(`${window.location.pathname}?${params.toString()}`, { scroll: false });
+  }
 
   return (
     <RecordsList
@@ -62,7 +76,7 @@ export function RecordsPage({ en, queue = false, title, description, resources, 
       resources={resources}
       canCreate={canCreate}
       selection={selection}
-      onSelect={setSelection}
+      onSelect={handleSelect}
     />
   );
 }

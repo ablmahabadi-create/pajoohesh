@@ -14,7 +14,7 @@ STRONG_PASSWORD = "Str0ng-Passw0rd!x"
 
 class AdminUserApiTests(APITestCase):
     def setUp(self):
-        self.super_admin = User.objects.create_user(
+        self.super_admin = User.objects.create_superuser(
             username="superadmin", email="super@example.com", password=STRONG_PASSWORD
         )
         self.super_admin.groups.add(Group.objects.get_or_create(name="Super Admin")[0])

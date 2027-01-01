@@ -14,7 +14,7 @@ from django.db.models import Q
 from rest_framework.exceptions import PermissionDenied
 
 from . import permission_policy
-from .membership import active_assignments, grant_role, revoke_assignment
+from accounts.membership import active_assignments, grant_role, revoke_assignment
 
 DELEGABLE = {
     "gitira_list_roles",
@@ -33,6 +33,7 @@ MANAGEMENT = {
     "gitira_manage_role_permissions",
 }
 ADMIN_PERMISSIONS = DELEGABLE | MANAGEMENT
+PRIVILEGED_PERMISSIONS = MANAGEMENT
 
 
 def delegable_for(user) -> set[str]:
@@ -66,7 +67,7 @@ def is_privileged(user) -> bool:
         return False
     if user.is_superuser:
         return True
-    return user.groups.filter(permissions__codename__in=sorted(ADMIN_PERMISSIONS)).exists()
+    return user.groups.filter(permissions__codename__in=sorted(PRIVILEGED_PERMISSIONS)).exists()
 
 
 def _admin_user_ids():
@@ -79,10 +80,27 @@ def _admin_user_ids():
     )
 
 
+def active_admin_ids():
+    User = get_user_model()
+    return list(
+        User.objects.filter(is_active=True)
+        .filter(Q(is_superuser=True) | Q(groups__permissions__codename__in=sorted(ADMIN_PERMISSIONS)))
+        .distinct()
+        .values_list("id", flat=True)
+    )
+
+
+def lock_active_admins(extra_ids=()):
+    User = get_user_model()
+    ids = set(active_admin_ids())
+    ids.update(int(value) for value in extra_ids if value)
+    return {pk: User.objects.select_for_update().filter(pk=pk).first() for pk in ids if pk}
+
+
 def is_last_active_admin(user) -> bool:
     if user is None or not user.is_active:
         return False
-    return user.pk in _admin_user_ids() and len(_admin_user_ids()) <= 1
+    return user.pk in active_admin_ids() and len(active_admin_ids()) <= 1
 
 
 def _delegated_permissions(user) -> set[str]:

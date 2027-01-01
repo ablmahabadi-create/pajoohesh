@@ -36,7 +36,7 @@ export type UserDraft = {
 
 export type BulkItem = {
   id: number;
-  status: "eligible" | "updated" | "unchanged" | "forbidden" | "not_found" | "error";
+  status: "eligible" | "updated" | "unchanged" | "forbidden" | "not_found" | "error" | "conflict";
 };
 
 export class ApiError extends Error {
@@ -122,15 +122,45 @@ export function updateUser(id: string | number, body: Partial<Pick<ManagedUser, 
   return apiRequest<ManagedUser>(`/admin/users/${encodeURIComponent(id)}/`, { method: "PATCH", body, en });
 }
 
-export function setUserRoles(id: string | number, roles: string[], en: boolean) {
-  return apiRequest<ManagedUser>(`/admin/users/${encodeURIComponent(id)}/roles/`, { method: "POST", body: { roles }, en });
-}
-
 export function setUserActive(id: string | number, active: boolean, en: boolean) {
   return apiRequest<ManagedUser>(`/admin/users/${encodeURIComponent(id)}/${active ? "activate" : "deactivate"}/`, {
     method: "POST",
     en,
   });
+}
+
+export type AssignableRole = {
+  id: number;
+  name: string;
+  system: boolean;
+  protected: boolean;
+  editable: boolean;
+  can_grant: boolean;
+  can_revoke: boolean;
+  assignment_id: number | null;
+};
+
+export type AssignableRoles = {
+  roles: AssignableRole[];
+  current_roles: string[];
+  can_manage: boolean;
+};
+
+export function getAssignableRoles(id?: string | number, en = false, signal?: AbortSignal) {
+  const suffix = id === undefined ? "" : `/${encodeURIComponent(id)}`;
+  return apiRequest<AssignableRoles>(`/admin/users${suffix}/assignable-roles/`, { en, signal });
+}
+
+export function changeUserRole(
+  id: string | number,
+  roleId: number,
+  operation: "assign" | "revoke",
+  en: boolean,
+) {
+  return apiRequest<{ operation: string; assignment_id: number | null; role_id: number; version: number }>(
+    `/admin/users/${encodeURIComponent(id)}/role-assignments/`,
+    { method: "POST", body: { role_id: roleId, operation }, en },
+  );
 }
 
 export function bulkStatus(ids: number[], action: "activate" | "deactivate", preview: boolean, en: boolean) {
@@ -304,19 +334,44 @@ export function getEffectiveRolePermissions(en: boolean, signal?: AbortSignal) {
 /* ---------------------------- analytics ---------------------------- */
 
 export type Analytics = {
-  counts: {
-    users: number;
-    active_users: number;
-    opportunities: number;
-    conferences: number;
-    research_needs: number;
-    organizations: number;
-    audit_logs: number;
+    counts: {
+      users: number;
+      active_users: number;
+      opportunities: number;
+      conferences: number;
+      research_needs: number;
+      organizations: number;
+      audit_logs: number;
+    };
+    users: { total: number; active: number };
+    content: { opportunities: number; conferences: number; research_needs: number; organizations: number };
+    audit: { total: number };
+    roles: {
+      groups: number;
+      total_assignments: number;
+      distribution: { name: string; count: number }[];
+    };
+    signups: {
+      series: { date: string; count: number }[];
+      current: number;
+      previous: number;
+      change_percent: number | null;
+      timezone: string;
+      current_days: number;
+      previous_days: number;
+    };
+    needs_review: {
+      count: number;
+      items: { id: string; tracking_id: string; title: string; status: string; kind: string; updated_at: string }[];
+      as_of: string;
+    };
+    metadata: {
+      generated_at: string;
+      roles_basis: string;
+      signups_basis: string;
+      needs_review_basis: string;
+    };
   };
-  users: { total: number; active: number };
-  content: { opportunities: number; conferences: number; research_needs: number; organizations: number };
-  audit: { total: number };
-};
 
 export function getAnalytics(en: boolean, signal?: AbortSignal) {
   return apiRequest<Analytics>("/admin/dashboard/analytics/", { en, signal });

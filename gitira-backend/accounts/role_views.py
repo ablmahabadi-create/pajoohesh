@@ -10,20 +10,21 @@ from rest_framework.permissions import BasePermission
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.response import Response
 
+from common import permission_policy
 from common.exceptions import Conflict
 from common.permissions import ROLE_GROUPS
+from common.pagination import StandardPagination
 from common.role_policy import (
+    can_assign,
     can_edit_role,
-    can_manage_membership,
     delegable_for,
     editable_group,
-    require_can_edit_role,
+    is_last_active_admin,
     require_can_manage_membership,
+    sync_membership,
 )
-from common.pagination import StandardPagination
 from audit.models import AuditLog
 from .authentication import VersionedJWTAuthentication
-from .membership import sync_membership
 from .models import RoleMetadata
 
 
@@ -62,9 +63,7 @@ class RoleEndpointPermission(BasePermission):
         if not user or not user.is_authenticated or not user.is_active:
             return False
         if view.action == "effective":
-            from common import permission_policy
-
-            return permission_policy.evaluate(user, "role.list").allowed
+            return bool(user.is_authenticated and user.is_active)
         required = {
             "list": "role.list",
             "retrieve": "role.retrieve",
@@ -137,7 +136,7 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         group = self.get_object()
         metadata = getattr(group, "gitira_role_metadata", None)
         editable = editable_group(request.user, group, metadata)
-        can_manage_users = user_has_role(request.user, "admin")
+        can_manage_users = can_assign(request.user)
         is_system = group.name in {name for names in ROLE_GROUPS.values() for name in names}
         protected = not metadata or metadata.protected or is_system
         has_members = group.member_count > 0
@@ -214,6 +213,7 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
 
     @action(detail=True, methods=["post"], url_path="membership")
     def membership(self, request, pk=None):
+        operation = request.data["operation"]
         if set(request.data) != {"user_id", "operation", "version"} or type(request.data.get("user_id")) is not int or request.data.get("operation") not in ("assign", "revoke") or type(request.data.get("version")) is not int:
             raise ValidationError("Provide a user ID and valid operation.")
         with transaction.atomic():
@@ -222,11 +222,16 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
             target = get_user_model().objects.select_for_update().filter(pk=request.data["user_id"]).first()
             if target is None:
                 raise NotFound()
+            if operation == "assign" and not target.is_active:
+                raise ValidationError("Inactive accounts cannot be assigned a role.")
             if operation == "revoke" and is_last_active_admin(target):
                 raise Conflict("The last active administrator cannot be removed.")
             require_can_manage_membership(request.user, group, metadata, target, operation)
             if metadata.version != request.data["version"]:
                 raise Conflict()
+            current = target.groups.filter(pk=group.pk).exists()
+            if current == (operation == "assign"):
+                raise ValidationError("Membership already has the requested state.")
             assignment = sync_membership(target, group, operation, request.user, reason="admin membership change")
             metadata.version += 1
             stamp(metadata, request.user)

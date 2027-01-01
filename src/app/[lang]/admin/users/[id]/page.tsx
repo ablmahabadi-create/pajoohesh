@@ -16,7 +16,6 @@ import { adminToast } from "@/components/admin/patterns/feedback";
 import { StatusBadge } from "@/components/admin/patterns/status-badge";
 import { UserForm } from "@/components/admin/users/user-form";
 import { useAdminAccess } from "@/components/admin/AdminAccessContext";
-import { ALLOWED_ROLES } from "@/lib/admin-session";
 import { ApiError, getUser, type ManagedUser } from "@/lib/admin/admin-api";
 import { setAdminPageTitle } from "@/components/admin/metronic/layout/AdminLayoutProvider";
 
@@ -70,8 +69,6 @@ function UserDetail({ id, en, lang }: { id: string; en: boolean; lang: "fa" | "e
     user !== null &&
     identity !== String(user.id) &&
     (privileged || (!user.is_superuser && !user.roles.some((role) => role === "Super Admin" || role === "Admin")));
-  const grantable = ALLOWED_ROLES.filter((role) => privileged || (role !== "Admin" && role !== "Super Admin"));
-
   if (state === "loading") {
     return (
       <div className="space-y-3" role="status" aria-label={text("در حال دریافت پرونده", "Loading the profile")}>
@@ -203,7 +200,6 @@ function UserDetail({ id, en, lang }: { id: string; en: boolean; lang: "fa" | "e
               mode="edit"
               en={en}
               user={user}
-              grantableRoles={grantable}
               canEdit={canEdit}
               onSaved={(next) => setUser(next)}
             />

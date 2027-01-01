@@ -16,7 +16,9 @@ class RoleLifecycleTests(APITestCase):
         RoleMetadata.objects.create(group=self.role)
 
     def grant(self, *codes):
-        self.manager.user_permissions.add(*Permission.objects.filter(content_type__app_label="auth", codename__in=codes))
+        group = Group.objects.create(name=f"Delegated test {self.manager.pk}")
+        group.permissions.add(*Permission.objects.filter(content_type__app_label="auth", codename__in=codes))
+        self.manager.groups.add(group)
         self.client.force_authenticate(get_user_model().objects.get(pk=self.manager.pk))
 
     def test_create_does_not_allow_other_mutations(self):
@@ -57,15 +59,22 @@ class RoleLifecycleTests(APITestCase):
         self.grant("gitira_assign_role")
         url = reverse("admin-role-membership", args=[self.role.pk])
         data = {"user_id": self.subject.pk, "operation": "assign", "version": 1}
+        plain = get_user_model().objects.create_user(username="plain-delegate")
+        plain.user_permissions.add(*Permission.objects.filter(content_type__app_label="auth", codename="gitira_assign_role"))
+        self.client.force_authenticate(plain)
         self.assertEqual(self.client.post(url, data, format="json").status_code, 403)
-        self.manager.groups.add(Group.objects.get(name="Admin"))
         self.client.force_authenticate(get_user_model().objects.get(pk=self.manager.pk))
         self.assertEqual(self.client.post(url, data, format="json").status_code, 200)
         self.assertEqual(self.client.post(url, data, format="json").status_code, 409)
         data["version"] = 2
         self.assertEqual(self.client.post(url, data, format="json").status_code, 400)
+        self.manager.groups.add(Group.objects.get(name="Admin"))
+        revoke_group = Group.objects.create(name=f"Revoke delegate {self.manager.pk}")
+        revoke_group.permissions.add(Permission.objects.get(codename="gitira_remove_role"))
+        self.manager.groups.add(revoke_group)
+        self.client.force_authenticate(get_user_model().objects.get(pk=self.manager.pk))
         data["operation"] = "revoke"
-        self.assertEqual(self.client.post(url, data, format="json").status_code, 403)
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 200)
 
     def test_undelegable_existing_permission_cannot_be_duplicated(self):
         self.role.permissions.add(Permission.objects.get(content_type__app_label="auth", codename="gitira_delete_role"))

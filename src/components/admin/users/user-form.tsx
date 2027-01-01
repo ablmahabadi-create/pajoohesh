@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Loader2, Save } from "lucide-react";
 import { Alert, AlertContent, AlertDescription, AlertIcon, AlertTitle } from "@/components/admin/metronic/ui/alert";
 import { Button } from "@/components/admin/metronic/ui/button";
@@ -11,14 +11,15 @@ import { Label } from "@/components/admin/metronic/ui/label";
 import { adminToast } from "@/components/admin/patterns/feedback";
 import { useAdminConfirm } from "@/components/admin/patterns/confirm-provider";
 import { cn } from "@/lib/admin/utils";
-import { ALLOWED_ROLES } from "@/lib/admin-session";
 import {
   ApiError,
+  changeUserRole,
   createUser,
   fieldErrors,
+  getAssignableRoles,
   setUserActive,
-  setUserRoles,
   updateUser,
+  type AssignableRole,
   type ManagedUser,
 } from "@/lib/admin/admin-api";
 
@@ -38,8 +39,6 @@ export type UserFormProps = {
   mode: Mode;
   en: boolean;
   user?: ManagedUser;
-  /** Roles the signed-in operator is allowed to grant. */
-  grantableRoles: string[];
   /** Whether the operator may edit this account at all. */
   canEdit: boolean;
   onSaved?: (user: ManagedUser) => void;
@@ -54,8 +53,10 @@ export type UserFormProps = {
  * PATCH it uses the returned record, and role/status changes are confirmed
  * through the Metronic dialog before they are sent.
  */
-export function UserForm({ mode, en, user, grantableRoles, canEdit, onSaved, onCreated }: UserFormProps) {
+export function UserForm({ mode, en, user, canEdit, onSaved, onCreated }: UserFormProps) {
   const confirm = useAdminConfirm();
+  const [assignable, setAssignable] = useState<AssignableRole[]>([]);
+  const [assignableLoading, setAssignableLoading] = useState(true);
   const [values, setValues] = useState<Values>(() =>
     user
       ? {
@@ -71,10 +72,27 @@ export function UserForm({ mode, en, user, grantableRoles, canEdit, onSaved, onC
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState("");
   const [saving, setSaving] = useState(false);
-  const [pendingRoles, setPendingRoles] = useState<string | null>(null);
+  const [pendingRoleId, setPendingRoleId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!canEdit) return;
+    const controller = new AbortController();
+    getAssignableRoles(user?.id, en, controller.signal)
+      .then((response) => {
+        if (!controller.signal.aborted) setAssignable(response.roles);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setAssignable([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setAssignableLoading(false);
+      });
+    return () => controller.abort();
+  }, [canEdit, en, user?.id]);
+
+  const assignableForForm = canEdit ? assignable : [];
 
   const text = (fa: string, english: string) => (en ? english : fa);
-  const privileged = grantableRoles.includes("Super Admin");
 
   function setField(key: keyof Values, value: string) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -141,18 +159,20 @@ export function UserForm({ mode, en, user, grantableRoles, canEdit, onSaved, onC
     adminToast.error(text("ذخیره انجام نشد", "Could not save"));
   }
 
-  async function toggleRole(role: string, next: boolean) {
-    if (!user || !canEdit || saving) return;
+  async function toggleRole(role: AssignableRole, next: boolean) {
+    if (!user || !canEdit || saving || pendingRoleId !== null) return;
+    if (next && !role.can_grant) return;
+    if (!next && !role.can_revoke) return;
     const accepted = await confirm({
       title: next ? text("افزودن نقش", "Grant role") : text("حذف نقش", "Remove role"),
       description: next
         ? text(
-            `نقش «${role}» به ${user.username} داده شود؟ دسترسی این حساب تغییر می‌کند.`,
-            `Grant “${role}” to ${user.username}? This changes what the account can do.`,
+            `نقش «${role.name}» به ${user.username} داده شود؟ دسترسی این حساب تغییر می‌کند.`,
+            `Grant “${role.name}” to ${user.username}? This changes what the account can do.`,
           )
         : text(
-            `نقش «${role}» از ${user.username} گرفته شود؟ دسترسی این حساب تغییر می‌کند.`,
-            `Remove “${role}” from ${user.username}? This changes what the account can do.`,
+            `نقش «${role.name}» از ${user.username} گرفته شود؟ دسترسی این حساب تغییر می‌کند.`,
+            `Remove “${role.name}” from ${user.username}? This changes what the account can do.`,
           ),
       confirmLabel: next ? text("افزودن", "Grant") : text("حذف", "Remove"),
       cancelLabel: text("انصراف", "Cancel"),
@@ -160,14 +180,14 @@ export function UserForm({ mode, en, user, grantableRoles, canEdit, onSaved, onC
     });
     if (!accepted) return;
     const previous = roles;
-    const wanted = next ? [...roles, role] : roles.filter((item) => item !== role);
-    setRoles(wanted);
-    setPendingRoles(role);
+    const nextRoles = next ? Array.from(new Set([...roles, role.name])) : roles.filter((item) => item !== role.name);
+    setRoles(nextRoles);
+    setPendingRoleId(role.id);
     try {
-      const updated = await setUserRoles(user.id, wanted, en);
-      setRoles(updated.roles);
-      adminToast.success(text("نقش‌ها به‌روز شد", "Roles updated"), updated.username);
-      onSaved?.(updated);
+      await changeUserRole(user.id, role.id, next ? "assign" : "revoke", en);
+      setRoles(nextRoles);
+      onSaved?.({ ...user, roles: nextRoles });
+      adminToast.success(text("نقش‌ها به‌روز شد", "Roles updated"), user.username);
     } catch (error) {
       setRoles(previous);
       adminToast.error(
@@ -175,7 +195,7 @@ export function UserForm({ mode, en, user, grantableRoles, canEdit, onSaved, onC
         error instanceof Error ? error.message : String(error),
       );
     } finally {
-      setPendingRoles(null);
+      setPendingRoleId(null);
     }
   }
 
@@ -301,43 +321,62 @@ export function UserForm({ mode, en, user, grantableRoles, canEdit, onSaved, onC
           </div>
         </CardHeader>
         <CardContent className="space-y-2 border-t border-border">
-          {(mode === "create" ? grantableRoles : ALLOWED_ROLES).map((role) => {
-            const checked = roles.includes(role);
-            const restricted = !privileged && (role === "Admin" || role === "Super Admin");
-            const disabled = saving || !canEdit || restricted || pendingRoles !== null || mode === "create" && !grantableRoles.includes(role);
-            return (
-              <label
-                key={role}
-                className={cn(
-                  "flex cursor-pointer items-center gap-2.5 rounded-md border border-border px-3 py-2 transition-colors hover:bg-muted/50",
-                  disabled && "cursor-not-allowed opacity-60",
-                )}
-              >
-                <Checkbox
-                  checked={checked}
-                  disabled={disabled}
-                  aria-label={role}
-                  onCheckedChange={(value) => {
-                    if (mode === "create") {
-                      setRoles((current) =>
-                        value ? [...current, role] : current.filter((item) => item !== role),
-                      );
-                      return;
-                    }
-                    void toggleRole(role, Boolean(value));
-                  }}
-                />
-                <span className="flex-1 text-xs">
-                  <bdi dir="ltr">{role}</bdi>
-                </span>
-                {checked ? <Check className="size-3.5 text-primary" aria-hidden /> : null}
-              </label>
-            );
-          })}
+          {assignableLoading && canEdit ? (
+            <p className="px-1 py-2 text-2xs text-muted-foreground">
+              {text("در حال بارگذاری قابل‌اطنازی…", "Loading assignable roles…")}
+            </p>
+          ) : assignableForForm.length ? (
+            assignableForForm.map((role) => {
+              const checked = roles.includes(role.name);
+              const disabled =
+                saving ||
+                !canEdit ||
+                pendingRoleId !== null ||
+                (checked && !role.can_revoke) ||
+                (!checked && !role.can_grant);
+              return (
+                <label
+                  key={role.id}
+                  className={cn(
+                    "flex cursor-pointer items-center gap-2.5 rounded-md border border-border px-3 py-2 transition-colors hover:bg-muted/50",
+                    disabled && "cursor-not-allowed opacity-60",
+                  )}
+                >
+                  <Checkbox
+                    checked={checked}
+                    disabled={disabled}
+                    aria-label={role.name}
+                    onCheckedChange={(value) => {
+                      if (mode === "create") {
+                        setRoles((current) =>
+                          value ? Array.from(new Set([...current, role.name])) : current.filter((item) => item !== role.name),
+                        );
+                        return;
+                      }
+                      void toggleRole(role, Boolean(value));
+                    }}
+                  />
+                  <span className="flex-1 text-xs">
+                    <bdi dir="ltr">{role.name}</bdi>
+                    {role.protected ? (
+                      <span className="ms-2 rounded bg-muted px-1.5 py-0.5 text-2xs text-muted-foreground">
+                        {text("محافظت‌شده", "Protected")}
+                      </span>
+                    ) : null}
+                  </span>
+                  {checked ? <Check className="size-3.5 text-primary" aria-hidden /> : null}
+                </label>
+              );
+            })
+          ) : (
+            <p className="px-1 py-2 text-2xs text-muted-foreground">
+              {text("این حساب هیچ قابل‌اطنازی برای تغییر ندارد.", "This account has no assignable role changes.")}
+            </p>
+          )}
           <p className="pt-1 text-2xs text-muted-foreground">
             {text(
-              "دادن یا گرفتن نقش‌های Super Admin و Admin فقط با Super Admin ممکن است.",
-              "Only a Super Admin can grant or remove the Super Admin and Admin roles.",
+              "سرور تعیین می‌کند چه تغییری مجاز است؛ گزینه‌های غیرفعال بازتاب نبود اجازه یا نقش محافظت‌شده است.",
+              "The server decides which changes are allowed; disabled options reflect missing authority or protected roles.",
             )}
           </p>
         </CardContent>
