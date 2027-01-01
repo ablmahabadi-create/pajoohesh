@@ -3,7 +3,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.db import DatabaseError, transaction
-from django.db.models import Q
 from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import mixins, viewsets, filters
 from django_filters.rest_framework import DjangoFilterBackend
@@ -13,7 +12,7 @@ from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
 from common.permissions import IsAdminRole
-from common.role_policy import ADMIN_PERMISSIONS, PRIVILEGED_PERMISSIONS, can_assign, can_edit_role, can_remove, require_can_manage_membership, is_last_active_admin, is_privileged, lock_active_admins, sync_membership
+from common.role_policy import PRIVILEGED_PERMISSIONS, can_assign, can_edit_role, can_remove, require_can_manage_membership, is_last_active_admin, is_privileged, lock_active_admins, sync_membership
 
 from .membership import active_assignments
 from .models import RoleMetadata
