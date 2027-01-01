@@ -567,7 +567,8 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
               ) : membersState === "error" ? (
                 <ErrorState en={en} onRetry={() => setMembersRefresh((value) => value + 1)} description={memberError || undefined} />
               ) : members?.results.length ? (
-                <AdminTableFrame>
+                <>
+                  <AdminTableFrame>
                   <TableHeader>
                     <TableRow>
                       <TableHead className="min-w-[14rem]">{text("کاربر", "User")}</TableHead>
@@ -629,6 +630,7 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
                     {text("بعدی", "Next")}
                   </Button>
                 </div>
+                </>
               ) : (
                 <AdminTableEmpty colSpan={4}>
                   {text("این نقش هنوز member hasn't.", "This role has no members yet.")}

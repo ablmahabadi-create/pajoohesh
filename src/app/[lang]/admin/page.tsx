@@ -1,719 +1,143 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { Activity, ArrowUpRight, Building2, ClipboardList, Inbox, UploadCloud, Users, type LucideIcon } from "lucide-react";
-import { useAdminAccess } from "@/components/admin/AdminAccessContext";
-import { Button } from "@/components/admin/metronic/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/metronic/ui/card";
-import { Skeleton } from "@/components/admin/metronic/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/admin/metronic/ui/tabs";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/admin/metronic/charts/chart";
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/metronic/ui/table";
-import { ErrorState } from "@/components/admin/patterns/error-state";
-import { adminDate, adminNumber } from "@/components/admin/patterns/i18n";
-import { KpiCard } from "@/components/admin/patterns/kpi-card";
-import { PageIntro } from "@/components/admin/patterns/page-intro";
-import { useServerList, type ServerListResult } from "@/components/admin/patterns/server-list";
-import { StatusBadge } from "@/components/admin/patterns/status-badge";
-import { ApiError, getAnalytics, type Analytics } from "@/lib/admin/admin-api";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Activity, ArrowUpRight, BookOpen, ClipboardList, Inbox, Layers, LayoutDashboard, RefreshCw, UploadCloud, Users, type LucideIcon } from 'lucide-react';
+import { useAdminAccess } from '@/components/admin/AdminAccessContext';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/admin/metronic/ui/tabs';
+import { Skeleton } from '@/components/admin/metronic/ui/skeleton';
+import { ErrorState } from '@/components/admin/patterns/error-state';
+import { adminDate, adminNumber } from '@/components/admin/patterns/i18n';
+import { useServerList, type ServerListResult } from '@/components/admin/patterns/server-list';
+import { StatusBadge } from '@/components/admin/patterns/status-badge';
+import { ApiError, getAnalytics, type Analytics } from '@/lib/admin/admin-api';
+import s from './dashboard.module.css';
 
-type Row = {
-  id: string | number;
-  original_title?: string;
-  title?: string;
-  title_fa?: string;
-  title_en?: string;
-  status?: string;
-  publication_status?: string;
-  review_status?: string;
-  created_at?: string;
-  action?: string;
-  actor_username?: string;
-  error_rows?: number;
-};
-
-/** Shared Metronic card frame used by every dashboard section. */
-function Panel({
-  title,
-  description,
-  href,
-  linkLabel,
-  children,
-}: {
-  title: string;
-  description: string;
-  href: string;
-  linkLabel: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Card className="h-full gap-0">
-      <CardHeader className="min-h-14 items-start gap-2 px-4 py-3">
-        <div className="min-w-0 space-y-0.5">
-          <CardTitle className="text-sm font-semibold">{title}</CardTitle>
-          <CardDescription className="text-xs leading-relaxed">{description}</CardDescription>
-        </div>
-        <Button asChild variant="ghost" size="sm" className="shrink-0">
-          <Link href={href}>
-            {linkLabel}
-            <ArrowUpRight aria-hidden />
-          </Link>
-        </Button>
-      </CardHeader>
-      <CardContent className="min-w-0 px-4 py-3">{children}</CardContent>
-    </Card>
-  );
+type Row = {id:string|number; original_title?:string; title?:string;title_fa?:string;title_en?:string; status?:string; publication_status?:string;review_status?:string;created_at?:string;action?:string;actor_username?:string;error_rows?:number};
+type Source = ServerListResult<Row>;
+function Panel({title, note, children, action}:{title:string;note?:string;children:ReactNode;action?:ReactNode}) {
+ return <section className={s.panel}><header><div><h3>{title}</h3>{note && <p>{note}</p>}</div>{action}</header>{children}</section>
+}
+function SourceState({source,en}:{source:Source;en:boolean}) {
+ if(source.state==='denied')return <ErrorState en={en} denied/>;
+ if(source.state==='expired'||source.state==='error')return <ErrorState en={en} onRetry={source.retry}/>;
+ return <Skeleton className="h-24 w-full" role="status" aria-label={en?'Loading':'در حال دریافت'}/>;
 }
 
-/** Loading skeleton, denied and retry states for one dashboard source. */
-function PanelState({
-  source,
-  en,
-  loadingRows = 3,
-}: {
-  source: ServerListResult<Row>;
-  en: boolean;
-  loadingRows?: number;
-}) {
-  if (source.state === "loading" || source.state === "idle") {
-    return (
-      <div className="space-y-2.5" role="status" aria-label={en ? "Loading" : "در حال بارگذاری"}>
-        {Array.from({ length: loadingRows }).map((_, index) => (
-          <Skeleton key={index} className="h-5 w-full" />
-        ))}
-      </div>
-    );
-  }
-  if (source.state === "denied") return <ErrorState en={en} denied />;
-  if (source.state === "error" || source.state === "expired") return <ErrorState en={en} onRetry={source.retry} />;
-  return null;
+function ActivityPanel({source,en,href}:{source:Source;en:boolean;href:string}){
+ const [action,setAction]=useState('');
+ const t=(fa:string,eng:string)=>en?eng:fa;
+ const n=(v:number)=>adminNumber(v,en);
+ const rows=source.data?.results??[];
+ const options=Array.from(new Set(rows.map(r=>r.action).filter((v):v is string=>!!v)));
+ const selected=options.includes(action)?action:'';
+ const filtered=rows.filter(r=>!selected||r.action===selected);
+ const hours=Array<number>(24).fill(0);
+ for(const row of filtered){
+ const date=new Date(row.created_at??'');
+ if(Number.isFinite(date.getTime()))hours[date.getHours()]++;
+ }
+ const peak=Math.max(...hours);
+ const total=hours.reduce((a,b)=>a+b,0);
+ return <Panel title={t('ساعت‌های فعالیت','Activity by hour')} note={t(`بر اساس ${n(total)} رویداد زمان‌دار از ${n(rows.length)} ردیف دریافتی · ساعت محلی مرورگر`,`${n(total)} timestamped events from ${n(rows.length)} loaded rows · browser local time`)} action={<Link href={href}>{t('گزارش کامل','Full log')}</Link>}>
+ {!source.data?<SourceState source={source} en={en}/>:!rows.length?<p>{t('رویدادی ثبت نشده است.','No events recorded.')}</p>:<>
+ <select aria-label={t('نوع رویداد','Event type')} value={selected} onChange={e=>setAction(e.target.value)}><option value="">{t('همهٔ رویدادها','All events')}</option>{options.map(v=><option key={v}>{v}</option>)}</select>
+ {peak>0&&<div className={s.hours} dir="ltr">{hours.map((value,hour)=><div key={hour} title={`${n(hour)}:00 • ${n(value)}`} aria-label={`${n(hour)}:00 • ${n(value)}`} role="img"><span>{value?n(value):''}</span><i style={{height:`${value/peak*68}%`}}/><small>{hour%3===0?n(hour):''}</small></div>)}</div>}
+ <div className={s.scroll}>{filtered.map(row=><div key={row.id} className={s.row}><StatusBadge value={row.action} en={en}/><bdi>{row.actor_username||'—'}</bdi><small>{adminDate(row.created_at,en)}</small></div>)}</div></>}
+ </Panel>
 }
 
-export default function Dashboard() {
-  const en = usePathname()?.startsWith("/en/") ?? false;
-  const lang = en ? "en" : "fa";
-  const { caps } = useAdminAccess();
-  const adminHref = (path: string) => `/${lang}/admin${path}`;
-  const text = (fa: string, english: string) => (en ? english : fa);
-
-  // Every widget reads a real DRF endpoint and is gated by the same capability
-  // that guards the corresponding page. No placeholder numbers are rendered.
-  const queue = useServerList<Row>({
-    endpoint: "/editorial/opportunities/",
-    params: { queue: "all" },
-    page: 1,
-    pageSize: 5,
-    enabled: caps.canReview,
-  });
-  const inbox = useServerList<Row>({
-    endpoint: "/editorial/submissions/",
-    params: {},
-    page: 1,
-    pageSize: 5,
-    enabled: caps.canAccessInbox,
-  });
-  const imports = useServerList<Row>({
-    endpoint: "/editorial/import/batches/",
-    params: {},
-    page: 1,
-    pageSize: 100,
-    enabled: caps.canUseImports,
-  });
-  const audit = useServerList<Row>({
-    endpoint: "/editorial/audit-logs/",
-    params: {},
-    page: 1,
-    pageSize: 5,
-    enabled: caps.isAdmin,
-  });
-  const users = useServerList<Row>({
-    endpoint: "/admin/users/",
-    params: {},
-    page: 1,
-    pageSize: 1,
-    enabled: caps.isAdmin,
-  });
-  const [analytics, setAnalytics] = useState<Analytics | null>(null);
-  const [analyticsState, setAnalyticsState] = useState<"loading" | "ready" | "denied" | "error">("loading");
-  const [analyticsRefresh, setAnalyticsRefresh] = useState(0);
-  const [dashboardTab, setDashboardTab] = useState("overview");
-
-  useEffect(() => {
-    if (!caps.isAdmin) return;
-    const controller = new AbortController();
-    getAnalytics(en, controller.signal)
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        setAnalytics(data);
-        setAnalyticsState("ready");
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setAnalyticsState(error instanceof ApiError && error.status === 403 ? "denied" : "error");
-      });
-    return () => controller.abort();
-  }, [caps.isAdmin, en, analyticsRefresh]);
-
-  const retryAnalytics = () => setAnalyticsRefresh((value) => value + 1);
-
-  const metrics: { label: string; detail: string; source: ServerListResult<Row>; path: string; icon: LucideIcon }[] = [
-    ...(caps.canReview
-      ? [
-          {
-            label: text("صف فرصت‌ها", "Opportunity queue"),
-            detail: text("پیش‌نویس‌ها و نسخه‌ها", "Drafts and revisions"),
-            source: queue,
-            path: "/queue",
-            icon: ClipboardList,
-          },
-        ]
-      : []),
-    ...(caps.canAccessInbox
-      ? [
-          {
-            label: text("پیشنهادهای فرصت", "Opportunity suggestions"),
-            detail: text("همه وضعیت‌ها", "All statuses"),
-            source: inbox,
-            path: "/inbox",
-            icon: Inbox,
-          },
-        ]
-      : []),
-    ...(caps.isAdmin
-      ? [
-          {
-            label: text("کاربران", "Users"),
-            detail: text("همه حساب‌ها", "All accounts"),
-            source: users,
-            path: "/users",
-            icon: Users,
-          },
-          {
-            label: text("رویدادهای ثبت‌شده", "Recorded events"),
-            detail: text("همه فعالیت‌ها", "All activity"),
-            source: audit,
-            path: "/audit",
-            icon: Activity,
-          },
-        ]
-      : []),
-  ];
-
-  const errorBatches = (imports.data?.results ?? []).filter(
-    (item) => typeof item.error_rows === "number" && item.error_rows > 0,
-  );
-
-  const contentChartData = analytics
-    ? [
-        { key: "opportunities", label: text("فرصت‌ها", "Opportunities"), value: analytics.content.opportunities },
-        { key: "conferences", label: text("همایش‌ها", "Conferences"), value: analytics.content.conferences },
-        { key: "research_needs", label: text("نیازهای پژوهشی", "Research needs"), value: analytics.content.research_needs },
-        { key: "organizations", label: text("سازمان‌ها", "Organizations"), value: analytics.content.organizations },
-      ]
-    : [];
-  const userChartData = analytics
-    ? [
-        { name: text("فعال", "Active"), value: analytics.users.active, fill: "var(--primary)" },
-        {
-          name: text("غیرفعال", "Inactive"),
-          value: Math.max(0, analytics.users.total - analytics.users.active),
-          fill: "var(--muted-foreground)",
-        },
-      ]
-    : [];
-  const dashboardTabs = [
-    { id: "overview", label: text("نمای کلی", "Overview") },
-    ...(caps.canAccessContent ? [{ id: "content", label: text("محتوا", "Content") }] : []),
-    ...(caps.isAdmin ? [{ id: "users", label: text("کاربران", "Users") }] : []),
-    ...(caps.isAdmin ? [{ id: "activity", label: text("فعالیت", "Activity") }] : []),
-  ];
-
-  const quickLinks: { href: string; label: string; icon: LucideIcon }[] = [
-    ...(caps.canAccessContent
-      ? [{ href: adminHref("/content"), label: text("مدیریت محتوا", "Manage content"), icon: ArrowUpRight }]
-      : []),
-    ...(caps.canUseImports
-      ? [{ href: adminHref("/imports"), label: text("ورود گروهی", "Bulk import"), icon: UploadCloud }]
-      : []),
-    ...(caps.canReview
-      ? [{ href: adminHref("/queue"), label: text("صف تحریریه", "Editorial queue"), icon: ArrowUpRight }]
-      : []),
-  ];
-
-  return (
-    <section className="min-w-0 space-y-5">
-      <PageIntro
-        description={text(
-          "صف‌های جاری و ورودی‌های تازه را بررسی کنید و به کارهای مدیریت برسید.",
-          "Review current queues and new submissions, then continue with administrative work.",
-        )}
-        actions={
-          quickLinks.length ? (
-            <>
-              {quickLinks.map(({ href, label, icon: Icon }) => (
-                <Button asChild key={href} variant="outline" size="sm">
-                  <Link href={href}>
-                    <Icon aria-hidden />
-                    {label}
-                  </Link>
-                </Button>
-              ))}
-            </>
-          ) : undefined
-        }
-      />
-
-      {metrics.length ? (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-          {metrics.map(({ label, detail, source, path, icon }) => (
-            <KpiCard
-              key={path}
-              label={label}
-              detail={detail}
-              icon={icon}
-              href={adminHref(path)}
-              loading={source.state === "loading" || source.state === "idle"}
-              value={typeof source.data?.count === "number" ? adminNumber(source.data.count, en) : "—"}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {dashboardTabs.length > 1 ? (
-        <Tabs value={dashboardTab} onValueChange={setDashboardTab} dir={en ? "ltr" : "rtl"}>
-          <TabsList>
-            {dashboardTabs.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id}>
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          <TabsContent value="overview" className="space-y-3.5">
-            {caps.isAdmin ? (
-              <Card>
-                <CardHeader className="flex-wrap">
-                  <div className="min-w-0">
-                    <CardTitle className="text-sm">{text("خلاصهٔ سازمان", "Organisation overview")}</CardTitle>
-                    <CardDescription className="mt-1 text-xs">
-                      {text("تعداد واقعی حساب‌ها و محتوای ثبت‌شده در سرور.", "Live counts of accounts and content recorded on the server.")}
-                    </CardDescription>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={retryAnalytics}>
-                    {text("به‌روزرسانی", "Refresh")}
-                  </Button>
-                </CardHeader>
-                <CardContent className="space-y-4 border-t border-border">
-                  {analyticsState === "loading" ? (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {Array.from({ length: 6 }).map((_, index) => (
-                        <Skeleton key={index} className="h-24 w-full" />
-                      ))}
-                    </div>
-                  ) : analyticsState === "denied" ? (
-                    <ErrorState en={en} denied />
-                  ) : analyticsState === "error" || !analytics ? (
-                    <ErrorState en={en} onRetry={retryAnalytics} />
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        <KpiCard
-                          label={text("کاربران", "Users")}
-                          value={adminNumber(analytics.users.total, en)}
-                          detail={`${adminNumber(analytics.users.active, en)} ${text("فعال", "active")}`}
-                          icon={Users}
-                          href={adminHref("/users")}
-                        />
-                        <KpiCard
-                          label={text("فرصت‌ها", "Opportunities")}
-                          value={adminNumber(analytics.counts.opportunities, en)}
-                          detail={text("فرصت ثبت‌شده", "Recorded opportunities")}
-                          icon={ClipboardList}
-                          href={adminHref("/content")}
-                        />
-                        <KpiCard
-                          label={text("همایش‌ها", "Conferences")}
-                          value={adminNumber(analytics.counts.conferences, en)}
-                          detail={text("همایش ثبت‌شده", "Recorded conferences")}
-                          icon={Inbox}
-                          href={adminHref("/content")}
-                        />
-                        <KpiCard
-                          label={text("نیازهای پژوهشی", "Research needs")}
-                          value={adminNumber(analytics.counts.research_needs, en)}
-                          detail={text("نیاز ثبت‌شده", "Recorded research needs")}
-                          icon={ClipboardList}
-                          href={adminHref("/content")}
-                        />
-                        <KpiCard
-                          label={text("سازمان‌ها", "Organizations")}
-                          value={adminNumber(analytics.counts.organizations, en)}
-                          detail={text("سازمان ثبت‌شده", "Recorded organizations")}
-                          icon={Building2}
-                          href={adminHref("/content")}
-                        />
-                        <KpiCard
-                          label={text("رویدادهای فعالیت", "Audit events")}
-                          value={adminNumber(analytics.counts.audit_logs, en)}
-                          detail={text("ثبت‌شده در گزارش فعالیت", "Recorded in the activity log")}
-                          icon={Activity}
-                          href={adminHref("/audit")}
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                        <div className="rounded-xl border border-border bg-muted/30 p-3">
-                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-xs font-semibold">{text("ترکیب محتوا", "Content mix")}</p>
-                            <p className="text-2xs text-muted-foreground">{text("تعداد هر نوع در سرور", "Counts from the server")}</p>
-                          </div>
-                          <ChartContainer
-                            config={{ value: { label: text("تعداد", "Count"), color: "var(--primary)" } }}
-                            className="h-64"
-                          >
-                            <BarChart data={contentChartData}>
-                              <defs>
-                                <linearGradient id="contentGradient" x1="0" y1="0" x2="0" y2="1">
-                                  <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.95} />
-                                  <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.45} />
-                                </linearGradient>
-                              </defs>
-                              <CartesianGrid vertical={false} />
-                              <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                              <YAxis allowDecimals={false} width={44} />
-                              <ChartTooltip content={<ChartTooltipContent />} />
-                              <Bar dataKey="value" radius={[4, 4, 0, 0]} fill="url(#contentGradient)" />
-                            </BarChart>
-                          </ChartContainer>
-                        </div>
-                        <div className="rounded-xl border border-border bg-muted/30 p-3">
-                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-xs font-semibold">{text("وضعیت حساب‌ها", "Account status")}</p>
-                            <p className="text-2xs text-muted-foreground">{text("نسبت فعال و غیرفعال", "Active and inactive split")}</p>
-                          </div>
-                          <ChartContainer
-                            config={{
-                              active: { label: text("فعال", "Active"), color: "var(--primary)" },
-                              inactive: { label: text("غیرفعال", "Inactive"), color: "var(--muted-foreground)" },
-                            }}
-                            className="h-64"
-                          >
-                            <PieChart>
-                              <Pie data={userChartData} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={2}>
-                                {userChartData.map((entry) => (
-                                  <Cell key={entry.name} fill={entry.fill} />
-                                ))}
-                              </Pie>
-                              <ChartTooltip content={<ChartTooltipContent />} />
-                            </PieChart>
-                          </ChartContainer>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            ) : null}
-
-            <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-              {caps.isAdmin ? (
-                <Panel
-                  title={text("آخرین فعالیت‌ها", "Recent activity")}
-                  description={text("رویدادهای ثبت‌شده در گزارش فعالیت", "Events recorded in the activity log")}
-                  href={adminHref("/audit")}
-                  linkLabel={text("گزارش کامل", "Full log")}
-                >
-                  {audit.state === "ready" ? (
-                    (audit.data?.results ?? []).length ? (
-                      <div className="w-full overflow-x-auto">
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead>{text("زمان", "Time")}</TableHead>
-                              <TableHead>{text("عامل", "Actor")}</TableHead>
-                              <TableHead>{text("عملیات", "Action")}</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {(audit.data?.results ?? []).slice(0, 5).map((row) => (
-                              <TableRow key={row.id}>
-                                <TableCell className="whitespace-nowrap text-muted-foreground">
-                                  {adminDate(row.created_at, en)}
-                                </TableCell>
-                                <TableCell className="max-w-[10rem] truncate">
-                                  <bdi dir="auto">{row.actor_username || "—"}</bdi>
-                                </TableCell>
-                                <TableCell className="max-w-[12rem] truncate">
-                                  <StatusBadge value={row.action} en={en} />
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">{text("رویدادی برای نمایش نیست.", "No events to show.")}</p>
-                    )
-                  ) : (
-                    <PanelState source={audit} en={en} />
-                  )}
-                </Panel>
-              ) : null}
-
-              {caps.canUseImports ? (
-                <Panel
-                  title={text("دسته‌های ورود با خطا", "Import batches with errors")}
-                  description={text("دسته‌هایی که ردیف ناموفق دارند", "Batches that reported failed rows")}
-                  href={adminHref("/imports")}
-                  linkLabel={text("ورود گروهی", "Bulk import")}
-                >
-                  {imports.state === "ready" ? (
-                    errorBatches.length ? (
-                      <div className="w-full overflow-x-auto">
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead>{text("دسته", "Batch")}</TableHead>
-                              <TableHead>{text("وضعیت", "Status")}</TableHead>
-                              <TableHead>{text("ردیف‌های ناموفق", "Failed rows")}</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {errorBatches.slice(0, 5).map((row) => (
-                              <TableRow key={row.id}>
-                                <TableCell className="max-w-[12rem] truncate">
-                                  <bdi dir="ltr">{String(row.id)}</bdi>
-                                </TableCell>
-                                <TableCell>
-                                  <StatusBadge value={row.status} en={en} />
-                                </TableCell>
-                                <TableCell>{adminNumber(Number(row.error_rows), en)}</TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        {text("هیچ دسته‌ای با ردیف ناموفق ثبت نشده است.", "No batch has failed rows.")}
-                      </p>
-                    )
-                  ) : (
-                    <PanelState source={imports} en={en} />
-                  )}
-                </Panel>
-              ) : null}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="content" className="space-y-3.5">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">{text("ترکیب محتوا", "Content mix")}</CardTitle>
-                <CardDescription className="mt-1 text-xs">
-                  {text("فرصت‌ها، همایش‌ها، نیازهای پژوهشی و سازمان‌ها.", "Opportunities, conferences, research needs, and organizations.")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ChartContainer
-                  config={{ value: { label: text("تعداد", "Count"), color: "var(--primary)" } }}
-                  className="h-80"
-                >
-                  <BarChart data={contentChartData} layout="vertical" margin={{ left: 8 }}>
-                    <CartesianGrid horizontal={false} />
-                    <XAxis type="number" allowDecimals={false} />
-                    <YAxis type="category" dataKey="label" width={160} tickLine={false} axisLine={false} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="value" radius={[0, 4, 4, 0]} fill="var(--primary)" />
-                  </BarChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="users" className="space-y-3.5">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">{text("وضعیت حساب‌ها", "Account status")}</CardTitle>
-                <CardDescription className="mt-1 text-xs">
-                  {text("تعداد حساب‌ها و نسبت کاربران فعال.", "Total accounts and the share of active users.")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ChartContainer
-                  config={{
-                    active: { label: text("فعال", "Active"), color: "var(--primary)" },
-                    inactive: { label: text("غیرفعال", "Inactive"), color: "var(--muted-foreground)" },
-                  }}
-                  className="h-80"
-                >
-                  <PieChart>
-                    <Pie data={userChartData} dataKey="value" nameKey="name" innerRadius={80} outerRadius={120} paddingAngle={2}>
-                      {userChartData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                  </PieChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="activity" className="space-y-3.5">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">{text("آخرین رویدادها", "Recent events")}</CardTitle>
-                <CardDescription className="mt-1 text-xs">{text("از گزارش فعالیت‌ها." , "From the activity log.")}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {audit.state === "ready" ? (
-                  (audit.data?.results ?? []).length ? (
-                    <div className="w-full overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>{text("زمان", "Time")}</TableHead>
-                            <TableHead>{text("عامل", "Actor")}</TableHead>
-                            <TableHead>{text("عملیات", "Action")}</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {(audit.data?.results ?? []).map((row) => (
-                            <TableRow key={row.id}>
-                              <TableCell className="whitespace-nowrap text-muted-foreground">
-                                {adminDate(row.created_at, en)}
-                              </TableCell>
-                              <TableCell className="max-w-[10rem] truncate">
-                                <bdi dir="auto">{row.actor_username || "—"}</bdi>
-                              </TableCell>
-                              <TableCell className="max-w-[12rem] truncate">
-                                <StatusBadge value={row.action} en={en} />
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">{text("رویدادی برای نمایش نیست.", "No events to show.")}</p>
-                  )
-                ) : (
-                  <PanelState source={audit} en={en} />
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      ) : (
-        <div className="space-y-3.5">
-          {caps.isAdmin ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">{text("خلاصهٔ سازمان", "Organisation overview")}</CardTitle>
-                <CardDescription className="mt-1 text-xs">
-                  {text("تعداد واقعی حساب‌ها و محتوای ثبت‌شده در سرور.", "Live counts of accounts and content recorded on the server.")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4 border-t border-border">
-                {analyticsState === "loading" ? (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {Array.from({ length: 6 }).map((_, index) => (
-                      <Skeleton key={index} className="h-24 w-full" />
-                    ))}
-                  </div>
-                ) : analyticsState === "denied" ? (
-                  <ErrorState en={en} denied />
-                ) : analyticsState === "error" || !analytics ? (
-                  <ErrorState en={en} onRetry={retryAnalytics} />
-                ) : (
-                  <>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      <KpiCard
-                        label={text("کاربران", "Users")}
-                        value={adminNumber(analytics.users.total, en)}
-                        detail={`${adminNumber(analytics.users.active, en)} ${text("فعال", "active")}`}
-                        icon={Users}
-                        href={adminHref("/users")}
-                      />
-                      <KpiCard
-                        label={text("فرصت‌ها", "Opportunities")}
-                        value={adminNumber(analytics.counts.opportunities, en)}
-                        detail={text("فرصت ثبت‌شده", "Recorded opportunities")}
-                        icon={ClipboardList}
-                        href={adminHref("/content")}
-                      />
-                      <KpiCard
-                        label={text("همایش‌ها", "Conferences")}
-                        value={adminNumber(analytics.counts.conferences, en)}
-                        detail={text("همایش ثبت‌شده", "Recorded conferences")}
-                        icon={Inbox}
-                        href={adminHref("/content")}
-                      />
-                      <KpiCard
-                        label={text("نیازهای پژوهشی", "Research needs")}
-                        value={adminNumber(analytics.counts.research_needs, en)}
-                        detail={text("نیاز ثبت‌شده", "Recorded research needs")}
-                        icon={ClipboardList}
-                        href={adminHref("/content")}
-                      />
-                      <KpiCard
-                        label={text("سازمان‌ها", "Organizations")}
-                        value={adminNumber(analytics.counts.organizations, en)}
-                        detail={text("سازمان ثبت‌شده", "Recorded organizations")}
-                        icon={Building2}
-                        href={adminHref("/content")}
-                      />
-                      <KpiCard
-                        label={text("رویدادهای فعالیت", "Audit events")}
-                        value={adminNumber(analytics.counts.audit_logs, en)}
-                        detail={text("ثبت‌شده در گزارش فعالیت", "Recorded in the activity log")}
-                        icon={Activity}
-                        href={adminHref("/audit")}
-                      />
-                    </div>
-                    <div className="rounded-xl border border-border bg-muted/30 p-3">
-                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold">{text("ترکیب محتوا", "Content mix")}</p>
-                        <p className="text-2xs text-muted-foreground">{text("تعداد هر نوع در سرور", "Counts from the server")}</p>
-                      </div>
-                      <div className="space-y-2.5">
-                        {contentChartData.map((item) => (
-                          <Link key={item.key} href={adminHref("/content")} className="block rounded-md px-1 py-1 hover:bg-background/60">
-                            <div className="mb-1 flex items-center justify-between gap-2 text-2xs">
-                              <span>{item.label}</span>
-                              <bdi dir="ltr">{adminNumber(item.value, en)}</bdi>
-                            </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-border">
-                              <div
-                                className="h-full rounded-full bg-primary"
-                                style={{ width: `${Math.min(100, (item.value / Math.max(1, ...contentChartData.map((entry) => entry.value))) * 100)}%` }}
-                              />
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          ) : null}
-        </div>
-      )}
-
-      {caps.isAdmin && (users.state === "error" || users.state === "denied" || users.state === "expired") ? (
-        <Panel
-          title={text("آمار کاربران", "User count")}
-          description={text("تعداد حساب‌های ثبت‌شده", "Number of registered accounts")}
-          href={adminHref("/users")}
-          linkLabel={text("کاربران", "Users")}
-        >
-          <PanelState source={users} en={en} loadingRows={1} />
-        </Panel>
-      ) : null}
-    </section>
-  );
+export default function Dashboard(){
+ const en=usePathname()?.startsWith('/en/')??false;
+ const {caps:c}=useAdminAccess();
+ const t=(fa:string,eng:string)=>en?eng:fa;
+ const n=(v:number)=>adminNumber(v,en);
+ const href=(path:string)=>`/${en?'en':'fa'}/admin/${path}`;
+ const queue=useServerList<Row>({endpoint:'/editorial/opportunities/',params:{queue:'all'},page:1,pageSize:5,enabled:c.canReview});
+ const inbox=useServerList<Row>({endpoint:'/editorial/submissions/',params:{},page:1,pageSize:5,enabled:c.canAccessInbox});
+ const imports=useServerList<Row>({endpoint:'/editorial/import/batches/',params:{},page:1,pageSize:100,enabled:c.canUseImports});
+ const audit=useServerList<Row>({endpoint:'/editorial/audit-logs/',params:{},page:1,pageSize:100,enabled:c.isAdmin});
+ const users=useServerList<Row>({endpoint:'/admin/users/',params:{},page:1,pageSize:1,enabled:c.isAdmin});
+ const [version,refresh]=useState(0);
+ const [snapshot,setSnapshot]=useState<{version:number;en:boolean;data?:Analytics;error?:'denied'|'error';time?:string}>();
+ const [ranked,setRanked]=useState(false);
+ const [tab,setTab]=useState('overview');
+ useEffect(()=>{
+ if(!c.isAdmin)return;
+ const controller=new AbortController();
+ getAnalytics(en,controller.signal).then(data=>{
+ if(!controller.signal.aborted)setSnapshot({version,en,data,time:new Date().toISOString()});
+ }).catch((err:unknown)=>{
+ if(!controller.signal.aborted)setSnapshot({version,en,error:err instanceof ApiError&&err.status===403?'denied':'error'});
+ });
+ return ()=>controller.abort();
+ },[c.isAdmin,en,version]);
+ const current=c.isAdmin&&snapshot?.version===version&&snapshot.en===en?snapshot:undefined;
+ const data=current?.data;
+ const retry=()=>refresh(v=>v+1);
+ const refreshAll=()=>{retry();for(const src of [queue,inbox,imports,audit,users])if(src.state!=='idle')src.retry()};
+ const pending=c.isAdmin&&!current||[queue,inbox,imports,audit,users].some(src=>src.state==='loading');
+ const analyticsState=current?.error?<ErrorState en={en} denied={current.error==='denied'} onRetry={current.error==='error'?retry:undefined}/>:<Skeleton className="h-48 w-full" role="status" aria-label={t('دریافت آمار','Loading analytics')}/>;
+ const metrics:[boolean,string,string,LucideIcon,Source][]=[
+ [c.canReview,'queue',t('صف فرصت‌ها','Opportunity queue'),ClipboardList,queue],
+ [c.canAccessInbox,'inbox',t('پیشنهادهای فرصت','Suggestions'),Inbox,inbox],
+ [c.isAdmin,'users',t('حساب‌های کاربری','Accounts'),Users,users],
+ [c.isAdmin,'audit',t('رویدادهای ثبت‌شده','Logged events'),Activity,audit]];
+ const operations=c.canReview||c.canAccessInbox||c.canUseImports;
+ const tabs:[boolean,string,string,LucideIcon][]=[
+ [true,'overview',t('نمای کلی','Overview'),LayoutDashboard],
+ [c.isAdmin&&c.canAccessContent,'content',t('تحلیل محتوا','Content'),BookOpen],
+ [operations,'operations',t('تحریریه و ورود داده','Editorial & imports'),Layers],
+ [c.isAdmin,'activity',t('فعالیت‌ها','Activity'),Activity]];
+ const categories=data?[
+ {label:t('فرصت‌ها','Opportunities'),value:data.content.opportunities,color:'#109b87'},
+ {label:t('همایش‌ها','Conferences'),value:data.content.conferences,color:'#5085d4'},
+ {label:t('نیازهای پژوهشی','Research needs'),value:data.content.research_needs,color:'#9671cb'},
+ {label:t('سازمان‌ها','Organizations'),value:data.content.organizations,color:'#de9942'}]:[];
+ const total=categories.reduce((sum,r)=>sum+r.value,0);
+ const percent=(value:number,base:number)=>base?new Intl.NumberFormat(en?'en':'fa-IR',{style:'percent',maximumFractionDigits:1}).format(value/base):'—';
+ const active=data?.users.active??0;
+ const accounts=data?.users.total??0;
+ const batches=imports.data?.results??[];
+ const known=batches.filter(r=>typeof r.error_rows==='number');
+ const errors=known.filter(r=>Number(r.error_rows)>0);
+ const open=(path:string,label=t('مشاهده همه','View all'))=><Link href={href(path)}>{label}<ArrowUpRight size={15} aria-hidden/></Link>;
+ const editorial=<div className={s.grid}>{metrics.filter(([allowed,,, ,src])=>allowed&&(src===queue||src===inbox)).map(([,path,label,,src])=><Panel key={path} title={label} note={t('تا پنج ردیف از صفحهٔ اول','Up to five rows from page one')} action={open(path)}>
+ {!src.data?<SourceState source={src} en={en}/>:src.data.results.length?src.data.results.map(row=><div key={row.id} className={s.row}><bdi>{(en?row.title_en:row.title_fa)||row.original_title||row.title||row.title_fa||row.title_en||`#${row.id}`}</bdi><StatusBadge value={row.review_status||row.publication_status||row.status} en={en}/></div>):<p>{t('موردی وجود ندارد.','No entries.')}</p>}
+ </Panel>)}</div>;
+ const importReport=c.canUseImports&&<Panel title={t('کنترل ورود گروهی','Import quality')} action={open('imports',t('مدیریت ورود','Manage imports'))}>
+ {!imports.data?<SourceState source={imports} en={en}/>:!known.length?<p>{t('داده‌ای برای ارزیابی خطا وجود ندارد.','No error counts available.')}</p>:<><strong>{t(`${n(errors.length)} بسته با ردیف خطادار از ${n(known.length)} بستهٔ قابل ارزیابی`,`${n(errors.length)} of ${n(known.length)} measured batches contain errors`)}</strong><p>{t(`نمونه: ${n(batches.length)} بسته از ${n(imports.data.count)} بسته`, `Sample: ${n(batches.length)} of ${n(imports.data.count)} batches`)}</p><div className={s.track}><i style={{width:`${errors.length/known.length*100}%`,background:'var(--destructive)'}}/></div><div className={s.scroll}>{errors.map(row=><div className={s.row} key={row.id}><bdi>#{row.id}</bdi><StatusBadge value={row.status} en={en}/><span>{n(Number(row.error_rows))} {t('ردیف خطادار','error rows')}</span></div>)}</div></>}
+ </Panel>;
+ return <section className={s.dashboard} dir={en?'ltr':'rtl'}>
+ <header className={s.hero}>
+ <svg viewBox="0 0 540 160" preserveAspectRatio="none" aria-hidden>{Array.from({length:25},(_,i)=><path key={i} d={`M0 ${108+i*3} C125 ${-100+i*6} 176 ${260-i*6} 300 ${80+i*3} S460 ${-32+i*8} 540 ${44+i*6}`}/>)}</svg>
+ <div><small><i/>{t('گیتیرا  /  مرکز مدیریت پژوهش','GITIRA  /  RESEARCH ADMIN')}</small><h2>{t('پایش پژوهش و تحریریه','Research & editorial monitor')}</h2><p aria-live="polite">{current?.time?t('دریافت آمار: ','Analytics loaded: ')+adminDate(current.time,en):pending?t('در حال دریافت داده‌ها…','Loading data…'):t('دسترسی‌های مدیریتی','Admin shortcuts')}</p></div>
+ <nav>{c.canAccessContent&&open('content',t('مدیریت محتوا','Manage content'))}{c.canUseImports&&<Link href={href('imports')}><UploadCloud size={16}/>{t('ورود گروهی','Bulk import')}</Link>}<button type="button" onClick={refreshAll} disabled={pending} aria-label={t('به‌روزرسانی همه','Refresh all')} title={t('به‌روزرسانی همه','Refresh all')}><RefreshCw size={16}/></button></nav>
+ </header>
+ <div className={s.metrics}>{metrics.map(([allowed,path,label,Icon,source])=>allowed&&<Link key={path} href={href(path)}><span><Icon size={19}/></span><div>{label}<strong>{source.data?n(source.data.count):source.state==='loading'?'…':'—'}</strong></div><ArrowUpRight size={16}/></Link>)}</div>
+ {c.isAdmin&&['error','expired','denied'].includes(users.state)&&<SourceState source={users} en={en}/>}
+ <Tabs dir={en?'ltr':'rtl'} value={tabs.some(([ok,id])=>ok&&id===tab)?tab:'overview'} onValueChange={setTab}>
+ <TabsList className={s.tabs} aria-label={t('بخش‌های داشبورد','Dashboard sections')}>{tabs.map(([allowed,id,label,Icon])=>allowed&&<TabsTrigger key={id} value={id}><Icon size={16}/>{label}</TabsTrigger>)}</TabsList>
+ <TabsContent value="overview">
+ {c.isAdmin?(data?<div className={s.split}>
+ <Panel title={t('ترکیب پایگاه پژوهش','Research index')} note={t('سهم هر گروه از مجموع چهار دسته','Share across four categories')} action={c.canAccessContent&&<button onClick={()=>setTab('content')}>{t('مقایسه','Compare')}<ArrowUpRight size={15}/></button>}>
+ <div className={s.total}>{n(total)} <small>{t('رکورد','records')}</small></div>
+ <div className={s.stack} aria-hidden>{categories.map(r=><i key={r.label} style={{flex:r.value,background:r.color}}/>)}</div>
+ {categories.map(r=><div key={r.label} className={s.legend}><i style={{background:r.color}}/>{r.label}<strong>{n(r.value)}</strong><small>{percent(r.value,total)}</small></div>)}
+ </Panel>
+ <Panel title={t('وضعیت حساب‌ها','Account status')} note={t('بر اساس فعال بودن حساب، نه آخرین ورود','Enabled accounts, not recent logins')} action={open('users',t('کاربران','Users'))}>
+ <div className={s.ring} style={{background:`conic-gradient(var(--primary) ${accounts?active/accounts*360:0}deg,var(--muted) 0)`}}><div><strong>{percent(active,accounts)}</strong><small>{t('حساب فعال','Enabled')}</small></div></div>
+ <div className={s.legend}><i/>{t('فعال','Active')}<strong>{n(active)}</strong></div><div className={s.legend}><i style={{background:'var(--muted-foreground)'}}/>{t('غیرفعال','Inactive')}<strong>{n(accounts-active)}</strong></div>
+ </Panel></div>:analyticsState):editorial}
+ <div className={s.grid}>{c.isAdmin&&<Panel title={t('رویدادهای ثبت‌شده','Logged events')} action={<button onClick={()=>setTab('activity')}>{t('تحلیل ساعتی','Hourly analysis')}<Activity size={16}/></button>}>
+ {!audit.data?<SourceState source={audit} en={en}/>:audit.data.results.length?audit.data.results.slice(0,5).map(r=><div className={s.row} key={r.id}><StatusBadge value={r.action} en={en}/><bdi>{r.actor_username||'—'}</bdi><small>{adminDate(r.created_at,en)}</small></div>):<p>{t('رویدادی ثبت نشده است.','No events.')}</p>}</Panel>}{importReport}</div>
+ </TabsContent>
+ {c.isAdmin&&c.canAccessContent&&<TabsContent value="content">{data?<Panel title={t('مقایسهٔ تعداد رکوردها','Compare record counts')} note={t('طول هر نوار نسبت به بزرگ‌ترین گروه است.','Bars are scaled to the largest group.')} action={open('content',t('مدیریت محتوا','Manage content'))}>
+ <button aria-pressed={ranked} onClick={()=>setRanked(!ranked)}>{ranked?t('ترتیب پیش‌فرض','Restore order'):t('مرتب‌سازی از بیشترین','Rank by count')}</button>
+ {(ranked?[...categories].sort((a,b)=>b.value-a.value):categories).map(r=><div key={r.label}><div className={s.legend}>{r.label}<strong>{n(r.value)}</strong></div><div className={s.track}><i style={{width:`${r.value/Math.max(1,...categories.map(x=>x.value))*100}%`,background:r.color}}/></div></div>)}
+ </Panel>:analyticsState}</TabsContent>}
+ {operations&&<TabsContent value="operations">{editorial}{importReport}</TabsContent>}
+ {c.isAdmin&&<TabsContent value="activity"><ActivityPanel source={audit} en={en} href={href('audit')}/></TabsContent>}
+ </Tabs></section>
 }
