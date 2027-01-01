@@ -141,7 +141,7 @@ const editorialPanels:[Source,string,string][]=[[queue,'queue',t('صف فرصت�
   </div>
   <Panel title={t('بررسی نیازمند','Needs review')} note={t('فرصت‌های پیش‌نویس یا در انتظار بررسی','Draft or pending-review opportunities')} action={open('queue?resource=opportunities&filter=reviews',t('صف فرصت‌ها','Open queue'))}>
   <div className={s.scroll}>
-  {data.needs_review.items.length?data.needs_review.items.map(item=><Link className={s.row} href={href('queue?resource=opportunities&filter=reviews')} key={item.id}><StatusBadge value={item.status} en={en}/><bdi>{item.title}</bdi><small>{adminDate(item.updated_at,en)}</small><ArrowUpRight size={15}/></Link>):<p>{t('موردی برای بررسی نیست.','Nothing needs review.')}</p>}</div>
+  {data?.needs_review?.items?.length?(data?.needs_review?.items||[]).map(item=><Link className={s.row} href={href('queue?resource=opportunities&filter=reviews')} key={item.id}><StatusBadge value={item.status} en={en}/><bdi>{item.title}</bdi><small>{adminDate(item.updated_at,en)}</small><ArrowUpRight size={15}/></Link>):<p>{t('موردی برای بررسی نیست.','Nothing needs review.')}</p>}</div>
   </Panel>
   <div className={s.grid}>
   <Panel title={t('وضعیت حساب‌ها','Account status')} note={t('بر اساس فعال بودن حساب، نه آخرین ورود','Enabled accounts, not recent logins')} action={open('users',t('کاربران','Users'))}>
