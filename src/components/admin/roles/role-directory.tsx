@@ -225,7 +225,7 @@ export function RoleDirectory({ en }: DirectoryProps) {
                             className="max-w-full cursor-pointer text-start text-xs font-medium text-foreground hover:underline"
                             onClick={() => openRole(role.id)}
                           >
-                            <bdi dir="auto">{role.name}</bdi>
+                            <bdi dir="auto">{role.display_name || role.name}</bdi>
                           </button>
                           <span className="mt-0.5 block truncate text-2xs text-muted-foreground">
                             {role.description || "—"}
@@ -362,7 +362,7 @@ function RoleCard({
       <div className="flex items-start justify-between gap-2">
         <button type="button" className="min-w-0 text-start" onClick={onOpen}>
           <p className="truncate text-sm font-semibold">
-            <bdi dir="auto">{role.name}</bdi>
+            <bdi dir="auto">{role.display_name || role.name}</bdi>
           </p>
           <p className="mt-0.5 text-2xs text-muted-foreground">
             {role.system ? text("گروه سیستمی", "System group") : text("گروه ساخت‌داری", "Custom group")}

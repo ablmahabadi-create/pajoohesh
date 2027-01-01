@@ -43,6 +43,7 @@ export function RoleForm({ open, mode, en, role, onClose, onSaved }: RoleFormPro
 
 function RoleFormBody({ mode, en, role, onClose, onSaved }: Omit<RoleFormProps, "open">) {
   const [name, setName] = useState(role?.name ?? "");
+  const [displayName, setDisplayName] = useState(role?.display_name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState("");
@@ -121,6 +122,19 @@ function RoleFormBody({ mode, en, role, onClose, onSaved }: Omit<RoleFormProps, 
               }}
             />
             {errors.name ? <p className="text-2xs text-destructive">{errors.name}</p> : null}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="role-display-name" variant="secondary">
+              {text("نام نمایشی", "Display name")}
+            </Label>
+            <Input
+              id="role-display-name"
+              value={displayName}
+              maxLength={200}
+              disabled={saving}
+              onChange={(event) => setDisplayName(event.target.value)}
+            />
           </div>
 
           <div className="space-y-2">

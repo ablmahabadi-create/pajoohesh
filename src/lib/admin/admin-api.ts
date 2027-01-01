@@ -146,6 +146,7 @@ export function bulkStatus(ids: number[], action: "activate" | "deactivate", pre
 export type ManagedRole = {
   id: number;
   name: string;
+  display_name: string | null;
   system: boolean;
   member_count: number;
   description: string | null;
@@ -205,7 +206,7 @@ export function getRole(id: string | number, en: boolean, signal?: AbortSignal) 
   return apiRequest<ManagedRole>(`/admin/roles/${encodeURIComponent(id)}/`, { en, signal });
 }
 
-export function createRole(body: { name: string; description: string }, en: boolean) {
+export function createRole(body: { name: string; display_name?: string; description: string }, en: boolean) {
   return apiRequest<{ id: number; name: string; version: number }>("/admin/roles/", { method: "POST", body, en });
 }
 

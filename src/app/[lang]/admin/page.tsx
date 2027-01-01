@@ -7,6 +7,9 @@ import { Activity, ArrowUpRight, Building2, ClipboardList, Inbox, UploadCloud, U
 import { useAdminAccess } from "@/components/admin/AdminAccessContext";
 import { Button } from "@/components/admin/metronic/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/metronic/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/admin/metronic/ui/tabs";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/admin/metronic/charts/chart";
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { Skeleton } from "@/components/admin/metronic/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/admin/metronic/ui/table";
 import { ErrorState } from "@/components/admin/patterns/error-state";
@@ -134,6 +137,7 @@ export default function Dashboard() {
     enabled: caps.isAdmin,
   });
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [dashboardTab, setDashboardTab] = useState("overview");
   const [analyticsState, setAnalyticsState] = useState<"loading" | "ready" | "denied" | "error">("loading");
   const [analyticsRefresh, setAnalyticsRefresh] = useState(0);
 
@@ -201,6 +205,131 @@ export default function Dashboard() {
   const errorBatches = (imports.data?.results ?? []).filter(
     (item) => typeof item.error_rows === "number" && item.error_rows > 0,
   );
+
+  const contentChartData = analytics
+    ? [
+        { key: "opportunities", label: text("فرصت‌ها", "Opportunities"), value: analytics.content.opportunities },
+        { key: "conferences", label: text("همایش‌ها", "Conferences"), value: analytics.content.conferences },
+        { key: "research_needs", label: text("نیازهای پژوهشی", "Research needs"), value: analytics.content.research_needs },
+        { key: "organizations", label: text("سازمان‌ها", "Organizations"), value: analytics.content.organizations },
+      ]
+    : [];
+  const userChartData = analytics
+    ? [
+        { name: text("فعال", "Active"), value: analytics.users.active, fill: "var(--primary)" },
+        {
+          name: text("غیرفعال", "Inactive"),
+          value: Math.max(0, analytics.users.total - analytics.users.active),
+          fill: "var(--muted-foreground)",
+        },
+      ]
+    : [];
+  const dashboardTabs = [
+    { id: "overview", label: text("نمای کلی", "Overview") },
+    ...(caps.canAccessContent ? [{ id: "content", label: text("محتوا", "Content") }] : []),
+    ...(caps.isAdmin ? [{ id: "users", label: text("کاربران", "Users") }] : []),
+    ...(caps.isAdmin ? [{ id: "فعالیت", label: text("فعالیت", "Activity") }] : []),
+  ];
+
+  const contentChartData = analytics
+    ? [
+        { key: "opportunities", label: text("فرصت‌ها", "Opportunities"), value: analytics.content.opportunities },
+        { key: "conferences", label: text("همایش‌ها", "Conferences"), value: analytics.content.conferences },
+        { key: "research_needs", label: text("نیازهای پژوهشی", "Research needs"), value: analytics.content.research_needs },
+        { key: "organizations", label: text("سازمان‌ها", "Organizations"), value: analytics.content.organizations },
+      ]
+    : [];
+  const userChartData = analytics
+    ? [
+        { name: text("فعال", "Active"), value: analytics.users.active, fill: "var(--primary)" },
+        {
+          name: text("غیرفعال", "Inactive"),
+          value: Math.max(0, analytics.users.total - analytics.users.active),
+          fill: "var(--muted-foreground)",
+        },
+      ]
+    : [];
+  const dashboardTabs = [
+    { id: "overview", label: text("نمای کلی", "Overview") },
+    ...(caps.canAccessContent ? [{ id: "content", label: text("محتوا", "Content") }] : []),
+    ...(caps.isAdmin ? [{ id: "users", label: text("کاربران", "Users") }] : []),
+    ...(caps.isAdmin ? [{ id: "فعالیت", label: text("فعالیت", "Activity") }] : []),
+  ];
+
+  const contentChartData = analytics
+    ? [
+        { key: "opportunities", label: text("فرصت‌ها", "Opportunities"), value: analytics.content.opportunities },
+        { key: "conferences", label: text("همایش‌ها", "Conferences"), value: analytics.content.conferences },
+        { key: "research_needs", label: text("نیازهای پژوهشی", "Research needs"), value: analytics.content.research_needs },
+        { key: "organizations", label: text("سازمان‌ها", "Organizations"), value: analytics.content.organizations },
+      ]
+    : [];
+  const userChartData = analytics
+    ? [
+        { name: text("فعال", "Active"), value: analytics.users.active, fill: "var(--primary)" },
+        {
+          name: text("غیرفعال", "Inactive"),
+          value: Math.max(0, analytics.users.total - analytics.users.active),
+          fill: "var(--muted-foreground)",
+        },
+      ]
+    : [];
+  const dashboardTabs = [
+    { id: "overview", label: text("نمای کلی", "Overview") },
+    ...(caps.canAccessContent ? [{ id: "content", label: text("محتوا", "Content") }] : []),
+    ...(caps.isAdmin ? [{ id: "users", label: text("کاربران", "Users") }] : []),
+    ...(caps.isAdmin ? [{ id: "فعالیت", label: text("فعالیت", "Activity") }] : []),
+  ];
+
+  const contentChartData = analytics
+    ? [
+        { key: "opportunities", label: text("فرصت‌ها", "Opportunities"), value: analytics.content.opportunities },
+        { key: "conferences", label: text("همایش‌ها", "Conferences"), value: analytics.content.conferences },
+        { key: "research_needs", label: text("نیازهای پژوهشی", "Research needs"), value: analytics.content.research_needs },
+        { key: "organizations", label: text("سازمان‌ها", "Organizations"), value: analytics.content.organizations },
+      ]
+    : [];
+  const userChartData = analytics
+    ? [
+        { name: text("فعال", "Active"), value: analytics.users.active, fill: "var(--primary)" },
+        {
+          name: text("غیرفعال", "Inactive"),
+          value: Math.max(0, analytics.users.total - analytics.users.active),
+          fill: "var(--muted-foreground)",
+        },
+      ]
+    : [];
+  const dashboardTabs = [
+    { id: "overview", label: text("نمای کلی", "Overview") },
+    ...(caps.canAccessContent ? [{ id: "content", label: text("محتوا", "Content") }] : []),
+    ...(caps.isAdmin ? [{ id: "users", label: text("کاربران", "Users") }] : []),
+    ...(caps.isAdmin ? [{ id: "فعالیت", label: text("فعالیت", "Activity") }] : []),
+  ];
+
+  const contentChartData = analytics
+    ? [
+        { key: "opportunities", label: text("فرصت‌ها", "Opportunities"), value: analytics.content.opportunities },
+        { key: "conferences", label: text("همایش‌ها", "Conferences"), value: analytics.content.conferences },
+        { key: "research_needs", label: text("نیازهای پژوهشی", "Research needs"), value: analytics.content.research_needs },
+        { key: "organizations", label: text("سازمان‌ها", "Organizations"), value: analytics.content.organizations },
+      ]
+    : [];
+  const userChartData = analytics
+    ? [
+        { name: text("فعال", "Active"), value: analytics.users.active, fill: "var(--primary)" },
+        {
+          name: text("غیرفعال", "Inactive"),
+          value: Math.max(0, analytics.users.total - analytics.users.active),
+          fill: "var(--muted-foreground)",
+        },
+      ]
+    : [];
+  const dashboardTabs = [
+    { id: "overview", label: text("نمای کلی", "Overview") },
+    ...(caps.canAccessContent ? [{ id: "content", label: text("محتوا", "Content") }] : []),
+    ...(caps.isAdmin ? [{ id: "users", label: text("کاربران", "Users") }] : []),
+    ...(caps.isAdmin ? [{ id: "فعالیت", label: text("فعالیت", "Activity") }] : []),
+  ];
 
   const quickLinks: { href: string; label: string; icon: LucideIcon }[] = [
     ...(caps.canAccessContent

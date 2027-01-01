@@ -11,7 +11,6 @@ export type NavItem = {
 };
 
 export const NAV: NavItem[] = [
-  { id: "home", label: "خانه|Home", href: "" },
   {
     id: "opportunities",
     label: "فرصت‌های پژوهشی|Opportunities",
@@ -44,7 +43,6 @@ export const NAV: NavItem[] = [
     label: "کاوش علمی|Research atlas",
     href: "/atlas",
     children: [
-      { id: "atlas-home", label: "اطلس|Atlas", href: "/atlas" },
       { id: "country", label: "کشورها|Countries", href: "/atlas/countries" },
       { id: "org", label: "سازمان‌ها|Organizations", href: "/atlas/organizations" },
       { id: "field", label: "رشته‌ها|Disciplines", href: "/atlas/disciplines" },
