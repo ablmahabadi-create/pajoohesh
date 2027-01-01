@@ -52,21 +52,8 @@ def search_users(queryset, request):
     return queryset.order_by("id").values("id", "username", "first_name", "last_name", "is_active")
 
 
-def editable_group(user, group, metadata):
-    if not metadata or metadata.protected or group.name in {name for names in ROLE_GROUPS.values() for name in names}:
-        return False
-    if user.groups.filter(pk=group.pk).exists():
-        return False
-    if not user.is_superuser:
-        allowed = {f"auth.{code}" for code in delegable_for(user)}
-        existing = {f"{permission.content_type.app_label}.{permission.codename}" for permission in group.permissions.select_related("content_type")}
-        if not existing <= allowed or group.user_set.filter(is_superuser=True).exists() or group.user_set.filter(is_staff=True).exists() or group.user_set.filter(groups__name__in=("Admin", "Super Admin")).exists():
-            return False
-        actor_permissions = user.get_all_permissions()
-        for member in group.user_set.all().prefetch_related("groups__permissions__content_type", "user_permissions__content_type"):
-            if not member.get_all_permissions() <= actor_permissions:
-                return False
-    return True
+def editable_group(user, group, metadata, action: str = "update"):
+    return can_edit_role(user, group, metadata, action=action)
 
 
 class RoleEndpointPermission(BasePermission):
@@ -75,22 +62,31 @@ class RoleEndpointPermission(BasePermission):
         if not user or not user.is_authenticated or not user.is_active:
             return False
         if view.action == "effective":
-            return True
-        required = {"list": "gitira_list_roles", "retrieve": "gitira_view_role", "members": "gitira_view_role_members", "create": "gitira_create_role", "partial_update": "gitira_update_role", "destroy": "gitira_delete_role", "duplicate": "gitira_duplicate_role", "permission_catalog": "gitira_view_role_catalog"}
+            from common import permission_policy
+
+            return permission_policy.evaluate(user, "role.list").allowed
+        required = {
+            "list": "role.list",
+            "retrieve": "role.retrieve",
+            "members": "role.members",
+            "create": "role.create",
+            "partial_update": "role.update",
+            "destroy": "role.delete",
+            "duplicate": "role.duplicate",
+            "permission_catalog": "role.permission_catalog",
+            "members_search": "role.members.search",
+            "capabilities": "role.capabilities",
+            "permissions": "role.permissions.read",
+        }
         if view.action == "membership":
-            if not user_has_role(user, "admin"):
-                return False
-            required["membership"] = "gitira_assign_role" if request.data.get("operation") == "assign" else "gitira_remove_role"
+            operation = "role.membership.assign" if request.data.get("operation") == "assign" else "role.membership.revoke"
+            required["membership"] = operation
         if view.action == "eligible_members":
-            return user_has_role(user, "admin") and user.has_perm("auth.gitira_assign_role")
-        if view.action == "members_search":
-            required["members_search"] = "gitira_view_role_members"
-        if view.action == "capabilities":
-            required["capabilities"] = "gitira_view_role"
-        if view.action == "permissions":
-            required["permissions"] = "gitira_view_role_permissions" if request.method == "GET" else "gitira_manage_role_permissions"
+            required["eligible_members"] = "role.members.eligible"
+        if view.action == "permissions" and request.method == "PUT":
+            required["permissions"] = "role.permissions.write"
         if view.action in required:
-            return user.has_perm(f"auth.{required[view.action]}")
+            return permission_policy.evaluate(user, required[view.action]).allowed
         return False
 
 
@@ -223,31 +219,25 @@ class AdminRoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         with transaction.atomic():
             group = Group.objects.select_for_update().get(pk=self.get_object().pk)
             metadata = RoleMetadata.objects.select_for_update().filter(group=group).first()
-            if not editable_group(request.user, group, metadata):
-                raise PermissionDenied("This role is protected or outside your authority.")
-            if metadata.version != request.data["version"]:
-                raise Conflict()
             target = get_user_model().objects.select_for_update().filter(pk=request.data["user_id"]).first()
             if target is None:
                 raise NotFound()
-            if target.pk == request.user.pk or target.is_superuser or target.is_staff or target.groups.filter(name__in=("Admin", "Super Admin")).exists():
-                raise PermissionDenied("This account cannot be modified.")
-            if not request.user.is_superuser and not target.get_all_permissions() <= request.user.get_all_permissions():
-                raise PermissionDenied("Target account exceeds your authority.")
-            operation = request.data["operation"]
-            if operation == "assign" and not target.is_active:
-                raise ValidationError("Inactive accounts cannot be assigned a role.")
-            exists = target.groups.filter(pk=group.pk).exists()
-            if exists == (operation == "assign"):
-                raise ValidationError("Membership already has the requested state.")
-            if operation == "assign":
-                target.groups.add(group)
-            else:
-                target.groups.remove(group)
+            if operation == "revoke" and is_last_active_admin(target):
+                raise Conflict("The last active administrator cannot be removed.")
+            require_can_manage_membership(request.user, group, metadata, target, operation)
+            if metadata.version != request.data["version"]:
+                raise Conflict()
+            assignment = sync_membership(target, group, operation, request.user, reason="admin membership change")
             metadata.version += 1
             stamp(metadata, request.user)
-            AuditLog.objects.create(actor=request.user, action=f"admin:role_{operation}", target_type="role", target_id=str(group.pk), metadata={"user_id": target.pk})
-        return Response({"operation": operation, "version": metadata.version})
+            AuditLog.objects.create(
+                actor=request.user,
+                action=f"admin:role_{operation}",
+                target_type="role",
+                target_id=str(group.pk),
+                metadata={"user_id": target.pk, "assignment_id": assignment.pk if assignment else None},
+            )
+        return Response({"operation": operation, "version": metadata.version, "assignment_id": assignment.pk if assignment else None})
 
     @action(detail=True, methods=["post"])
     def duplicate(self, request, pk=None):
