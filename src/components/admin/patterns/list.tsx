@@ -85,11 +85,15 @@ export function AdminTableSkeleton({ rows = 5, columns = 4 }: { rows?: number; c
 
 export function AdminTableEmpty({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
   return (
-    <TableRow>
-      <TableCell colSpan={colSpan} className="py-8 text-center text-xs text-muted-foreground">
-        {children}
-      </TableCell>
-    </TableRow>
+    <Table>
+      <TableBody>
+        <TableRow>
+          <TableCell colSpan={colSpan} className="py-8 text-center text-xs text-muted-foreground">
+            {children}
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
   );
 }
 

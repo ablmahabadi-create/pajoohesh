@@ -108,6 +108,12 @@ function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return <div data-slot="card-content" className={cn(cardContentVariants({ variant }), className)} {...props} />;
 }
 
+// CardTable Component - for tables inside cards
+function CardTable({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  const { variant } = useCardContext();
+  return <div data-slot="card-table" className={cn('grid grow', className)} {...props} />;
+}
+
 // CardTable Component
 function CardTable({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   const { variant } = useCardContext();

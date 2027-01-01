@@ -561,82 +561,80 @@ function RoleDetail({ id, en, lang }: RoleDetailProps) {
                 {text("افزودن عضو", "Add member")}
               </Button>
             </CardHeader>
-            <CardContent className="space-y-3 border-t border-border">
+            <div className="space-y-3 border-t border-border pt-3">
               {membersState === "loading" ? (
                 <AdminTableSkeleton rows={6} columns={4} />
               ) : membersState === "error" ? (
                 <ErrorState en={en} onRetry={() => setMembersRefresh((value) => value + 1)} description={memberError || undefined} />
               ) : members?.results.length ? (
-                <>
-                  <AdminTableFrame>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="min-w-[14rem]">{text("کاربر", "User")}</TableHead>
-                        <TableHead className="hidden sm:table-cell">{text("نام کاربری", "Username")}</TableHead>
-                        <TableHead className="hidden md:table-cell">{text("وضعیت", "Status")}</TableHead>
-                        <TableHead className="w-[1%] text-end">{text("عملیات", "Actions")}</TableHead>
+                <AdminTableFrame>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="min-w-[14rem]">{text("کاربر", "User")}</TableHead>
+                      <TableHead className="hidden sm:table-cell">{text("نام کاربری", "Username")}</TableHead>
+                      <TableHead className="hidden md:table-cell">{text("وضعیت", "Status")}</TableHead>
+                      <TableHead className="w-[1%] text-end">{text("عملیات", "Actions")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {members.results.map((member) => (
+                      <TableRow key={member.id}>
+                        <TableCell>
+                          <p className="text-xs font-medium">
+                            <bdi dir="auto">
+                              {[member.first_name, member.last_name].filter(Boolean).join(" ") || member.username}
+                            </bdi>
+                          </p>
+                          <p className="text-2xs text-muted-foreground" dir="ltr">
+                            {member.username}
+                          </p>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell font-mono text-2xs" dir="ltr">
+                          #{member.id}
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
+                          <StatusBadge value={member.is_active ? "active" : "inactive"} en={en} />
+                        </TableCell>
+                        <TableCell className="text-end">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            disabled={!canRemove || removing === member.id}
+                            onClick={() => void removeMember(member)}
+                          >
+                            {removing === member.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
+                            {text("حذف", "Remove")}
+                          </Button>
+                        </TableCell>
                       </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {members.results.map((member) => (
-                        <TableRow key={member.id}>
-                          <TableCell>
-                            <p className="text-xs font-medium">
-                              <bdi dir="auto">
-                                {[member.first_name, member.last_name].filter(Boolean).join(" ") || member.username}
-                              </bdi>
-                            </p>
-                            <p className="text-2xs text-muted-foreground" dir="ltr">
-                              {member.username}
-                            </p>
-                          </TableCell>
-                          <TableCell className="hidden sm:table-cell font-mono text-2xs" dir="ltr">
-                            #{member.id}
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell">
-                            <StatusBadge value={member.is_active ? "active" : "inactive"} en={en} />
-                          </TableCell>
-                          <TableCell className="text-end">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive hover:text-destructive"
-                              disabled={!canRemove || removing === member.id}
-                              onClick={() => void removeMember(member)}
-                            >
-                              {removing === member.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-                              {text("حذف", "Remove")}
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </AdminTableFrame>
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={!members.previous}
-                      onClick={() => setMembersPage((value) => Math.max(1, value - 1))}
-                    >
-                      {text("قبلی", "Previous")}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={!members.next}
-                      onClick={() => setMembersPage((value) => value + 1)}
-                    >
-                      {text("بعدی", "Next")}
-                    </Button>
-                  </div>
-                </>
+                    ))}
+                  </TableBody>
+                </AdminTableFrame>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!members.previous}
+                    onClick={() => setMembersPage((value) => Math.max(1, value - 1))}
+                  >
+                    {text("قبلی", "Previous")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!members.next}
+                    onClick={() => setMembersPage((value) => value + 1)}
+                  >
+                    {text("بعدی", "Next")}
+                  </Button>
+                </div>
               ) : (
                 <AdminTableEmpty colSpan={4}>
-                  {text("این نقش هنوز عضو ندارد.", "This role has no members yet.")}
+                  {text("این نقش هنوز member hasn't.", "This role has no members yet.")}
                 </AdminTableEmpty>
               )}
-            </CardContent>
+            </div>
           </Card>
         </TabsContent>
       </Tabs>
