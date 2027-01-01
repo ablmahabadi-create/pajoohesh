@@ -81,7 +81,7 @@ const {caps:c}=useAdminAccess();
  const analyticsState=current?.error?<ErrorState en={en} denied={current.error==='denied'} onRetry={current.error==='error'?retry:undefined}/>:<Skeleton className="h-48 w-full" role="status" aria-label={t('دریافت آمار','Loading analytics')}/>;
 const metricCards:[boolean,string,string,LucideIcon,number,string][]=[
   [c.isAdmin,'users',t('کاربران فعال','Active users'),Users,data?.users.active??0,t(`${n(data?.users.total??0)} حساب کل`)],
-  [c.isAdmin,'roles',t('نقش‌ها','Roles'),ShieldCheck,data?.roles.groups??0,t(`${n(data?.roles.total_assignments??0)} تخصیص فعال`)],
+  [c.isAdmin,'roles',t('نقش‌ها','Roles'),ShieldCheck,data?.roles?.groups??0,t(`${n(data?.roles?.total_assignments??0)} تخصیص فعال`)],
   [c.canReview,'needs-review',t('بررسی نیازمند','Needs review'),AlertTriangle,data?.needs_review.count??0,t('فرصت‌های پیش از انتشار','Open opportunities')],
   [c.isAdmin,'activity',t('فعالیت','Activity'),Activity,data?.audit.total??0,t('رویداد ثبت‌شده','Audit events')],
 ];
